@@ -18,19 +18,19 @@ export function GoalsStaticTab() {
   return (
           <div className="space-y-6">
             {/* Seção 1: Metas de Carteira (Ex: Ter R$ 7.000 em tal mês) */}
-            <div data-agent-id="goals.section.goals" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-6 space-y-5">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div data-agent-id="goals.section.goals" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5">
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <Target className="h-5 w-5 text-emerald-500 shrink-0" />
-                    Metas de Carteira & Patrimônio
+                    <span>Metas de Carteira & Patrimônio</span>
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
                     Defina quanto você precisa ter acumulado na carteira em determinado mês e acompanhe o quão próximo ou distante está.
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
-                  <Button data-agent-id="goals.btn.create" variant="primary" size="md" onClick={handleOpenCreateGoalModal}>
+                  <Button data-agent-id="goals.btn.create" variant="primary" size="md" onClick={handleOpenCreateGoalModal} className="w-full sm:w-auto">
                     <Plus className="h-4 w-4" />
                     Definir Meta de Carteira
                   </Button>
@@ -41,29 +41,30 @@ export function GoalsStaticTab() {
                 {portfolioGoals.map((goal) => (
                   <div
                     key={goal.id}
-                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 space-y-4"
+                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 min-w-0"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-base font-semibold">{goal.title}</h3>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-semibold break-words">{goal.title}</h3>
                           <Badge variant={goal.isAchieved ? 'income' : 'transfer'}>
                             Alvo: {MONTH_NAMES_PT[goal.targetMonth - 1]}/{goal.targetYear}
                           </Badge>
                         </div>
                         {goal.notes && (
-                          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 break-words">
                             {goal.notes}
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleOpenEditGoalModal(goal)}
-                          className="h-8 w-8 text-slate-400 hover:text-indigo-500"
+                          className="h-9 w-9 sm:h-8 sm:w-8 text-slate-400 hover:text-indigo-500"
                           title="Editar meta"
+                          aria-label={`Editar meta ${goal.title}`}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -80,27 +81,28 @@ export function GoalsStaticTab() {
                               onConfirm: () => deletePortfolioGoalAction(goal.id),
                             })
                           }
-                          className="h-8 w-8 text-slate-400 hover:text-rose-500"
+                          className="h-9 w-9 sm:h-8 sm:w-8 text-slate-400 hover:text-rose-500"
                           title="Excluir meta"
+                          aria-label={`Excluir meta ${goal.title}`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs tabular-nums">
+                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                         <span className="text-slate-400 block">Tenho Agora</span>
                         <strong className="text-sm text-emerald-600 dark:text-emerald-400">
                           {formatCentsToBRL(goal.currentNetWorthInCents, hideValues)}
                         </strong>
                       </div>
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                         <span className="text-slate-400 block">Meta Alvo</span>
                         <strong className="text-sm">
                           {formatCentsToBRL(goal.targetAmountInCents, hideValues)}
                         </strong>
                       </div>
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                         <span className="text-slate-400 block">Distância (Falta)</span>
                         <strong className="text-sm text-amber-600 dark:text-amber-400">
                           {formatCentsToBRL(goal.remainingDistanceInCents, hideValues)}
@@ -135,25 +137,26 @@ export function GoalsStaticTab() {
               </div>
             </div>
             {/* Seção 2: Custos Estáticos & Ganhos Estáticos (Inflexíveis) */}
-            <div data-agent-id="goals.section.staticRules" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-6 space-y-5">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div data-agent-id="goals.section.staticRules" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5">
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <Lock className="h-5 w-5 text-slate-600 dark:text-zinc-300 shrink-0" />
-                    Custos Estáticos & Ganhos Estáticos (Linha de Base Fixa)
+                    <span>Custos Estáticos & Ganhos Estáticos (Linha de Base Fixa)</span>
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
                     Custos que você não consegue diminuir no curto prazo e ganhos fixos garantidos que sempre são calculados no seu orçamento.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 sm:ml-auto">
+                <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
                   <Button
                     data-agent-id="goals.btn.createIncomeRule"
                     variant="secondary"
                     size="sm"
                     onClick={() => handleOpenCreateStaticRuleModal('INCOME')}
+                    className="flex-1 sm:flex-initial"
                   >
-                    <Plus className="h-3.5 w-3.5 text-emerald-500" />
+                    <Plus className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                     Novo Ganho Estático
                   </Button>
                   <Button
@@ -161,8 +164,9 @@ export function GoalsStaticTab() {
                     variant="secondary"
                     size="sm"
                     onClick={() => handleOpenCreateStaticRuleModal('EXPENSE')}
+                    className="flex-1 sm:flex-initial"
                   >
-                    <Plus className="h-3.5 w-3.5 text-rose-500" />
+                    <Plus className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                     Novo Custo Estático
                   </Button>
                 </div>

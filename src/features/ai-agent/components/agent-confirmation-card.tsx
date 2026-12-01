@@ -148,7 +148,7 @@ export function AgentConfirmationCard(props: {
 
       {batchItems ? (
         <div className="space-y-2.5">
-          <div className="max-h-96 overflow-y-auto pr-0.5 space-y-2.5">
+          <div className="max-h-60 sm:max-h-96 overflow-y-auto pr-0.5 space-y-2.5">
             {visibleBatchItems.map((item, idx) => (
               <BatchItemCard key={`${item.toolName}-${idx}`} item={item} index={idx} />
             ))}
@@ -180,8 +180,8 @@ export function AgentConfirmationCard(props: {
       )}
 
       {state.status === 'AWAITING' && (
-        <div className="flex items-center justify-end gap-2 pt-1 border-t border-indigo-200/60 dark:border-indigo-900/50">
-          <Button type="button" variant="secondary" size="sm" onClick={onCancel}>
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1.5 border-t border-indigo-200/60 dark:border-indigo-900/50">
+          <Button type="button" variant="secondary" size="sm" onClick={onCancel} className="flex-1 min-[380px]:flex-initial">
             Cancelar
           </Button>
           <Button
@@ -189,6 +189,7 @@ export function AgentConfirmationCard(props: {
             variant={isDestructive ? 'destructive' : 'primary'}
             size="sm"
             onClick={onConfirm}
+            className="flex-1 min-[380px]:flex-initial"
           >
             {batchItems ? `Confirmar e Executar (${batchItems.length})` : 'Confirmar e Executar'}
           </Button>

@@ -124,21 +124,21 @@ export function SnapshotBackupCard() {
 
   return (
     <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-4 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-0.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-0.5 min-w-0">
           <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
             <Archive className="h-4 w-4 text-indigo-500 shrink-0" />
-            Snapshot Completo (Backup & Restauração)
+            <span>Snapshot Completo (Backup & Restauração)</span>
           </div>
           <div className="text-xs text-slate-500 dark:text-zinc-400">
             Exporte um snapshot com todos os dados da aplicação ou importe um arquivo salvo para parear toda a aplicação com o backup.
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex items-center gap-2 sm:shrink-0 w-full sm:w-auto">
           <a
             href="/api/snapshot"
             download
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-8 px-3 text-xs"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 min-h-9 sm:min-h-8 h-9 sm:h-8 px-3 text-xs w-full sm:w-auto touch-manipulation"
           >
             <Download className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
             <span>Exportar Snapshot</span>
@@ -149,6 +149,7 @@ export function SnapshotBackupCard() {
             size="sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={isImporting}
+            className="w-full sm:w-auto"
           >
             <Upload className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
             <span>Importar Snapshot</span>
@@ -181,8 +182,8 @@ export function SnapshotBackupCard() {
         <div className="rounded-xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/80 dark:bg-amber-950/40 p-3.5 space-y-3">
           <div className="flex items-start gap-2 text-xs text-amber-950 dark:text-amber-200">
             <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <div className="font-semibold">
+            <div className="space-y-1 min-w-0">
+              <div className="font-semibold break-all">
                 Confirmar restauração de {pending.fileName}
               </div>
               <p className="text-[11px] leading-relaxed">
@@ -197,7 +198,7 @@ export function SnapshotBackupCard() {
               </p>
             </div>
           </div>
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
               variant="secondary"

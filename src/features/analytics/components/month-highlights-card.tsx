@@ -18,7 +18,7 @@ export function MonthHighlightsCard() {
     totalSplit > 0 ? (monthSummary.variableExpenseInCents / totalSplit) * 100 : 0;
 
   return (
-    <div data-agent-id="overview.highlights" className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-6 flex flex-col justify-between gap-4">
+    <div data-agent-id="overview.highlights" className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export function MonthHighlightsCard() {
         <button
           type="button"
           onClick={() => setActiveTab('comparison')}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-indigo-500/50 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shrink-0"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 min-h-9 sm:min-h-8 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-indigo-500/50 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shrink-0 touch-manipulation"
         >
           <span>Comparativo</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -43,14 +43,14 @@ export function MonthHighlightsCard() {
 
       <div className="space-y-3">
         {/* Categoria Campeã de Gasto */}
-        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-2.5">
+        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                 <Flame className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                 Categoria Campeã
               </span>
-              <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2 truncate">
+              <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2 min-w-0">
                 {monthSummary.championCategory ? (
                   <>
                     <span
@@ -116,23 +116,23 @@ export function MonthHighlightsCard() {
         </div>
 
         {/* Divisão Custos Estáticos vs Variáveis */}
-        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3 tabular-nums">
-            <div className="space-y-1">
+        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 tabular-nums">
+            <div className="space-y-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
                 <Lock className="h-3 w-3 text-indigo-500 shrink-0" />
                 Custos Fixos ({formatPercent(staticPct)})
               </span>
-              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 truncate">
                 {formatCentsToBRL(staticBaseline.staticExpenseInCents, hideValues)}
               </div>
             </div>
-            <div className="space-y-1 text-right">
-              <span className="inline-flex items-center justify-end gap-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+            <div className="space-y-1 text-left min-[360px]:text-right min-w-0">
+              <span className="inline-flex items-center justify-start min-[360px]:justify-end gap-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
                 <Sliders className="h-3 w-3 text-violet-500 shrink-0" />
                 Variáveis ({formatPercent(variablePct)})
               </span>
-              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
+              <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 truncate">
                 {formatCentsToBRL(monthSummary.variableExpenseInCents, hideValues)}
               </div>
             </div>

@@ -45,6 +45,7 @@ export function StaticRuleRowMenu({
   const [pos, setPos] = React.useState<{
     top: number;
     left: number;
+    width: number;
     openAbove: boolean;
     maxHeight: number;
   } | null>(null);
@@ -61,37 +62,47 @@ export function StaticRuleRowMenu({
     const btn = buttonRef.current;
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
-    const menuWidth = 264;
-    const menuHeight = 292;
+    const vv = window.visualViewport;
+    const vw = vv?.width ?? window.innerWidth;
+    const vh = vv?.height ?? window.innerHeight;
+    const offsetTop = vv?.offsetTop ?? 0;
+    const offsetLeft = vv?.offsetLeft ?? 0;
     const margin = 8;
-    const spaceBelow = window.innerHeight - rect.bottom - margin;
-    const spaceAbove = rect.top - margin;
+    const menuWidth = Math.min(264, vw - margin * 2);
+    const menuHeight = 292;
+    const spaceBelow = offsetTop + vh - rect.bottom - margin;
+    const spaceAbove = rect.top - offsetTop - margin;
     const openAbove = spaceBelow < menuHeight && spaceAbove > spaceBelow;
 
     const left = Math.max(
-      margin,
-      Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - margin)
+      offsetLeft + margin,
+      Math.min(rect.right - menuWidth, offsetLeft + vw - menuWidth - margin)
     );
     const top = openAbove ? rect.top - 6 : rect.bottom + 6;
     const maxHeight = Math.max(120, Math.min(320, openAbove ? spaceAbove - 6 : spaceBelow - 6));
-    setPos({ top, left, openAbove, maxHeight });
+    setPos({ top, left, width: menuWidth, openAbove, maxHeight });
   }, []);
 
   React.useLayoutEffect(() => {
     if (!open) return;
     updatePosition();
     const onResizeOrScroll = () => updatePosition();
+    const vv = window.visualViewport;
     window.addEventListener('resize', onResizeOrScroll);
     window.addEventListener('scroll', onResizeOrScroll, true);
+    vv?.addEventListener('resize', onResizeOrScroll);
+    vv?.addEventListener('scroll', onResizeOrScroll);
     return () => {
       window.removeEventListener('resize', onResizeOrScroll);
       window.removeEventListener('scroll', onResizeOrScroll, true);
+      vv?.removeEventListener('resize', onResizeOrScroll);
+      vv?.removeEventListener('scroll', onResizeOrScroll);
     };
   }, [open, updatePosition]);
 
   React.useEffect(() => {
     if (!open) return;
-    const onClickOutside = (e: MouseEvent) => {
+    const onClickOutside = (e: Event) => {
       const target = e.target as Node;
       if (buttonRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
@@ -99,10 +110,10 @@ export function StaticRuleRowMenu({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('pointerdown', onClickOutside);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('pointerdown', onClickOutside);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
@@ -123,7 +134,7 @@ export function StaticRuleRowMenu({
         aria-label={`Ações para ${ruleDescription}`}
         title="Mais ações"
         onClick={() => setOpen((prev) => !prev)}
-        className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-colors ${
+        className={`h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg transition-colors shrink-0 touch-manipulation ${
           open
             ? 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100'
             : 'text-slate-400 hover:text-slate-800 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800/80'
@@ -148,7 +159,7 @@ export function StaticRuleRowMenu({
               position: 'fixed',
               top: pos.top,
               left: pos.left,
-              width: 264,
+              width: pos.width,
               maxHeight: pos.maxHeight,
               transform: pos.openAbove ? 'translateY(-100%)' : undefined,
             }}

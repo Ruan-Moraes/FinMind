@@ -19,12 +19,13 @@ export function ConfirmDeleteModal() {
       title={pendingDelete?.title || 'Confirmar Exclusão'}
       description="Por segurança, confirme antes de remover este item."
       footer={
-        <>
+        <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             variant="secondary"
             type="button"
             disabled={isDeleting}
             onClick={() => setPendingDelete(null)}
+            className="w-full sm:w-auto"
           >
             Cancelar
           </Button>
@@ -33,11 +34,12 @@ export function ConfirmDeleteModal() {
             type="button"
             isLoading={isDeleting}
             onClick={handleConfirmPendingDelete}
+            className="w-full sm:w-auto"
           >
-            <Trash2 className="h-4 w-4" />
-            {pendingDelete?.confirmLabel || 'Confirmar Exclusão'}
+            <Trash2 className="h-4 w-4 shrink-0" />
+            <span>{pendingDelete?.confirmLabel || 'Confirmar Exclusão'}</span>
           </Button>
-        </>
+        </div>
       }
     >
       {pendingDelete && (

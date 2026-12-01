@@ -81,24 +81,28 @@ export function TransactionsMobileCards() {
                         layout="inline"
                       />
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {tx.attachments.length > 0 && (
                           <Button
                             variant="ghost"
                             size="icon"
                             onClick={() => setPreviewAttachment(tx.attachments[0])}
-                            className="h-7 w-7 text-indigo-500"
+                            className="h-9 w-9 text-indigo-500"
+                            aria-label="Ver comprovante"
+                            title="Ver comprovante"
                           >
-                            <Paperclip className="h-3.5 w-3.5" />
+                            <Paperclip className="h-4 w-4" />
                           </Button>
                         )}
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleOpenEditTxModal(tx)}
-                          className="h-7 w-7 text-slate-400 hover:text-indigo-500"
+                          className="h-9 w-9 text-slate-400 hover:text-indigo-500"
+                          aria-label="Editar lançamento"
+                          title="Editar lançamento"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -118,9 +122,11 @@ export function TransactionsMobileCards() {
                                 deleteTransactionAction(tx.id, Boolean(tx.installmentGroupId)),
                             })
                           }
-                          className="h-7 w-7 text-slate-400 hover:text-rose-500"
+                          className="h-9 w-9 text-slate-400 hover:text-rose-500"
+                          aria-label="Excluir lançamento"
+                          title="Excluir lançamento"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>

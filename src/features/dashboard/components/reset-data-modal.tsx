@@ -46,20 +46,21 @@ export function ResetDataModal() {
       }
       footer={
         resetStep === 1 ? (
-          <div className="w-full flex items-center justify-end gap-3">
-            <Button variant="secondary" onClick={closeModal}>
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+            <Button variant="secondary" onClick={closeModal} className="w-full sm:w-auto">
               Cancelar
             </Button>
-            <Button variant="destructive" type="submit" form="form-reset-step-1">
+            <Button variant="destructive" type="submit" form="form-reset-step-1" className="w-full sm:w-auto">
               Avançar para 2ª Confirmação →
             </Button>
           </div>
         ) : (
-          <div className="w-full flex items-center justify-between gap-3">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <Button
               variant="secondary"
               onClick={() => setResetStep(1)}
               disabled={isResetting}
+              className="w-full sm:w-auto"
             >
               ← Voltar
             </Button>
@@ -67,6 +68,7 @@ export function ResetDataModal() {
               variant="destructive"
               onClick={handleConfirmResetAll}
               isLoading={isResetting}
+              className="w-full sm:w-auto"
             >
               <RotateCcw className="h-4 w-4 shrink-0" />
               <span>
@@ -80,25 +82,25 @@ export function ResetDataModal() {
       }
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[11px] sm:text-xs font-semibold">
           <div
-            className={`h-8 rounded-lg flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            className={`h-8 px-2 rounded-lg flex items-center justify-center gap-1.5 min-w-0 ${
               resetStep === 1
                 ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-50 shadow-sm'
                 : 'text-emerald-600 dark:text-emerald-400'
             }`}
           >
-            <span>1. Nome Completo</span>
+            <span className="truncate">1. Nome Completo</span>
             {resetStep === 2 && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
           </div>
           <div
-            className={`h-8 rounded-lg flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            className={`h-8 px-2 rounded-lg flex items-center justify-center gap-1.5 min-w-0 ${
               resetStep === 2
                 ? 'bg-rose-600 text-white shadow-sm'
                 : 'text-slate-400 dark:text-zinc-500'
             }`}
           >
-            <span>2. Confirmação Final</span>
+            <span className="truncate">2. Confirmação Final</span>
           </div>
         </div>
         {resetError && (
@@ -155,7 +157,7 @@ export function ResetDataModal() {
               hint="Obrigatório"
             >
               <div className="space-y-2">
-                <div className="rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 px-3 py-2 text-xs font-mono select-all text-slate-800 dark:text-zinc-200">
+                <div className="rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 px-3 py-2 text-xs font-mono select-all text-slate-800 dark:text-zinc-200 break-words">
                   {user.name}
                 </div>
                 <Input
@@ -165,7 +167,6 @@ export function ResetDataModal() {
                     setResetFullNameInput(e.target.value);
                     if (resetError) setResetError(null);
                   }}
-                  autoFocus
                   required
                 />
               </div>

@@ -29,12 +29,22 @@ test.describe('E2E: Aba Previsão de Valor e Verificação de Meta por Data', ()
     await expect(page.getByText('Saldo ficou menor que o planejado').first()).toBeVisible();
 
     // 4. Remover os registros criados no teste confirmando pelo modal de segurança
-    await page.getByTitle('Excluir meta de data').first().click();
+    const targetCard = page
+      .locator('div.rounded-2xl')
+      .filter({ hasText: targetTitle })
+      .filter({ has: page.getByTitle('Excluir meta de data') })
+      .last();
+    await targetCard.getByTitle('Excluir meta de data').first().click();
     await expect(page.getByText('Excluir Meta de Saldo por Data')).toBeVisible();
     await page.getByRole('button', { name: 'Sim, Excluir Meta' }).click();
     await expect(page.getByText(targetTitle)).toHaveCount(0);
 
-    await page.getByTitle('Excluir previsão').first().click();
+    const forecastRow = page
+      .locator('div')
+      .filter({ hasText: gainTitle })
+      .filter({ has: page.getByTitle('Excluir previsão') })
+      .last();
+    await forecastRow.getByTitle('Excluir previsão').first().click();
     await expect(page.getByText('Excluir Previsão de Valor')).toBeVisible();
     await page.getByRole('button', { name: 'Sim, Excluir Previsão' }).click();
     await expect(page.getByText(gainTitle)).toHaveCount(0);

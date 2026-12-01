@@ -72,9 +72,9 @@ export function AiProviderConnectorPanel() {
     <div
       data-agent-id="ai.panel.providers"
       data-agent-sensitive="true"
-      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-6 space-y-5"
+      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-5 min-w-0"
     >
-      <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-indigo-500 shrink-0" />
@@ -82,24 +82,24 @@ export function AiProviderConnectorPanel() {
               Provedores de Inteligência Artificial (Chave de API)
             </h2>
           </div>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
             Configure suas chaves oficiais da OpenAI, Google Gemini e Anthropic Claude. O estado e os modelos ficam sincronizados em tempo real com toda a aplicação.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 md:shrink-0">
           {savedBanner && (
             <Badge variant="income">
-              <Check className="h-3.5 w-3.5" /> Validado e Sincronizado
+              <Check className="h-3.5 w-3.5 shrink-0" /> Validado e Sincronizado
             </Badge>
           )}
           <a
             href={meta.consoleUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline py-1"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-            {meta.consoleLabel}
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            <span>{meta.consoleLabel}</span>
           </a>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function AiProviderConnectorPanel() {
       </div>
 
       {/* Configuração de Chave API + Seletor Padronizado de Modelos */}
-      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-end">
+      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-end min-w-0">
         <FormField
           label={meta.keyLabel}
           hint={
@@ -153,7 +153,7 @@ export function AiProviderConnectorPanel() {
               : `Cole sua chave oficial (${meta.keyPlaceholder}) para validar e listar modelos`
           }
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <Input
               type="password"
               placeholder={pState.hasStoredKey ? 'Cole uma nova chave para substituir...' : meta.keyPlaceholder}
@@ -161,15 +161,17 @@ export function AiProviderConnectorPanel() {
               onChange={(e) => setKeyInput(e.target.value)}
               className="flex-1"
             />
-            <Button type="button" variant="primary" size="md" disabled={!keyInput.trim()} isLoading={isSaving} onClick={() => void handleSaveKey()}>
-              <KeyRound className="h-4 w-4" />
-              Validar
-            </Button>
-            {pState.hasStoredKey && (
-              <Button type="button" variant="destructive" size="md" isLoading={isRemoving} title={`Remover chave ${meta.shortName}`} aria-label={`Remover chave ${meta.shortName}`} onClick={() => void handleRemoveKey()}>
-                <Trash2 className="h-4 w-4" />
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="primary" size="md" disabled={!keyInput.trim()} isLoading={isSaving} onClick={() => void handleSaveKey()} className="flex-1 sm:flex-initial">
+                <KeyRound className="h-4 w-4 shrink-0" />
+                Validar
               </Button>
-            )}
+              {pState.hasStoredKey && (
+                <Button type="button" variant="destructive" size="md" isLoading={isRemoving} title={`Remover chave ${meta.shortName}`} aria-label={`Remover chave ${meta.shortName}`} onClick={() => void handleRemoveKey()}>
+                  <Trash2 className="h-4 w-4 shrink-0" />
+                </Button>
+              )}
+            </div>
           </div>
         </FormField>
 
@@ -183,7 +185,7 @@ export function AiProviderConnectorPanel() {
               : `Cadastre uma chave válida para carregar modelos oficiais da ${meta.company}`
           }
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="flex-1 min-w-0">
               <AiModelSelector
                 mode="provider"
@@ -199,29 +201,30 @@ export function AiProviderConnectorPanel() {
               onClick={() => void refreshProviderModels(selectedTab, true)}
               disabled={pState.modelsLoading || pState.status === 'NOT_CONFIGURED'}
               title={`Atualizar lista de modelos direto da ${meta.company}`}
-              className="h-11 px-4 shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+              aria-label={`Atualizar lista de modelos ${meta.name}`}
+              className="h-11 px-3 sm:px-4 shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition-all shadow-sm disabled:opacity-50 cursor-pointer touch-manipulation"
             >
               <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${pState.modelsLoading ? 'animate-spin' : ''}`} />
-              <span>Atualizar</span>
+              <span className="hidden min-[380px]:inline">Atualizar</span>
             </button>
           </div>
         </FormField>
       </div>
 
       {selectedModelMeta && !selectedModelMeta.compatibleWithApp && (
-        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>
+        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span className="min-w-0 break-words">
             <strong>Modelo incompatível com chat/agente:</strong> {selectedModelMeta.incompatibilityReason}
           </span>
         </div>
       )}
 
       {pState.selectedModelId && pState.models.length > 0 && !pState.selectedModelAvailable && (
-        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>
-            O modelo salvo (<code>{pState.selectedModelId}</code>) não foi encontrado na lista atual da {meta.company}. Escolha um modelo disponível acima (nenhuma substituição automática foi feita).
+        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span className="min-w-0 break-words">
+            O modelo salvo (<code className="break-all">{pState.selectedModelId}</code>) não foi encontrado na lista atual da {meta.company}. Escolha um modelo disponível acima (nenhuma substituição automática foi feita).
           </span>
         </div>
       )}

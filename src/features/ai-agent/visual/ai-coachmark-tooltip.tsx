@@ -27,27 +27,33 @@ const VIEWPORT_PAD = 12;
 
 function computePopoverPosition(
   rect: DOMRect,
-  preferred: 'auto' | 'top' | 'bottom' | 'left' | 'right' = 'auto'
+  preferred: 'auto' | 'top' | 'bottom' | 'left' | 'right' = 'auto',
+  measuredHeight = EST_HEIGHT
 ): { top: number; left: number; side: 'top' | 'bottom' | 'left' | 'right'; arrowOffset: number } {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+  const vw = vv?.width ?? window.innerWidth;
+  const vh = vv?.height ?? window.innerHeight;
+  const isMobile = vw < 640;
+  const topSafe = isMobile ? 64 : VIEWPORT_PAD;
+  const bottomSafe = isMobile ? 68 : VIEWPORT_PAD;
+  const cardH = Math.min(measuredHeight, Math.max(120, vh - topSafe - bottomSafe));
   const width = Math.min(CARD_WIDTH, vw - VIEWPORT_PAD * 2);
 
-  const spaceBelow = vh - rect.bottom - VIEWPORT_PAD;
-  const spaceAbove = rect.top - VIEWPORT_PAD;
+  const spaceBelow = vh - bottomSafe - rect.bottom;
+  const spaceAbove = rect.top - topSafe;
   const spaceRight = vw - rect.right - VIEWPORT_PAD;
   const spaceLeft = rect.left - VIEWPORT_PAD;
 
   let side: 'top' | 'bottom' | 'left' | 'right';
   if (preferred !== 'auto') {
     side = preferred;
-  } else if (spaceBelow >= EST_HEIGHT + GAP) {
+  } else if (spaceBelow >= cardH + GAP) {
     side = 'bottom';
-  } else if (spaceAbove >= EST_HEIGHT + GAP) {
+  } else if (spaceAbove >= cardH + GAP) {
     side = 'top';
-  } else if (spaceRight >= width + GAP) {
+  } else if (!isMobile && spaceRight >= width + GAP) {
     side = 'right';
-  } else if (spaceLeft >= width + GAP) {
+  } else if (!isMobile && spaceLeft >= width + GAP) {
     side = 'left';
   } else {
     side = spaceBelow >= spaceAbove ? 'bottom' : 'top';
@@ -63,12 +69,12 @@ function computePopoverPosition(
     arrowOffset = Math.max(20, Math.min(width - 20, centerX - left));
     top =
       side === 'bottom'
-        ? Math.min(vh - EST_HEIGHT - VIEWPORT_PAD, rect.bottom + GAP)
-        : Math.max(VIEWPORT_PAD, rect.top - EST_HEIGHT - GAP);
+        ? Math.max(topSafe, Math.min(vh - cardH - bottomSafe, rect.bottom + GAP))
+        : Math.min(vh - cardH - bottomSafe, Math.max(topSafe, rect.top - cardH - GAP));
   } else {
     const centerY = rect.top + rect.height / 2;
-    top = Math.max(VIEWPORT_PAD, Math.min(vh - EST_HEIGHT - VIEWPORT_PAD, centerY - EST_HEIGHT / 2));
-    arrowOffset = Math.max(20, Math.min(EST_HEIGHT - 20, centerY - top));
+    top = Math.max(topSafe, Math.min(vh - cardH - bottomSafe, centerY - cardH / 2));
+    arrowOffset = Math.max(20, Math.min(cardH - 20, centerY - top));
     left =
       side === 'right'
         ? Math.min(vw - width - VIEWPORT_PAD, rect.right + GAP)
@@ -93,7 +99,16 @@ export function AiCoachmarkTooltip({
   onNext,
   onDismiss,
 }: AiCoachmarkTooltipProps) {
-  const pos = computePopoverPosition(targetRect, placement);
+  const cardRef = React.useRef<HTMLDivElement>(null);
+  const [measuredH, setMeasuredH] = React.useState(EST_HEIGHT);
+
+  React.useLayoutEffect(() => {
+    if (cardRef.current) {
+      setMeasuredH(cardRef.current.offsetHeight || EST_HEIGHT);
+    }
+  }, [title, body, stepNumber, totalSteps, interactive]);
+
+  const pos = computePopoverPosition(targetRect, placement, measuredH);
   const width = Math.min(CARD_WIDTH, window.innerWidth - VIEWPORT_PAD * 2);
 
   const accent =
@@ -120,12 +135,13 @@ export function AiCoachmarkTooltip({
 
   return createPortal(
     <div
+      ref={cardRef}
       data-agent-coachmark="true"
       data-agent-capture-ignore="true"
       role="status"
       aria-live="polite"
       style={{ position: 'fixed', top: pos.top, left: pos.left, width }}
-      className={`z-[122] pointer-events-auto rounded-2xl border ${accent.border} bg-white/95 dark:bg-zinc-950/95 text-slate-900 dark:text-zinc-50 shadow-2xl shadow-slate-900/15 dark:shadow-black/50 backdrop-blur-xl p-4 space-y-2.5 transition-all duration-200 animate-in fade-in zoom-in-95`}
+      className={`z-[122] pointer-events-auto rounded-2xl border ${accent.border} bg-white/95 dark:bg-zinc-950/95 text-slate-900 dark:text-zinc-50 shadow-2xl shadow-slate-900/15 dark:shadow-black/50 backdrop-blur-xl p-4 space-y-2.5 max-h-[calc(100dvh-8.5rem)] overflow-y-auto transition-all duration-200 animate-in fade-in zoom-in-95`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">

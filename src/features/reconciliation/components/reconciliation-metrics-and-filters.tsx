@@ -35,32 +35,32 @@ export function ReconciliationMetricsAndFilters(props: {
   return (
         <div className="space-y-5 pt-2 border-t border-slate-200 dark:border-zinc-800">
           {/* Cards de Métricas do Lote */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
-            <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-3">
+          <div className="grid grid-cols-1 min-[370px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 tabular-nums">
+            <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 min-w-0">
               <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                <TrendingUp className="h-3.5 w-3.5" /> Receitas Identificadas
+                <TrendingUp className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Receitas Identificadas</span>
               </div>
-              <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+              <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300 mt-1 truncate">
                 +{formatCentsToBRL(selectedIncomesCents, hideValues)}
               </div>
               <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                 {reviewPlan.summary.identifiedIncomesCount} entrada(s)
               </div>
             </div>
-            <div className="rounded-xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 p-3">
+            <div className="rounded-xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 p-3 min-w-0">
               <div className="text-[11px] font-medium text-rose-700 dark:text-rose-400 flex items-center gap-1">
-                <TrendingDown className="h-3.5 w-3.5" /> Despesas Identificadas
+                <TrendingDown className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Despesas Identificadas</span>
               </div>
-              <div className="text-sm font-bold text-rose-700 dark:text-rose-300 mt-1">
+              <div className="text-sm font-bold text-rose-700 dark:text-rose-300 mt-1 truncate">
                 -{formatCentsToBRL(selectedExpensesCents, hideValues)}
               </div>
               <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                 {reviewPlan.summary.identifiedExpensesCount} saída(s)
               </div>
             </div>
-            <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3">
+            <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 min-w-0">
               <div className="text-[11px] font-medium text-indigo-700 dark:text-indigo-400 flex items-center gap-1">
-                <Link2 className="h-3.5 w-3.5" /> Conciliados com Existentes
+                <Link2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Conciliados com Existentes</span>
               </div>
               <div className="text-sm font-bold text-indigo-700 dark:text-indigo-300 mt-1">
                 {selectedReconciledCount} lançamento(s)
@@ -69,9 +69,9 @@ export function ReconciliationMetricsAndFilters(props: {
                 Fixos, previstos e faturas
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3">
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 min-w-0">
               <div className="text-[11px] font-medium text-slate-600 dark:text-zinc-400 flex items-center gap-1">
-                <Plus className="h-3.5 w-3.5" /> Novos Lançamentos
+                <Plus className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Novos Lançamentos</span>
               </div>
               <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-1">
                 {selectedNewCount} novo(s)
@@ -80,9 +80,9 @@ export function ReconciliationMetricsAndFilters(props: {
                 Classificados pela IA
               </div>
             </div>
-            <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 p-3">
+            <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 p-3 min-w-0">
               <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="h-3.5 w-3.5" /> Precisam de Revisão
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Precisam de Revisão</span>
               </div>
               <div className="text-sm font-bold text-amber-700 dark:text-amber-300 mt-1">
                 {
@@ -98,9 +98,9 @@ export function ReconciliationMetricsAndFilters(props: {
                 Média ou baixa confiança
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3">
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 min-w-0">
               <div className="text-[11px] font-medium text-slate-600 dark:text-zinc-400 flex items-center gap-1">
-                <Layers className="h-3.5 w-3.5" /> Duplicados Ignorados
+                <Layers className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Duplicados Ignorados</span>
               </div>
               <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-1">
                 {reviewPlan.summary.duplicatesCount} item(ns)
@@ -181,7 +181,7 @@ export function ReconciliationMetricsAndFilters(props: {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto xl:shrink-0">
               <Button
                 variant="secondary"
                 size="sm"
@@ -194,6 +194,7 @@ export function ReconciliationMetricsAndFilters(props: {
                     }))
                   )
                 }
+                className="flex-1 sm:flex-initial"
               >
                 Selecionar Apenas Alta Confiança
               </Button>
@@ -208,6 +209,7 @@ export function ReconciliationMetricsAndFilters(props: {
                     }))
                   )
                 }
+                className="flex-1 sm:flex-initial"
               >
                 Selecionar Todos Não-Duplicados
               </Button>
@@ -216,8 +218,9 @@ export function ReconciliationMetricsAndFilters(props: {
                 size="md"
                 disabled={selectedItemsForConfirm.length === 0}
                 onClick={() => setIsConfirmModalOpen(true)}
+                className="w-full sm:w-auto"
               >
-                <CheckCircle2 className="h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
                 Revisar Resumo & Confirmar ({selectedItemsForConfirm.length})
               </Button>
             </div>

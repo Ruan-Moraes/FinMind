@@ -12,8 +12,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-zinc-950 p-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-xl text-center space-y-5">
+    <div className="min-h-dvh flex items-center justify-center bg-slate-50 dark:bg-zinc-950 p-4 sm:p-6">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-8 shadow-xl text-center space-y-5">
         <div className="h-12 w-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto">
           <AlertTriangle className="h-6 w-6" />
         </div>

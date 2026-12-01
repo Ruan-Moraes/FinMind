@@ -48,7 +48,7 @@ export function TransactionFormModal() {
             </div>
           )}
           {/* Seletor de Tipo com Ícones */}
-          <div className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div className="grid grid-cols-3 gap-1 sm:gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
             {[
               { id: 'EXPENSE', label: 'Despesa', icon: TrendingDown, colorClass: 'text-rose-500' },
               { id: 'INCOME', label: 'Receita', icon: TrendingUp, colorClass: 'text-emerald-500' },
@@ -57,14 +57,14 @@ export function TransactionFormModal() {
               return (
                 <button key={t.id}
                   type="button" onClick={() => setTxType(t.id as 'EXPENSE' | 'INCOME' | 'TRANSFER')}
-                  className={`h-9 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
+                  className={`h-9 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 touch-manipulation ${
                     txType === t.id
                       ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-50 shadow-sm'
                       : 'text-slate-500 dark:text-zinc-400'
                   }`}
                 >
-                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 ${txType === t.id ? t.colorClass : ''}`} />
-                  <span>{t.label}</span>
+                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 hidden min-[350px]:inline ${txType === t.id ? t.colorClass : ''}`} />
+                  <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
@@ -74,6 +74,7 @@ export function TransactionFormModal() {
               <Input
                 id="tx-amount"
                 data-agent-id="modal.tx.input.amount"
+                inputMode="decimal"
                 tabular
                 prefixText="R$"
                 placeholder="0,00" value={txAmount}
@@ -114,10 +115,10 @@ export function TransactionFormModal() {
             />
           )}
           {txType === 'EXPENSE' && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
               <button
                 type="button" onClick={() => setTxPaymentTarget('ACCOUNT')}
-                className={`h-10 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                className={`min-h-10 py-2 px-3 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-2 touch-manipulation ${
                   txPaymentTarget === 'ACCOUNT'
                     ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
                     : 'border-slate-200 dark:border-zinc-800 text-slate-500'
@@ -128,7 +129,7 @@ export function TransactionFormModal() {
               </button>
               <button
                 type="button" onClick={() => setTxPaymentTarget('CREDIT_CARD')}
-                className={`h-10 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                className={`min-h-10 py-2 px-3 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-2 touch-manipulation ${
                   txPaymentTarget === 'CREDIT_CARD'
                     ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
                     : 'border-slate-200 dark:border-zinc-800 text-slate-500'

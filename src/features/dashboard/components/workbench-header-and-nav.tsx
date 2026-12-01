@@ -7,6 +7,7 @@ import { CreditCard as CreditCardIcon, Target, ArrowLeftRight, Plus, Settings, E
 import { Button } from '@/shared/ui/button';
 
 import { Badge } from '@/shared/ui/badge';
+import { Select } from '@/shared/ui/input';
 
 import { HeaderModelSelector } from '@/features/ai-copilot/components/header-model-selector';
 import { MONTH_NAMES_PT } from '@/shared/lib/currency';
@@ -19,16 +20,16 @@ export function WorkbenchHeader() {
   const { selectedMonth, selectedYear } = props;
   const { activeTab, setActiveTab, hideValues, theme, setIsSettingsModalOpen, updatePeriodParams, handleToggleTheme, handleTogglePrivacy, handleOpenCreateTxModal } = wb;
   return (
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md">
-        <div className="max-w-[1520px] w-full mx-auto px-4 sm:px-8 min-h-16 py-2 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+        <div className="max-w-[1520px] w-full mx-auto px-3.5 sm:px-8 py-2 grid grid-cols-[auto_1fr] lg:flex lg:items-center lg:justify-between gap-x-2 gap-y-2 min-h-14 sm:min-h-16">
           {/* Coluna Esquerda: Logo & Brand */}
-          <div className="flex items-center gap-3 min-w-0 shrink-0 xl:flex-1">
-            <div className="h-10 w-10 rounded-xl bg-zinc-900 dark:bg-zinc-50 flex items-center justify-center text-white dark:text-zinc-950 font-bold text-lg shadow-sm shrink-0">
+          <div className="col-start-1 row-start-1 flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0 lg:order-1 xl:flex-1">
+            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-zinc-900 dark:bg-zinc-50 flex items-center justify-center text-white dark:text-zinc-950 font-bold text-base sm:text-lg shadow-sm shrink-0">
               FM
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-base tracking-tight whitespace-nowrap">
+                <span className="font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap">
                   FinMind
                 </span>
                 <Badge variant="neutral" className="hidden md:inline-flex">
@@ -41,8 +42,8 @@ export function WorkbenchHeader() {
             </div>
           </div>
 
-          {/* Coluna Central: Seletor de Período Vigente Centralizado (Protegido contra sobreposição) */}
-          <div className="hidden sm:flex items-center justify-center shrink-0">
+          {/* Coluna Central Desktop: Seletor de Período Vigente Centralizado */}
+          <div className="hidden lg:flex items-center justify-center shrink-0 lg:order-2">
             <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/90 px-3 h-10 shadow-sm shrink-0">
               <Calendar className="h-4 w-4 text-indigo-500 shrink-0 mr-1" />
               <div className="relative flex items-center">
@@ -91,12 +92,52 @@ export function WorkbenchHeader() {
             </div>
           </div>
 
-          {/* Coluna Direita: Seletor de Modelos IA (SSO + Sanity Check) & Ações Rápidas */}
-          <div className="flex items-center justify-end gap-2 shrink-0 xl:flex-1">
-            <div data-agent-id="header.model.selector">
-              <HeaderModelSelector />
+          {/* Período Mobile/Tablet (< 1024px) — compacto na linha 2 ao lado do Seletor de IA */}
+          <div className="lg:hidden col-start-1 row-start-2 flex items-center min-w-0">
+            <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 p-1 pl-2 h-9 shadow-sm max-w-full">
+              <Calendar className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+              <div data-agent-mobile-id="header.period.month" className="w-[96px] sm:w-[110px]">
+                <Select
+                  aria-label="Selecionar Mês Mobile"
+                  value={String(selectedMonth)}
+                  onChange={(e) => updatePeriodParams({ month: Number(e.target.value) })}
+                  className="!h-7 !border-0 !bg-transparent !shadow-none !pl-1 !pr-0.5 !gap-1 !text-xs !font-semibold !rounded-lg"
+                >
+                  {MONTH_NAMES_PT.map((name, idx) => (
+                    <option key={name} value={String(idx + 1)}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <span className="h-3.5 w-px bg-slate-200 dark:bg-zinc-800 shrink-0" />
+              <div data-agent-mobile-id="header.period.year" className="w-[66px] sm:w-[70px]">
+                <Select
+                  aria-label="Selecionar Ano Mobile"
+                  value={String(selectedYear)}
+                  onChange={(e) => updatePeriodParams({ year: Number(e.target.value) })}
+                  className="!h-7 !border-0 !bg-transparent !shadow-none !pl-1 !pr-0.5 !gap-1 !text-xs !font-semibold tabular-nums !rounded-lg"
+                >
+                  {[selectedYear - 1, selectedYear, selectedYear + 1].map((yr) => (
+                    <option key={yr} value={String(yr)}>
+                      {yr}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </div>
+          </div>
 
+          {/* Seletor de Modelos IA (única instância no DOM, fluido na linha 2 mobile e inline no desktop) */}
+          <div
+            data-agent-id="header.model.selector"
+            className="col-start-2 row-start-2 min-w-0 flex items-center justify-end lg:order-3 lg:shrink-0"
+          >
+            <HeaderModelSelector />
+          </div>
+
+          {/* Ações Rápidas (Privacidade, Tema, Configurações, Novo Lançamento) */}
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0 lg:order-4 xl:flex-1">
             <Button
               variant="secondary"
               size="icon"
@@ -104,6 +145,7 @@ export function WorkbenchHeader() {
               onClick={handleTogglePrivacy}
               title={hideValues ? 'Mostrar valores' : 'Ocultar valores (Modo Privacidade)'}
               aria-label="Alternar Modo Privacidade"
+              className="h-9 w-9 sm:h-10 sm:w-10"
             >
               {hideValues ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
@@ -115,6 +157,7 @@ export function WorkbenchHeader() {
               onClick={handleToggleTheme}
               title="Alternar tema Claro/Escuro (Salvo no Banco)"
               aria-label="Alternar Tema"
+              className="h-9 w-9 sm:h-10 sm:w-10"
             >
               {theme === 'DARK' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
@@ -126,6 +169,7 @@ export function WorkbenchHeader() {
               onClick={() => setIsSettingsModalOpen(true)}
               title="Configurações salvas no banco"
               aria-label="Abrir Configurações"
+              className="h-9 w-9 sm:h-10 sm:w-10"
             >
               <Settings className="h-4 w-4" />
             </Button>
@@ -140,41 +184,6 @@ export function WorkbenchHeader() {
               <Plus className="h-4 w-4 shrink-0" />
               <span>Novo Lançamento</span>
             </Button>
-          </div>
-        </div>
-
-        {/* Barra de Período Mobile (< 640px) — permite trocar Mês e Ano em telas pequenas */}
-        <div className="sm:hidden border-t border-slate-100 dark:border-zinc-900 px-4 py-2 flex items-center justify-between gap-2 bg-slate-50/60 dark:bg-zinc-900/60">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-            Período:
-          </span>
-          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 h-8 shadow-sm">
-            <select
-              aria-label="Selecionar Mês Mobile"
-              value={selectedMonth}
-              onChange={(e) => updatePeriodParams({ month: Number(e.target.value) })}
-              className="appearance-none bg-transparent text-xs font-semibold text-slate-900 dark:text-zinc-100 focus:outline-none cursor-pointer pr-2"
-            >
-              {MONTH_NAMES_PT.map((name, idx) => (
-                <option key={name} value={idx + 1}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <span className="h-3.5 w-px bg-slate-200 dark:bg-zinc-800 mx-1" />
-            <select
-              aria-label="Selecionar Ano Mobile"
-              value={selectedYear}
-              onChange={(e) => updatePeriodParams({ year: Number(e.target.value) })}
-              className="appearance-none bg-transparent text-xs font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
-            >
-              {[selectedYear - 1, selectedYear, selectedYear + 1].map((yr) => (
-                <option key={yr} value={yr}>
-                  {yr}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 

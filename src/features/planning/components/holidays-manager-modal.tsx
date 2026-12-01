@@ -170,13 +170,13 @@ export function HolidaysManagerModal({ isOpen, onClose, draftStateCode, draftCit
           </FormField>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="primary" size="sm" isLoading={isSyncing} onClick={() => void handleSyncOfficial()}>
-            <RefreshCw className="h-3.5 w-3.5" />
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5">
+          <Button variant="primary" size="sm" isLoading={isSyncing} onClick={() => void handleSyncOfficial()} className="w-full sm:w-auto">
+            <RefreshCw className="h-3.5 w-3.5 shrink-0" />
             <span>Sincronizar Nacionais + Estaduais (2026–2028)</span>
           </Button>
-          <Button variant="secondary" size="sm" isLoading={isAskingAi} onClick={() => void handleSuggestMunicipalAi()}>
-            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+          <Button variant="secondary" size="sm" isLoading={isAskingAi} onClick={() => void handleSuggestMunicipalAi()} className="w-full sm:w-auto">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
             <span>Buscar Feriados da Cidade com IA ({year})</span>
           </Button>
         </div>

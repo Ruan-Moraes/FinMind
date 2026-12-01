@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { findSessionUser } from '@/features/auth/services/user-bootstrap';
 import './globals.css';
@@ -13,6 +13,13 @@ const inter = Inter({
   variable: '--font-sans',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+};
 
 export const metadata: Metadata = {
   title: 'FinMind | Gestão Financeira Pessoal & Metas de Carteira',
@@ -33,8 +40,8 @@ export default async function RootLayout({
   const isDark = savedTheme === 'DARK' || savedTheme === 'SYSTEM';
 
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${isDark ? 'dark' : ''}`} suppressHydrationWarning>
-      <body className="font-sans antialiased bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 selection:bg-indigo-500 selection:text-white">
+    <html lang="pt-BR" className={`${inter.variable} ${isDark ? 'dark' : ''} overflow-x-clip`} suppressHydrationWarning>
+      <body className="font-sans antialiased bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 selection:bg-indigo-500 selection:text-white overflow-x-clip">
         {children}
       </body>
     </html>

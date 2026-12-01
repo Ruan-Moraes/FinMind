@@ -19,19 +19,19 @@ export function CreditCardsSection() {
   const { selectedMonth, creditCards } = props;
   const { hideValues, setIsPayInvoiceModalOpen, setPendingDelete, handleOpenCreateCardModal, handleOpenEditCardModal, handleOpenCreateTxModal } = wb;
   return (
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-6 space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <CreditCardIcon className="h-5 w-5 text-indigo-500 shrink-0" />
-                    Cartões de Crédito & Ciclo de Faturas
+                    <span>Cartões de Crédito & Ciclo de Faturas</span>
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
                     Controle e edite limite disponível, dia de fechamento, vencimento e parcelamentos
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
-                  <Button data-agent-id="accounts.btn.createCard" variant="secondary" size="md" onClick={handleOpenCreateCardModal}>
+                  <Button data-agent-id="accounts.btn.createCard" variant="secondary" size="md" onClick={handleOpenCreateCardModal} className="w-full sm:w-auto">
                     <Plus className="h-4 w-4" />
                     Novo Cartão
                   </Button>
@@ -45,7 +45,7 @@ export function CreditCardsSection() {
                   return (
                     <div
                       key={card.id}
-                      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 space-y-4 tabular-nums shadow-sm"
+                      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 tabular-nums shadow-sm min-w-0"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
@@ -59,9 +59,9 @@ export function CreditCardsSection() {
                           >
                             <CreditCardIcon className="h-5 w-5" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-semibold text-base">{card.name}</h3>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                              <h3 className="font-semibold text-base truncate">{card.name}</h3>
                               <Badge variant="neutral">{card.brand}</Badge>
                             </div>
                             <p className="text-xs text-slate-400 mt-1">
@@ -73,6 +73,7 @@ export function CreditCardsSection() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Badge
                             variant={card.currentInvoiceStatus === 'PAID' ? 'income' : 'warning'}
+                            className="hidden sm:inline-flex"
                           >
                             Fatura {MONTH_NAMES_PT[selectedMonth - 1]}:{' '}
                             {card.currentInvoiceStatus === 'PAID' ? 'Paga' : 'Aberta'}
@@ -80,8 +81,9 @@ export function CreditCardsSection() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditCardModal(card)}
-                            className="h-8 w-8 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-800 flex items-center justify-center transition-colors"
+                            className="h-9 w-9 sm:h-8 sm:w-8 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-800 flex items-center justify-center transition-colors touch-manipulation"
                             title="Editar cartão de crédito"
+                            aria-label={`Editar cartão ${card.name}`}
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -97,28 +99,38 @@ export function CreditCardsSection() {
                                 onConfirm: () => deleteCreditCardAction(card.id),
                               })
                             }
-                            className="h-8 w-8 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-800 flex items-center justify-center transition-colors"
+                            className="h-9 w-9 sm:h-8 sm:w-8 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-800 flex items-center justify-center transition-colors touch-manipulation"
                             title="Excluir cartão de crédito"
+                            aria-label={`Excluir cartão ${card.name}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                      <div className="sm:hidden">
+                        <Badge
+                          variant={card.currentInvoiceStatus === 'PAID' ? 'income' : 'warning'}
+                        >
+                          Fatura {MONTH_NAMES_PT[selectedMonth - 1]}:{' '}
+                          {card.currentInvoiceStatus === 'PAID' ? 'Paga' : 'Aberta'}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs">
+                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                           <span className="text-slate-400 block">Fatura do Mês</span>
                           <strong className="text-sm text-rose-600 dark:text-rose-400">
                             {formatCentsToBRL(card.currentInvoiceInCents, hideValues)}
                           </strong>
                         </div>
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                           <span className="text-slate-400 block">Limite Disponível</span>
                           <strong className="text-sm text-emerald-600 dark:text-emerald-400">
                             {formatCentsToBRL(card.availableLimitInCents, hideValues)}
                           </strong>
                         </div>
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
                           <span className="text-slate-400 block">Limite Total</span>
                           <strong className="text-sm">
                             {formatCentsToBRL(card.limitInCents, hideValues)}
@@ -127,9 +139,9 @@ export function CreditCardsSection() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="flex justify-between text-xs text-slate-400">
-                          <span>Limite comprometido (incluindo parcelas futuras)</span>
-                          <span>{formatPercent(usedPct)}</span>
+                        <div className="flex justify-between gap-2 text-xs text-slate-400">
+                          <span className="min-w-0">Limite comprometido (incluindo parcelas futuras)</span>
+                          <span className="shrink-0">{formatPercent(usedPct)}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
                           <div

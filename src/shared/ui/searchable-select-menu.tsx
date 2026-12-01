@@ -39,31 +39,39 @@ export function SearchableSelectMenu(props: {
 
     const updatePosition = () => {
       const rect = anchorEl.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vv = window.visualViewport;
+      const vw = vv?.width ?? window.innerWidth;
+      const vh = vv?.height ?? window.innerHeight;
+      const offsetTop = vv?.offsetTop ?? 0;
+      const offsetLeft = vv?.offsetLeft ?? 0;
       const margin = 10;
       const searchHeaderH = 54;
       const width = Math.min(Math.max(rect.width, 200), vw - margin * 2);
-      const left = Math.max(margin, Math.min(rect.left, vw - width - margin));
-      const spaceBelow = vh - rect.bottom - margin;
-      const spaceAbove = rect.top - margin;
-      const openUpward = spaceBelow < 240 && spaceAbove > spaceBelow;
+      const left = Math.max(offsetLeft + margin, Math.min(rect.left, offsetLeft + vw - width - margin));
+      const spaceBelow = offsetTop + vh - rect.bottom - margin;
+      const spaceAbove = rect.top - offsetTop - margin;
+      const openUpward = spaceBelow < 165 && spaceAbove > spaceBelow;
       const available = openUpward ? spaceAbove : spaceBelow;
-      const listMaxHeight = Math.max(120, Math.min(280, available - searchHeaderH));
+      const listMaxHeight = Math.max(76, Math.min(260, available - searchHeaderH));
 
       setPos(
         openUpward
-          ? { left, width, bottom: vh - rect.top + 6, listMaxHeight }
+          ? { left, width, bottom: window.innerHeight - rect.top + 6, listMaxHeight }
           : { left, width, top: rect.bottom + 6, listMaxHeight }
       );
     };
 
     updatePosition();
+    const vv = window.visualViewport;
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
+    vv?.addEventListener('resize', updatePosition);
+    vv?.addEventListener('scroll', updatePosition);
     return () => {
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
+      vv?.removeEventListener('resize', updatePosition);
+      vv?.removeEventListener('scroll', updatePosition);
     };
   }, [anchorEl]);
 
@@ -76,6 +84,7 @@ export function SearchableSelectMenu(props: {
       ref={menuRef}
       onKeyDown={onKeyDown}
       onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       style={{
         position: 'fixed',
         left: pos.left,
@@ -94,13 +103,13 @@ export function SearchableSelectMenu(props: {
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Pesquisar..."
-            className="w-full h-8 pl-8 pr-7 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
+            className="w-full h-9 sm:h-8 pl-8 pr-8 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-base sm:text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
           />
           {query && (
             <button
               type="button"
               onClick={() => onQueryChange('')}
-              className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200"
+              className="absolute right-1 h-7 w-7 flex items-center justify-center rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200"
               aria-label="Limpar busca"
             >
               <X className="h-3.5 w-3.5" />

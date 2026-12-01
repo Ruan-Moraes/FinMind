@@ -55,9 +55,9 @@ export function CombinedGoalsPlannerCard() {
   };
 
   return (
-    <div data-agent-id="goals.section.combined" className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-zinc-950 p-5 space-y-5">
+    <div data-agent-id="goals.section.combined" className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 sm:space-y-5 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Layers className="h-4 w-4 text-indigo-500 shrink-0" />
             <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
@@ -90,32 +90,32 @@ export function CombinedGoalsPlannerCard() {
       </div>
 
       {/* KPIs Consolidados */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular-nums">
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs tabular-nums">
+        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
           <span className="text-slate-400 block">Soma de Todas as Metas</span>
-          <strong className="text-base text-slate-900 dark:text-zinc-100">
+          <strong className="text-sm sm:text-base text-slate-900 dark:text-zinc-100 break-words">
             {formatCentsToBRL(projection.totalTargetInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
           <span className="text-slate-400 block">
             {projection.oneTimeExtraIncomeInCents > 0 || projection.oneTimeExtraExpenseInCents > 0
               ? 'Saldo Base (c/ Pontuais)'
               : 'Você Tem Agora'}
           </span>
-          <strong className="text-base text-emerald-600 dark:text-emerald-400">
+          <strong className="text-sm sm:text-base text-emerald-600 dark:text-emerald-400 break-words">
             {formatCentsToBRL(projection.effectiveStartingInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3">
+        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
           <span className="text-slate-400 block">Falta no Total</span>
-          <strong className="text-base text-amber-600 dark:text-amber-400">
+          <strong className="text-sm sm:text-base text-amber-600 dark:text-amber-400 break-words">
             {formatCentsToBRL(projection.remainingInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-3">
+        <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-3 min-w-0">
           <span className="text-indigo-600 dark:text-indigo-300 block">Tempo p/ Completar Tudo</span>
-          <strong className="text-base text-indigo-700 dark:text-indigo-200 block">
+          <strong className="text-sm sm:text-base text-indigo-700 dark:text-indigo-200 block break-words">
             {projection.isAchieved
               ? 'Concluído'
               : projection.estimatedMonthsToComplete !== null

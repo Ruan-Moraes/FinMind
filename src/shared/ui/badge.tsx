@@ -26,7 +26,7 @@ export function Badge({ variant = 'neutral', children, className = '' }: BadgePr
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium leading-4 whitespace-nowrap shrink-0 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium leading-4 max-w-full truncate sm:whitespace-nowrap shrink-0 ${styles[variant]} ${className}`}
     >
       {children}
     </span>

@@ -41,13 +41,13 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
   };
 
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 p-4 dark:bg-zinc-950">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center gap-3">
+    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-zinc-950">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center gap-3 min-w-0">
           <div aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-zinc-900 font-bold text-white dark:bg-zinc-50 dark:text-zinc-950">
             FM
           </div>
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-zinc-50">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-zinc-50 break-words min-w-0">
             {registering ? 'Cadastrar acesso ao FinMind' : 'FinMind Pessoal'}
           </h1>
         </div>

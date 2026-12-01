@@ -136,7 +136,7 @@ export function ImportBatchesHistoryList({
             return (
               <div
                 key={batch.id}
-                className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${
                   isReverted
                     ? 'border-slate-200 dark:border-zinc-800 bg-slate-100/50 dark:bg-zinc-900/30 opacity-60'
                     : duplicate
@@ -145,8 +145,8 @@ export function ImportBatchesHistoryList({
                 }`}
               >
                 <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-[230px]">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-full sm:max-w-[230px]">
                       {batch.files.map((f) => f.fileName).join(', ') || `Lote #${batch.id.slice(-6)}`}
                     </span>
                     <Badge variant={isReverted ? 'neutral' : 'income'}>
@@ -170,9 +170,9 @@ export function ImportBatchesHistoryList({
                     variant="secondary"
                     size="sm"
                     onClick={() => onRequestRevert(batch)}
-                    className="shrink-0"
+                    className="w-full sm:w-auto shrink-0"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                     Reverter
                   </Button>
                 )}

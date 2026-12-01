@@ -39,7 +39,11 @@ export function findAgentTargetElement(
     if (insideModal && isElementVisible(insideModal)) return insideModal;
   }
 
-  const nodes = Array.from(document.querySelectorAll(`[data-agent-id="${escaped}"]`));
+  const nodes = Array.from(
+    document.querySelectorAll(
+      `[data-agent-id="${escaped}"], [data-agent-mobile-id="${escaped}"]`
+    )
+  );
   for (const node of nodes) {
     if (isElementVisible(node)) return node;
   }
@@ -49,7 +53,7 @@ export function findAgentTargetElement(
     if (byText) return byText;
   }
 
-  return (nodes[0] as HTMLElement | undefined) || null;
+  return null;
 }
 
 /**
@@ -77,10 +81,10 @@ export function inspectOpenModalAndFindByText(queryText: string): HTMLElement | 
 
 export function collectMountedAgentTargets(): string[] {
   if (typeof document === 'undefined') return [];
-  const els = document.querySelectorAll('[data-agent-id]');
+  const els = document.querySelectorAll('[data-agent-id], [data-agent-mobile-id]');
   const ids = new Set<string>();
   els.forEach((el) => {
-    const id = el.getAttribute('data-agent-id');
+    const id = el.getAttribute('data-agent-id') || el.getAttribute('data-agent-mobile-id');
     if (id && isElementVisible(el)) ids.add(id);
   });
   return Array.from(ids);

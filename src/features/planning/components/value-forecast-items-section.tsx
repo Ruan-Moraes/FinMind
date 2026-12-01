@@ -77,50 +77,50 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-6 space-y-5">
+    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5 min-w-0">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <CalendarClock className="h-5 w-5 text-emerald-500 shrink-0" />
-          Previsões de Ganhos & Gastos
+          <span>Previsões de Ganhos & Gastos</span>
         </h2>
-        <p className="text-sm text-slate-500 dark:text-zinc-400">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
           Cadastre o que você prevê receber e o que provavelmente vai gastar para projetar o seu saldo futuro.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3"
+        className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-3"
       >
         <div className="space-y-1.5">
           <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
             Tipo de previsão
           </span>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
             <button
               type="button"
               data-agent-id="forecast.btn.addIncome"
               onClick={() => setType('INCOME')}
-              className={`flex items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
                 type === 'INCOME'
                   ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500 shadow-sm'
                   : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-emerald-300 dark:hover:border-emerald-800'
               }`}
             >
-              <ArrowUpCircle className="h-5 w-5 text-emerald-500 shrink-0" />
+              <ArrowUpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0" />
               <span>Vou Ganhar</span>
             </button>
             <button
               type="button"
               data-agent-id="forecast.btn.addExpense"
               onClick={() => setType('EXPENSE')}
-              className={`flex items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
                 type === 'EXPENSE'
                   ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500 shadow-sm'
                   : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-rose-300 dark:hover:border-rose-800'
               }`}
             >
-              <ArrowDownCircle className="h-5 w-5 text-rose-500 shrink-0" />
+              <ArrowDownCircle className="h-4 w-4 sm:h-5 sm:w-5 text-rose-500 shrink-0" />
               <span>Provável Gasto</span>
             </button>
           </div>

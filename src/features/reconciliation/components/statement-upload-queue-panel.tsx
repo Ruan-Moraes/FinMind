@@ -52,7 +52,7 @@ export function StatementUploadQueuePanel(props: {
             Importe extratos (<strong>CSV, OFX, XLSX, PDF ou TXT</strong>) e a IA concilia automaticamente com seus lançamentos e custos fixos.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 shrink-0 whitespace-nowrap overflow-x-auto">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 w-full xl:w-auto xl:shrink-0 max-w-full whitespace-nowrap overflow-x-auto no-scrollbar pb-0.5">
           <span
             className={`px-2.5 py-1 rounded-lg border shrink-0 ${
               queuedFiles.length > 0 && !reviewPlan
@@ -85,19 +85,19 @@ export function StatementUploadQueuePanel(props: {
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-2xl border-2 border-dashed border-slate-300 dark:border-zinc-700 bg-white/80 dark:bg-zinc-950/60 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-indigo-500/70 transition-colors">
-          <div className="flex items-center gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-              <Upload className="h-6 w-6" /> </div>
-            <div className="space-y-1">
+        <div className="lg:col-span-2 rounded-2xl border-2 border-dashed border-slate-300 dark:border-zinc-700 bg-white/80 dark:bg-zinc-950/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-500/70 transition-colors min-w-0">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <Upload className="h-5 w-5 sm:h-6 sm:w-6" /> </div>
+            <div className="space-y-1 min-w-0">
               <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
                 Selecione um ou vários extratos simultaneamente </div>
               <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Suporta <strong>PDF, OFX, CSV, XLSX e TXT</strong> de múltiplos bancos e períodos sobrepostos.
               </p> </div> </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <label className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity shadow-sm">
-              <Upload className="h-4 w-4" />
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
+            <label className="inline-flex items-center justify-center gap-2 min-h-10 h-10 px-4 rounded-xl bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity shadow-sm flex-1 sm:flex-initial touch-manipulation">
+              <Upload className="h-4 w-4 shrink-0" />
               <span>Selecionar Arquivos</span>
               <input type="file"
                 multiple
@@ -105,9 +105,9 @@ export function StatementUploadQueuePanel(props: {
               />
             </label>
             <Button variant="secondary"
-              size="md" onClick={() => setShowManualTextPanel((v) => !v)}
+              size="md" onClick={() => setShowManualTextPanel((v) => !v)} className="flex-1 sm:flex-initial"
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-4 w-4 shrink-0" />
               {showManualTextPanel ? 'Ocultar Texto' : 'Colar Extrato'} </Button>
           </div> </div>
         <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
@@ -141,28 +141,28 @@ export function StatementUploadQueuePanel(props: {
         </div> </div>
       {showManualTextPanel && (
         <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
               Adicionar linhas de extrato manualmente à fila de importação </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
               <Input value={manualSnippetBankName} onChange={(e) => setManualSnippetBankName(e.target.value)}
-                placeholder="Nome do banco (ex: Nubank, Itaú)" className="h-8 text-xs w-48"
+                placeholder="Nome do banco (ex: Nubank, Itaú)" className="h-9 sm:h-8 w-full sm:w-48"
               />
-              <Button variant="secondary" size="sm" onClick={handleAddManualSnippetToQueue}>
-                <Plus className="h-3.5 w-3.5" /> Adicionar à Fila </Button>
+              <Button variant="secondary" size="sm" onClick={handleAddManualSnippetToQueue} className="w-full sm:w-auto">
+                <Plus className="h-3.5 w-3.5 shrink-0" /> Adicionar à Fila </Button>
             </div> </div>
           <textarea rows={4}
             value={manualTextSnippet} onChange={(e) => setManualTextSnippet(e.target.value)}
             placeholder={
               'Exemplo:\n10/11/2026;PIX ENVIADO IMOBILIARIA ABC;-1200,00\n12/11/2026;PAGAMENTO CLARO NET;-120,00\n12/11/2026;DEBITO SMART FIT;-120,00\n05/11/2026;TED RECEBIDA EMPRESA XYZ;+3500,00\n14/11/2026;COMPRA SUPERMERCADO;-250,00'
             }
-            className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 p-3 text-xs font-mono text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 p-3 text-base sm:text-xs font-mono text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           /> </div>
       )}
       {queuedFiles.length > 0 && (
         <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">
                 Arquivos Selecionados ({queuedFiles.length}) </span>
               <Badge variant="neutral">
@@ -172,15 +172,15 @@ export function StatementUploadQueuePanel(props: {
                   {queuedFiles.filter((f) => f.progressState === 'ERROR').length} com erro
                 </Badge>
               )} </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <Button variant="ghost"
                 size="sm" onClick={onClearAll}
               >
                 Limpar Lista </Button>
               <Button variant="primary"
-                size="md" onClick={handleRunReconciliation} isLoading={isAnalyzing}
+                size="md" onClick={handleRunReconciliation} isLoading={isAnalyzing} className="flex-1 sm:flex-initial"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 shrink-0" />
                 Analisar com IA & Conciliar ({queuedFiles.length}) </Button>
             </div> </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

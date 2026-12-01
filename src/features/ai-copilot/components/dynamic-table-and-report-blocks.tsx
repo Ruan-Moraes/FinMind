@@ -82,20 +82,25 @@ export function DynamicTableBlock({
           <tbody className="divide-y divide-slate-200/70 dark:divide-zinc-800/70">
             {block.rows.map((row, idx) => (
               <tr key={idx} className="hover:bg-slate-100/60 dark:hover:bg-zinc-800/40">
-                {block.columns!.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`py-1.5 px-2 text-slate-700 dark:text-zinc-200 whitespace-nowrap ${
-                      col.align === 'right'
-                        ? 'text-right font-medium'
-                        : col.align === 'center'
-                        ? 'text-center'
-                        : 'text-left'
-                    }`}
-                  >
-                    {formatCellValue(row[col.key], col, hideValues)}
-                  </td>
-                ))}
+                {block.columns!.map((col) => {
+                  const isNumericCol = col.format !== 'text' || col.align === 'right';
+                  return (
+                    <td
+                      key={col.key}
+                      className={`py-1.5 px-2 text-slate-700 dark:text-zinc-200 ${
+                        isNumericCol ? 'whitespace-nowrap' : 'min-w-[110px] max-w-[210px] break-words'
+                      } ${
+                        col.align === 'right'
+                          ? 'text-right font-medium'
+                          : col.align === 'center'
+                          ? 'text-center'
+                          : 'text-left'
+                      }`}
+                    >
+                      {formatCellValue(row[col.key], col, hideValues)}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -127,7 +132,7 @@ export function DynamicReportBlock({ block }: { block: DynamicContentBlock }) {
           <span>{block.title}</span>
         </div>
         {report.healthScore !== undefined && (
-          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums ${scoreTone}`}>
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums whitespace-nowrap shrink-0 ${scoreTone}`}>
             Score {Math.round(report.healthScore)}/100
           </span>
         )}

@@ -106,7 +106,7 @@ export function FloatingChatComposer(props: {
       {isRecordingActive && (
         <div
           data-voice-status={voice.status}
-          className="px-3 pt-2 pb-1 flex items-center justify-between gap-2 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-200/60 dark:border-indigo-900/50 text-[11px]"
+          className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-200/60 dark:border-indigo-900/50 text-[11px]"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
@@ -124,12 +124,12 @@ export function FloatingChatComposer(props: {
                 : 'Captura pausada — edite ou retome'}
             </span>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
             <button
               type="button"
               onClick={voice.status === 'listening' ? voice.pauseCapture : voice.resumeCapture}
               aria-label={voice.status === 'listening' ? 'Pausar captura de voz' : 'Retomar captura de voz'}
-              className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1 h-7 sm:h-6 px-2.5 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 touch-manipulation"
             >
               {voice.status === 'listening' ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
               <span>{voice.status === 'listening' ? 'Pausar' : 'Retomar'}</span>
@@ -138,7 +138,7 @@ export function FloatingChatComposer(props: {
               type="button"
               onClick={voice.finishCapture}
               aria-label="Finalizar captura de voz"
-              className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+              className="inline-flex items-center gap-1 h-7 sm:h-6 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium touch-manipulation"
             >
               <Check className="h-3 w-3" />
               <span>Concluir</span>
@@ -147,7 +147,7 @@ export function FloatingChatComposer(props: {
               type="button"
               onClick={voice.cancelCapture}
               aria-label="Cancelar captura de voz"
-              className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+              className="h-7 w-7 sm:h-6 sm:w-6 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 touch-manipulation"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -211,7 +211,7 @@ export function FloatingChatComposer(props: {
             }}
             placeholder="Pergunte, peça gráficos ou comande..."
             aria-label="Campo de mensagem do assistente IA"
-            className="flex-1 min-h-[24px] max-h-[112px] py-1 resize-none bg-transparent text-xs sm:text-[13px] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none leading-5"
+            className="flex-1 min-w-0 min-h-[24px] max-h-[112px] py-1 resize-none bg-transparent text-base sm:text-[13px] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none leading-5"
           />
           <div className="flex items-center gap-1 shrink-0 pb-0.5">
             <button
@@ -223,7 +223,7 @@ export function FloatingChatComposer(props: {
               }}
               aria-label={isRecordingActive ? 'Finalizar gravação de voz' : 'Falar solicitação por microfone'}
               title={isRecordingActive ? 'Concluir ditado por voz' : 'Ditar solicitação por voz'}
-              className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition-all disabled:opacity-40 ${
+              className={`h-9 w-9 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center shrink-0 transition-all disabled:opacity-40 touch-manipulation ${
                 isRecordingActive
                   ? 'bg-rose-600 text-white hover:bg-rose-500 shadow-sm shadow-rose-600/30 animate-pulse'
                   : 'text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200/70 dark:hover:bg-zinc-800'
@@ -236,7 +236,7 @@ export function FloatingChatComposer(props: {
               disabled={isLoading || isRefining || isRecordingActive || voice.status === 'transcribing' || !input.trim()}
               aria-label="Enviar pergunta ao assistente IA"
               title="Enviar"
-              className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition-all bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm shadow-indigo-600/25 disabled:bg-slate-200/90 dark:disabled:bg-zinc-800 disabled:text-slate-400 dark:disabled:text-zinc-500 disabled:shadow-none disabled:cursor-not-allowed"
+              className="h-9 w-9 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center shrink-0 transition-all bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm shadow-indigo-600/25 disabled:bg-slate-200/90 dark:disabled:bg-zinc-800 disabled:text-slate-400 dark:disabled:text-zinc-500 disabled:shadow-none disabled:cursor-not-allowed touch-manipulation"
             >
               <Send className="h-3.5 w-3.5" />
             </button>

@@ -107,8 +107,8 @@ export function StaticRulesMobileList({
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-900">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-900">
+                <div className="min-w-0">
                   {skipped ? (
                     <Badge variant="warning">Não conta • volta em {nextMonthLabel}</Badge>
                   ) : (

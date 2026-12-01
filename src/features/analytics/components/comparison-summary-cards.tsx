@@ -29,10 +29,10 @@ function PeriodSummaryCard({
           </span>
         </div>
 
-        <div className="flex items-end justify-between gap-2 tabular-nums">
-          <div>
+        <div className="flex flex-wrap items-end justify-between gap-2 tabular-nums">
+          <div className="min-w-0">
             <span className="text-xs text-slate-500 dark:text-zinc-400 block">Total Gasto</span>
-            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+            <div className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">
               {formatCentsToBRL(summary.totalExpenseInCents, hideValues)}
             </div>
           </div>

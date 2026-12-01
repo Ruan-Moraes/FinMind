@@ -69,22 +69,22 @@ export function FinancialHealthReportsPanel(props: {
   const paginatedReports = filteredReports.slice(startIdx, startIdx + REPORTS_PER_PAGE);
 
   return (
-    <div data-agent-id="ai.panel.healthReports" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-6 space-y-5">
-      <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div data-agent-id="ai.panel.healthReports" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-5 min-w-0">
+      <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-indigo-500 shrink-0" />
-            Diagnóstico de Status Financeiro & Plano de Ação IA
+            <span>Diagnóstico de Status Financeiro & Plano de Ação IA</span>
           </h2>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
             Analisa sua Meta de Carteira, Renda Livre Estática, categoria que mais gastou e evolução entre os meses.
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 shrink-0 lg:ml-auto">
-          <Button data-agent-id="ai.btn.generateHealth" variant="primary" size="md" onClick={handleGenerateStatusReport} isLoading={isRunningAnalysis}>
-            <Sparkles className="h-4 w-4" />
-            Gerar Diagnóstico do Meu Status Agora
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 w-full lg:w-auto lg:shrink-0 lg:ml-auto">
+          <Button data-agent-id="ai.btn.generateHealth" variant="primary" size="md" onClick={handleGenerateStatusReport} isLoading={isRunningAnalysis} className="w-full sm:w-auto">
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>Gerar Diagnóstico do Meu Status Agora</span>
           </Button>
         </div>
       </div>
@@ -128,7 +128,7 @@ export function FinancialHealthReportsPanel(props: {
       </div>
 
       {filteredReports.length > REPORTS_PER_PAGE && (
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
           <span className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
             Página {safePage} de {totalPages}
           </span>

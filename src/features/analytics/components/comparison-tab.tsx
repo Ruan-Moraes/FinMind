@@ -19,7 +19,7 @@ export function ComparisonTab() {
 
             {/* Tabela Comparativa por Categoria (Comida, Peças, Moradia, etc.) */}
             <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
                 <h3 className="text-base font-semibold">
                   Comparativo Detalhado por Categoria ({momComparison.monthA.label} vs{' '}
                   {momComparison.monthB.label})
@@ -29,7 +29,7 @@ export function ComparisonTab() {
                 </p>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left border-collapse">
+                <table className="w-full min-w-[600px] text-sm text-left border-collapse">
                   <colgroup>
                     <col className="w-[36%]" />
                     <col className="w-[16%]" />

@@ -23,9 +23,9 @@ export function TransactionsTab() {
   return (
           <div className="space-y-5">
             {/* Barra de Filtros Padronizada */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-center">
-              <div className="relative" data-agent-id="transactions.filter.search">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-3.5 sm:p-4 grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 items-center">
+              <div className="relative col-span-2 lg:col-span-1" data-agent-id="transactions.filter.search">
+                <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   placeholder="Buscar descrição ou #tag..."
                   value={searchQuery}
@@ -34,7 +34,7 @@ export function TransactionsTab() {
                 />
               </div>
 
-              <div data-agent-id="transactions.filter.type">
+              <div className="min-w-0" data-agent-id="transactions.filter.type">
                 <Select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
                   <option value="ALL">Todos os Tipos</option>
                   <option value="EXPENSE">Apenas Despesas</option>
@@ -43,7 +43,7 @@ export function TransactionsTab() {
                 </Select>
               </div>
 
-              <div data-agent-id="transactions.filter.nature">
+              <div className="min-w-0" data-agent-id="transactions.filter.nature">
                 <Select value={filterNature} onChange={(e) => setFilterNature(e.target.value)}>
                   <option value="ALL">Estáticos + Variáveis</option>
                   <option value="STATIC">Apenas Custos/Ganhos Estáticos</option>
@@ -51,7 +51,7 @@ export function TransactionsTab() {
                 </Select>
               </div>
 
-              <div data-agent-id="transactions.filter.category">
+              <div className="min-w-0" data-agent-id="transactions.filter.category">
                 <Select
                   value={filterCategoryId}
                   onChange={(e) => setFilterCategoryId(e.target.value)}
@@ -67,7 +67,7 @@ export function TransactionsTab() {
               <a
                 href={`/api/export?format=csv&month=${selectedMonth}&year=${selectedYear}`}
                 download
-                className="inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-10 px-4 text-xs"
+                className="inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-11 px-3 sm:px-4 text-xs touch-manipulation"
               >
                 <Download className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                 <span>Exportar CSV</span>

@@ -94,8 +94,14 @@ export const SearchableSelect = React.forwardRef<HTMLSelectElement, SearchableSe
       if (!isOpen) return;
       const firstEnabled = filteredOptions.findIndex((o) => !o.disabled);
       setHighlightedIndex(firstEnabled >= 0 ? firstEnabled : 0);
-      const timer = window.setTimeout(() => searchInputRef.current?.focus(), 15);
-      const handleClickOutside = (e: MouseEvent) => {
+      const isCoarsePointer =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+      const timer = isCoarsePointer
+        ? undefined
+        : window.setTimeout(() => searchInputRef.current?.focus(), 15);
+      const handleClickOutside = (e: Event) => {
         const target = e.target as Node;
         const inTrigger = containerRef.current?.contains(target);
         const inMenu = menuRef.current?.contains(target);
@@ -113,11 +119,11 @@ export const SearchableSelect = React.forwardRef<HTMLSelectElement, SearchableSe
           triggerRef.current?.focus();
         }
       };
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('pointerdown', handleClickOutside);
       window.addEventListener('keydown', handleEscapeCapture, true);
       return () => {
-        window.clearTimeout(timer);
-        document.removeEventListener('mousedown', handleClickOutside);
+        if (timer !== undefined) window.clearTimeout(timer);
+        document.removeEventListener('pointerdown', handleClickOutside);
         window.removeEventListener('keydown', handleEscapeCapture, true);
       };
     }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -177,7 +183,7 @@ export const SearchableSelect = React.forwardRef<HTMLSelectElement, SearchableSe
     };
 
     return (
-      <div ref={containerRef} className="relative w-full" onKeyDown={handleKeyDown}>
+      <div ref={containerRef} className="relative w-full min-w-0" onKeyDown={handleKeyDown}>
         <select
           ref={ref}
           value={currentValue}
@@ -205,7 +211,7 @@ export const SearchableSelect = React.forwardRef<HTMLSelectElement, SearchableSe
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
           onClick={() => !disabled && setIsOpen((v) => !v)}
-          className={`h-11 w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 pl-3.5 pr-3 text-sm font-medium text-left text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${className}`}
+          className={`h-11 w-full min-w-0 flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 pl-3.5 pr-3 text-sm font-medium text-left text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer touch-manipulation ${className}`}
         >
           <span className="truncate">
             {selectedOption ? selectedOption.label : options[0]?.label || 'Selecionar...'}

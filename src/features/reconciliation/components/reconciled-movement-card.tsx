@@ -48,8 +48,8 @@ export function ReconciledMovementCard(props: {
                       />
 
                       <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100 bg-slate-100 dark:bg-zinc-900 px-2 py-0.5 rounded-md">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100 bg-slate-100 dark:bg-zinc-900 px-2 py-0.5 rounded-md break-all [overflow-wrap:anywhere] max-w-full">
                             {item.originalDescription}
                           </span>
                           {getDecisionBadge(item)}
@@ -62,9 +62,9 @@ export function ReconciledMovementCard(props: {
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-zinc-400">
-                          <span className="inline-flex items-center gap-1">
-                            <Building2 className="h-3 w-3" /> {item.bankName} ({item.fileName})
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1 min-w-0 break-all">
+                            <Building2 className="h-3 w-3 shrink-0" /> {item.bankName} ({item.fileName})
                           </span>
                           <span>•</span>
                           <span>
@@ -188,8 +188,8 @@ export function ReconciledMovementCard(props: {
                       </div>
 
                       {/* 4. Categoria e Natureza */}
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <div>
+                      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:col-span-2 lg:col-span-1 gap-2">
+                        <div className="min-w-0">
                           <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
                             Categoria
                           </label>
@@ -200,7 +200,7 @@ export function ReconciledMovementCard(props: {
                                 categoryId: e.target.value,
                               })
                             }
-                            className="h-8 text-xs px-1.5"
+                            className="h-9 sm:h-8 text-xs px-2"
                           >
                             <option value="">Sem Categoria</option>
                             {categories.map((cat) => (
@@ -211,7 +211,7 @@ export function ReconciledMovementCard(props: {
                           </Select>
                         </div>
 
-                        <div>
+                        <div className="min-w-0">
                           <label className="block text-[10px] font-semibold uppercase text-slate-400 mb-1">
                             Natureza
                           </label>
@@ -222,7 +222,7 @@ export function ReconciledMovementCard(props: {
                                 nature: e.target.value as 'STATIC' | 'VARIABLE',
                               })
                             }
-                            className="h-8 text-xs px-1.5"
+                            className="h-9 sm:h-8 text-xs px-2"
                           >
                             <option value="VARIABLE">Variável</option>
                             <option value="STATIC">Fixo</option>

@@ -53,7 +53,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   });
 
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
+    <React.Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
       <FinMindWorkbench {...workbenchProps} />
     </React.Suspense>
   );

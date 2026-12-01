@@ -48,54 +48,54 @@ export function SettingsModal() {
         title="Configurações & Preferências"
         subtitle="Suas preferências ficam salvas automaticamente na sua conta"
         footer={
-          <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <Button variant="destructive" size="md" onClick={async () => { await logoutAction(); router.refresh(); }}>
-              <LogOut className="h-4 w-4" />
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <Button variant="destructive" size="md" onClick={async () => { await logoutAction(); router.refresh(); }} className="w-full sm:w-auto">
+              <LogOut className="h-4 w-4 shrink-0" />
               Encerrar Sessão
             </Button>
-            <div className="flex items-center justify-end gap-3">
-              <Button variant="secondary" size="md" onClick={closeModal}>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 w-full sm:w-auto">
+              <Button variant="secondary" size="md" onClick={closeModal} className="flex-1 sm:flex-initial">
                 Cancelar
               </Button>
-              <Button data-agent-id="modal.settings.btn.submit" variant="primary" size="md" type="submit" form="form-user-settings" isLoading={isSubmitting}>
+              <Button data-agent-id="modal.settings.btn.submit" variant="primary" size="md" type="submit" form="form-user-settings" isLoading={isSubmitting} className="flex-1 sm:flex-initial">
                 Salvar Preferências
               </Button>
             </div>
           </div>
         }
       >
-        <form id="form-user-settings" onSubmit={handleSaveUserSettings} className="space-y-6">
+        <form id="form-user-settings" onSubmit={handleSaveUserSettings} className="space-y-5 sm:space-y-6">
           {settingsError && (
             <div className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
               {settingsError}
             </div>
           )}
           {/* Card do Usuário Autenticado */}
-          <div className="rounded-2xl bg-slate-50/80 dark:bg-zinc-950/90 p-4 border border-slate-200/90 dark:border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
+          <div className="rounded-2xl bg-slate-50/80 dark:bg-zinc-950/90 p-3.5 sm:p-4 border border-slate-200/90 dark:border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="h-11 w-11 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-semibold text-sm shrink-0">
                 {user.name.slice(0, 2).toUpperCase()}
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-xs font-medium text-slate-400 dark:text-zinc-500 block">
                   Usuário Exclusivo Autenticado
                 </span>
-                <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100 mt-0.5">
+                <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100 mt-0.5 break-words">
                   {user.name}{' '}
-                  <span className="font-normal text-slate-500 dark:text-zinc-400">
+                  <span className="font-normal text-slate-500 dark:text-zinc-400 break-all">
                     ({user.email})
                   </span>
                 </div>
               </div>
             </div>
-            <Badge variant="income" className="py-1 px-3">
+            <Badge variant="income" className="py-1 px-3 self-start sm:self-center">
               Conta Sincronizada
             </Badge>
           </div>
 
           {/* Seletor Visual Rápido de Tema */}
           <div data-agent-id="modal.settings.section.theme" className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300">
                 Aparência da Interface
               </label>
@@ -103,7 +103,7 @@ export function SettingsModal() {
                 Salvo automaticamente
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {[
                 { id: 'DARK', label: 'Modo Escuro', sub: 'Conforto visual', icon: Moon },
                 { id: 'LIGHT', label: 'Modo Claro', sub: 'Visual limpo', icon: Sun },
@@ -116,7 +116,7 @@ export function SettingsModal() {
                     key={item.id}
                     type="button"
                     onClick={() => setTheme(item.id as 'LIGHT' | 'DARK' | 'SYSTEM')}
-                    className={`rounded-xl border p-3.5 text-left transition-all flex items-center gap-3 ${
+                    className={`rounded-xl border p-3 sm:p-3.5 text-left transition-all flex items-center gap-3 touch-manipulation ${
                       active
                         ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500 text-slate-900 dark:text-zinc-50'
                         : 'border-slate-200 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-950/60 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700'

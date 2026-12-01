@@ -24,22 +24,22 @@ export function FormField({
 }: FieldProps) {
   return (
     <div className={`flex flex-col justify-between space-y-2 min-w-0 ${className}`}>
-      <div className="flex items-baseline justify-between gap-2 min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 min-w-0">
         <label
           htmlFor={htmlFor}
-          className="block text-[13px] font-medium leading-5 text-slate-700 dark:text-zinc-300 whitespace-nowrap truncate"
+          className="block text-[13px] font-medium leading-5 text-slate-700 dark:text-zinc-300 break-words min-w-0"
         >
           {label}
         </label>
         {hint && (
-          <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">
+          <span className="text-[11px] font-medium leading-4 text-slate-400 dark:text-zinc-500 break-words max-w-full">
             {hint}
           </span>
         )}
       </div>
-      <div>
+      <div className="min-w-0">
         {children}
-        {error && <p className="text-xs font-medium text-rose-500 mt-1.5">{error}</p>}
+        {error && <p className="text-xs font-medium text-rose-500 mt-1.5 break-words">{error}</p>}
       </div>
     </div>
   );
@@ -55,7 +55,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className = '', tabular = false, prefixText, suffixText, ...props }, ref) => {
     if (prefixText || suffixText) {
       return (
-        <div className="relative flex items-center">
+        <div className="relative flex items-center min-w-0">
           {prefixText && (
             <span className="pointer-events-none absolute left-3.5 text-xs font-semibold text-slate-400 dark:text-zinc-500 select-none">
               {prefixText}
@@ -63,7 +63,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           <input
             ref={ref}
-            className={`h-11 w-full rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm ${
+            className={`h-11 w-full min-w-0 max-w-full rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 text-base sm:text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm ${
               prefixText ? 'pl-10' : 'px-3.5'
             } ${suffixText ? 'pr-12' : 'px-3.5'} ${
               tabular ? 'tabular-nums font-medium' : ''
@@ -82,7 +82,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <input
         ref={ref}
-        className={`h-11 w-full rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 px-3.5 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm ${
+        className={`h-11 w-full min-w-0 max-w-full rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 px-3.5 text-base sm:text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm ${
           tabular ? 'tabular-nums font-medium' : ''
         } ${className}`}
         {...props}
@@ -110,7 +110,7 @@ export function Switch({ checked, onCheckedChange, label }: SwitchProps) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onCheckedChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 touch-manipulation after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
         checked ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-zinc-800'
       }`}
     >

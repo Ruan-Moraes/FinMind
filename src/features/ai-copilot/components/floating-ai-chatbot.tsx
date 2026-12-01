@@ -36,10 +36,10 @@ export function FloatingAiChatbot() {
           data-agent-chat-panel="true"
           data-agent-capture-ignore="true"
           aria-label="Assistente Financeiro Inteligente"
-          className={`fixed z-50 right-4 sm:right-6 bottom-20 sm:bottom-24 flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 shadow-2xl overflow-hidden transition-all duration-200 ${
+          className={`fixed z-50 inset-x-2.5 top-[max(0.75rem,env(safe-area-inset-top))] bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:inset-auto sm:right-6 sm:bottom-24 flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 shadow-2xl overflow-hidden transition-all duration-200 ${
             isExpanded
-              ? 'w-[min(680px,calc(100vw-2rem))] h-[min(780px,calc(100vh-7rem))]'
-              : 'w-[min(450px,calc(100vw-2rem))] h-[min(650px,calc(100vh-7rem))]'
+              ? 'sm:w-[min(680px,calc(100vw-2rem))] sm:h-[min(780px,calc(100dvh-7rem))]'
+              : 'sm:w-[min(450px,calc(100vw-2rem))] sm:h-[min(650px,calc(100dvh-7rem))]'
           }`}
         >
           <FloatingChatHeader
@@ -95,7 +95,7 @@ export function FloatingAiChatbot() {
                   if (msg.role === 'user') {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-sm">
+                        <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 text-white px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed shadow-sm break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
                           {msg.text}
                         </div>
                       </div>
@@ -105,7 +105,7 @@ export function FloatingAiChatbot() {
                     return (
                       <div
                         key={msg.id}
-                        className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+                        className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 break-words [overflow-wrap:anywhere]"
                       >
                         {msg.text}
                       </div>
@@ -176,7 +176,9 @@ export function FloatingAiChatbot() {
         onClick={() => setIsOpen((v) => !v)}
         aria-label={isOpen ? 'Fechar Assistente IA' : 'Abrir Assistente IA'}
         title="Conversar com o Agente IA"
-        className="fixed z-40 right-4 sm:right-6 bottom-36 sm:bottom-6 h-13 px-4 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/30 flex items-center gap-2 font-semibold text-xs sm:text-sm transition-all active:scale-95"
+        className={`fixed z-40 right-3.5 sm:right-6 bottom-[calc(7.6rem+env(safe-area-inset-bottom))] sm:bottom-6 h-11 w-11 sm:h-12 sm:w-auto sm:px-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/30 items-center justify-center gap-2 font-semibold text-xs sm:text-sm transition-all active:scale-95 touch-manipulation ${
+          isOpen ? 'hidden sm:flex' : 'flex'
+        }`}
       >
         {isOpen ? (
           <X className="h-5 w-5 shrink-0" />

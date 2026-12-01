@@ -88,11 +88,12 @@ export function CardAndInvoiceModals() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div className="col-span-2">
               <FormField label="Limite Total (R$)">
                 <Input
                   data-agent-id="modal.card.input.limit"
+                  inputMode="decimal"
                   tabular
                   prefixText="R$"
                   value={cardLimit}
@@ -139,7 +140,7 @@ export function CardAndInvoiceModals() {
                   key={swatch}
                   type="button"
                   onClick={() => setCardColor(swatch)}
-                  className={`h-7 w-7 rounded-full border transition-transform ${
+                  className={`h-9 w-9 sm:h-7 sm:w-7 rounded-full border transition-transform touch-manipulation ${
                     cardColor.toLowerCase() === swatch.toLowerCase()
                       ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-zinc-900'
                       : 'opacity-80 hover:opacity-100'
@@ -152,7 +153,7 @@ export function CardAndInvoiceModals() {
                 type="color"
                 value={cardColor}
                 onChange={(e) => setCardColor(e.target.value)}
-                className="h-8 w-10 rounded-lg border border-slate-200 dark:border-zinc-800 bg-transparent p-0.5 cursor-pointer"
+                className="h-9 w-11 sm:h-8 sm:w-10 rounded-lg border border-slate-200 dark:border-zinc-800 bg-transparent p-0.5 cursor-pointer"
                 title="Escolher cor personalizada"
               />
             </div>

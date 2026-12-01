@@ -25,11 +25,11 @@ export function DataExportCard({ month, year }: DataExportCardProps) {
           Baixe seu extrato para planilha (Excel/Numbers) ou faça uma cópia de segurança completa dos seus dados.
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 w-full sm:w-auto">
         <a
           href={csvHref}
           download
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-8 px-3 text-xs"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-9 sm:h-8 px-3 text-xs flex-1 sm:flex-initial touch-manipulation"
         >
           <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
           <span>Extrato CSV</span>
@@ -37,7 +37,7 @@ export function DataExportCard({ month, year }: DataExportCardProps) {
         <a
           href="/api/export?format=json"
           download
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-8 px-3 text-xs"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-9 sm:h-8 px-3 text-xs flex-1 sm:flex-initial touch-manipulation"
         >
           <FileJson className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
           <span>Backup Completo</span>

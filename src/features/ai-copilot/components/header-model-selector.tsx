@@ -33,7 +33,7 @@ export function HeaderModelSelector() {
     <>
       <div
         data-ai-provider-status={activeProviderState.status}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 p-1 pl-2.5 h-10 shadow-sm shrink-0"
+        className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 p-1 pl-2 sm:pl-2.5 h-9 sm:h-10 shadow-sm w-full sm:w-auto max-w-full min-w-0"
       >
         <span
           className="h-2 w-2 rounded-full shrink-0"
@@ -42,7 +42,7 @@ export function HeaderModelSelector() {
         />
         <Cpu className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500 shrink-0 hidden md:inline" />
 
-        <div className="w-[155px] sm:w-[195px]">
+        <div className="flex-1 min-w-0 sm:flex-initial sm:w-[185px] md:w-[195px]">
           <AiModelSelector
             mode="global"
             activeProvider={state.activeProvider}
@@ -50,17 +50,18 @@ export function HeaderModelSelector() {
             providers={state.providers}
             onSelect={(prov, modelId) => void selectModel(prov, modelId)}
             ariaLabel="Selecionar Modelo de IA no Header"
-            className="!h-8 !border-0 !bg-transparent !shadow-none !pl-1 !pr-2 !text-xs !font-semibold !rounded-lg hover:!bg-slate-200/50 dark:hover:!bg-zinc-800/60"
+            className="!h-7 sm:!h-8 !border-0 !bg-transparent !shadow-none !pl-1 !pr-1.5 sm:!pr-2 !text-xs !font-semibold !rounded-lg hover:!bg-slate-200/50 dark:hover:!bg-zinc-800/60"
           />
         </div>
 
-        <span className="h-4 w-px bg-slate-200 dark:bg-zinc-800" />
+        <span className="h-4 w-px bg-slate-200 dark:bg-zinc-800 shrink-0" />
 
         <button
           type="button"
           onClick={() => setIsInspectorOpen(true)}
           title={`Central de Provedores IA (${meta.name}: ${statusInfo.label})`}
-          className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${statusToneClasses}`}
+          aria-label={`Central de Provedores IA (${meta.name}: ${statusInfo.label})`}
+          className={`inline-flex items-center justify-center gap-1 h-7 min-w-7 px-1.5 sm:px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer touch-manipulation ${statusToneClasses}`}
         >
           {isLoading ? (
             <>

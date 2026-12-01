@@ -47,7 +47,7 @@ export function AgentTurnMessage(props: {
     (payload.charts && payload.charts.length > 0);
 
   return (
-    <div className="rounded-2xl rounded-tl-sm border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-3 shadow-sm">
+    <div className="rounded-2xl rounded-tl-sm border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-3 shadow-sm min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <Badge variant={payload.modality === 'AUTONOMOUS' ? 'income' : 'transfer'}>
           <Sparkles className="h-3 w-3 shrink-0" />

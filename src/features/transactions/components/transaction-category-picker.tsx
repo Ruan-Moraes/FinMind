@@ -32,12 +32,12 @@ export function TransactionCategoryPicker(params: {
               {/* Seletor Visual Rápido de Categorias com Ícones */}
               {filteredCategoriesForModal.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 inline-flex items-center gap-1.5">
-                      <Tag className="h-3.5 w-3.5 text-indigo-500" />
-                      <span>Categoria (Seleção Rápida com Ícone)</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 inline-flex items-center gap-1.5 min-w-0">
+                      <Tag className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                      <span>Categoria (Seleção Rápida)</span>
                     </label>
-                    <div className="flex items-center gap-2 text-[11px]">
+                    <div className="flex items-center gap-2 text-[11px] ml-auto">
                       {txCategoryId && (
                         <button
                           type="button"
@@ -45,9 +45,9 @@ export function TransactionCategoryPicker(params: {
                             const cat = categories.find((c) => c.id === txCategoryId);
                             if (cat) handleOpenEditCategoryModal(cat);
                           }}
-                          className="text-indigo-500 hover:underline font-medium inline-flex items-center gap-0.5"
+                          className="text-indigo-500 hover:underline font-medium inline-flex items-center gap-1 min-h-8 px-2 rounded-lg hover:bg-indigo-500/10 touch-manipulation"
                         >
-                          <Pencil className="h-2.5 w-2.5" />
+                          <Pencil className="h-3 w-3" />
                           Editar
                         </button>
                       )}
@@ -56,7 +56,7 @@ export function TransactionCategoryPicker(params: {
                         onClick={() =>
                           handleOpenCreateCategoryModal(txType === 'INCOME' ? 'INCOME' : 'EXPENSE')
                         }
-                        className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium inline-flex items-center gap-0.5"
+                        className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium inline-flex items-center gap-1 min-h-8 px-2 rounded-lg hover:bg-emerald-500/10 touch-manipulation"
                       >
                         <Plus className="h-3 w-3" />
                         Nova

@@ -29,7 +29,7 @@ function renderInlineMarkdown(line: string): React.ReactNode[] {
       parts.push(
         <code
           key={match.index}
-          className="px-1 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono"
+          className="px-1 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono break-all [overflow-wrap:anywhere]"
         >
           {token.slice(1, -1)}
         </code>
@@ -46,7 +46,7 @@ function renderInlineMarkdown(line: string): React.ReactNode[] {
 export function SafeMarkdownText({ content }: { content: string }) {
   const lines = content.split('\n');
   return (
-    <div className="text-xs sm:text-[13px] text-slate-800 dark:text-zinc-100 leading-relaxed space-y-1.5">
+    <div className="text-xs sm:text-[13px] text-slate-800 dark:text-zinc-100 leading-relaxed space-y-1.5 break-words [overflow-wrap:anywhere]">
       {lines.map((rawLine, idx) => {
         const trimmed = rawLine.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;

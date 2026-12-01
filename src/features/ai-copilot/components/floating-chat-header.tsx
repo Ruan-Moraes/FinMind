@@ -33,7 +33,7 @@ export function FloatingChatHeader(props: {
           <button
             type="button"
             onClick={onToggleHistory}
-            className={`p-1.5 rounded-lg transition-colors ${
+            className={`h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg transition-colors touch-manipulation ${
               showHistory
                 ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
                 : 'text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800'
@@ -46,7 +46,7 @@ export function FloatingChatHeader(props: {
           <button
             type="button"
             onClick={onNewSession}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-zinc-800 touch-manipulation"
             title="Nova conversa"
             aria-label="Nova conversa"
           >
@@ -55,7 +55,7 @@ export function FloatingChatHeader(props: {
           <button
             type="button"
             onClick={onToggleExpand}
-            className="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
             title={isExpanded ? 'Reduzir janela' : 'Expandir janela'}
           >
             {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -63,7 +63,7 @@ export function FloatingChatHeader(props: {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 touch-manipulation"
             aria-label="Fechar assistente IA"
           >
             <X className="h-4 w-4" />

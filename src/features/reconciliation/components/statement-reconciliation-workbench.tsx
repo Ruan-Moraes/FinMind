@@ -87,7 +87,7 @@ export function StatementReconciliationWorkbench(props: StatementReconciliationW
   } = useStatementReconciliation(props);
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-6 space-y-6">
+    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-5 sm:space-y-6 min-w-0">
       <StatementUploadQueuePanel
         queuedFiles={queuedFiles}
         reviewPlan={reviewPlan}

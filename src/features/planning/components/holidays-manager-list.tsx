@@ -121,7 +121,7 @@ export function HolidaysManagerList({
       </form>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500 dark:text-zinc-400">
           <span>
             Feriados cadastrados em <strong>{year}</strong> ({yearHolidays.length})
           </span>
@@ -139,18 +139,21 @@ export function HolidaysManagerList({
               return (
                 <div
                   key={h.id}
-                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs ${
+                  className={`flex items-center justify-between gap-2.5 px-3 sm:px-3.5 py-2.5 text-xs ${
                     h.isActive ? '' : 'opacity-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-mono font-semibold text-slate-700 dark:text-zinc-300 shrink-0 tabular-nums">
-                      {formatDateBr(h.date)}
-                    </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-semibold text-slate-700 dark:text-zinc-300 shrink-0 tabular-nums">
+                        {formatDateBr(h.date)}
+                      </span>
+                      <Badge variant={meta.variant} className="sm:hidden">{meta.label}</Badge>
+                    </div>
                     <span className="font-medium text-slate-900 dark:text-zinc-100 truncate">
                       {h.name}
                     </span>
-                    <Badge variant={meta.variant}>{meta.label}</Badge>
+                    <Badge variant={meta.variant} className="hidden sm:inline-flex">{meta.label}</Badge>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Switch
@@ -161,8 +164,9 @@ export function HolidaysManagerList({
                     <button
                       type="button"
                       onClick={() => void onDelete(h.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                      className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-zinc-800 touch-manipulation"
                       title="Excluir feriado"
+                      aria-label={`Excluir feriado ${h.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
