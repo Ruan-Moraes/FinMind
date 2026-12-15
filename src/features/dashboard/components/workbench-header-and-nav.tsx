@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { CreditCard as CreditCardIcon, Target, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, ChevronDown } from 'lucide-react';
+import { CreditCard as CreditCardIcon, Target, Boxes, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, ChevronDown } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Badge } from '@/shared/ui/badge';
@@ -15,7 +15,7 @@ import { MONTH_NAMES_PT } from '@/shared/lib/currency';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
 
-export function WorkbenchHeader() {
+export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement> }) {
   const { props, wb } = useWorkbench();
   const { selectedMonth, selectedYear } = props;
   const { activeTab, setActiveTab, hideValues, theme, setIsSettingsModalOpen, updatePeriodParams, handleToggleTheme, handleTogglePrivacy, handleOpenCreateTxModal } = wb;
@@ -131,13 +131,14 @@ export function WorkbenchHeader() {
           {/* Seletor de Modelos IA (única instância no DOM, fluido na linha 2 mobile e inline no desktop) */}
           <div
             data-agent-id="header.model.selector"
-            className="col-start-2 row-start-2 min-w-0 flex items-center justify-end lg:order-3 lg:shrink-0"
+            className="col-start-2 row-start-2 min-w-0 flex items-center justify-end lg:order-3 lg:max-w-[20vw]"
           >
             <HeaderModelSelector />
           </div>
 
           {/* Ações Rápidas (Privacidade, Tema, Configurações, Novo Lançamento) */}
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0 lg:order-4 xl:flex-1">
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0 lg:order-4">
+            <div ref={chatRef} className="sm:hidden" />
             <Button
               variant="secondary"
               size="icon"
@@ -188,12 +189,13 @@ export function WorkbenchHeader() {
         </div>
 
         {/* Barra de Abas Desktop */}
-        <div className="max-w-[1520px] w-full mx-auto px-4 sm:px-8 hidden sm:flex items-center gap-1.5 border-t border-slate-100 dark:border-zinc-900 py-2 overflow-x-auto no-scrollbar">
+        <div className="max-w-[1520px] w-full mx-auto px-4 sm:px-8 hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-1 border-t border-slate-100 dark:border-zinc-900 py-2">
           {[
             { id: 'overview', label: 'Visão Geral', icon: BarChart3 },
             { id: 'ai', label: 'Copiloto IA & Extrato', icon: Sparkles },
             { id: 'comparison', label: 'Comparativo Entre Meses', icon: ArrowLeftRight },
             { id: 'goals', label: 'Meta de Carteira & Custos Estáticos', icon: Target },
+            { id: 'renewals', label: 'Renovação patrimonial', icon: Boxes },
             { id: 'forecast', label: 'Previsão de Valor', icon: CalendarClock },
             { id: 'accounts', label: 'Contas & Cartões', icon: CreditCardIcon },
             { id: 'transactions', label: 'Extrato & Comprovantes', icon: Receipt },
@@ -204,15 +206,19 @@ export function WorkbenchHeader() {
               <button
                 key={tab.id}
                 data-agent-id={`nav.tab.${tab.id}`}
-                onClick={() => setActiveTab(tab.id as ActiveTab)}
-                className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-sm font-medium whitespace-nowrap leading-none shrink-0 transition-all ${
+                aria-label={tab.id === 'renewals' ? 'Bens · Renovação patrimonial' : tab.label}
+                aria-current={active ? 'page' : undefined}
+                title={tab.label}
+                onClick={() => { setActiveTab(tab.id as ActiveTab); window.scrollTo(0, 0); }}
+                className={`inline-flex items-center justify-center gap-1.5 h-10 px-1 rounded-xl text-[13px] xl:text-sm font-medium whitespace-nowrap leading-none shrink-0 transition-all ${
                   active
                     ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{tab.label}</span>
+                <span>{{ overview: 'Início', ai: 'Copiloto IA', comparison: 'Comparar', goals: 'Metas',
+                  renewals: 'Bens', forecast: 'Previsão', accounts: 'Contas', transactions: 'Extrato' }[tab.id]}</span>
               </button>
             );
           })}

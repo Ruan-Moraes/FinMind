@@ -22,6 +22,8 @@ export const AGENT_TARGET_REGISTRY = {
   'nav.tab.overview': { label: 'Aba Visão Geral', tab: 'overview' },
   'nav.tab.ai': { label: 'Aba Copiloto IA & Extrato', tab: 'ai' },
   'nav.tab.comparison': { label: 'Aba Comparativo Entre Meses', tab: 'comparison' },
+  'renewals.btn.create': { label: 'Adicionar bem', tab: 'renewals' },
+  'nav.tab.renewals': { label: 'Aba Bens', tab: 'renewals' },
   'nav.tab.goals': { label: 'Aba Meta de Carteira & Custos Estáticos', tab: 'goals' },
   'nav.tab.forecast': { label: 'Aba Previsão de Valor', tab: 'forecast' },
   'nav.tab.accounts': { label: 'Aba Contas & Cartões', tab: 'accounts' },

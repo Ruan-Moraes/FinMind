@@ -1,3 +1,4 @@
+import { Modal } from '@/shared/ui/modal';
 import { useState } from 'react';
 import { Input, Select } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
@@ -28,39 +29,61 @@ export function Editor({ editing, plan, now, apply, cancel }: {
       <Input type="number" min={months ? 1 : key === 'price' ? 0.01 : 0}
         max={months ? 600 : rate ? 20 : 1e9} step={months ? 1 : 0.01}
         required={months || key === 'price'} defaultValue={a[key] / scale || ''}
-        placeholder="0" onChange={e => set({ ...a, [key]: scale === 100 ?
+        inputMode={months ? "numeric" : "decimal"} placeholder="0" onChange={e => set({ ...a, [key]: scale === 100 ?
           Math.round(Number(e.target.value) * scale) : Number(e.target.value),
           base: key === 'price' ? now : a.base })} />
     </label>;
   }
-  return <form className="space-y-4 text-sm p-4 rounded-xl border border-indigo-300 dark:border-indigo-800"
+  return <Modal isOpen onClose={cancel} maxWidth="lg"
+    title={previous ? 'Substituir ' + previous.name : initial.price ? 'Editar bem' : 'Adicionar bem'}
+    footer={<div className="w-full space-y-3">
+      <div aria-live="polite" className="flex justify-between items-center flex-wrap gap-1 text-sm">
+        <span>Troca em {label(row.due)}</span>
+        <strong className="text-indigo-700 dark:text-indigo-300 text-lg">{brl(row.monthly)}/mês</strong>
+      </div>
+      <Button type="submit" form="renewal-editor" className="w-full">
+        {previous ? 'Incluir novo ciclo' : 'Aplicar à simulação'}
+      </Button>
+    </div>}>
+    <form id="renewal-editor" className="space-y-4 text-sm [&_label]:space-y-1 [&_label:not(.flex)]:block"
+      onInvalidCapture={event => {
+        const section = (event.target as HTMLElement).closest('details');
+        if (section) section.open = true;
+      }}
     onSubmit={e => {
       e.preventDefault();
       if (previous) next.history = [...plan.history, { ...previous, closed: now, paid,
         successor: a.name.trim(), saved: reserve(previous, accounts) }];
       apply(next);
     }}>
-    <h3 className="font-semibold">{previous ? 'Substituir ' + previous.name : 'Planejar renovação'}</h3>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2">
       <label>{previous ? 'Novo bem' : 'Bem ou componente'}
         <Input required pattern=".*\S.*" maxLength={100} placeholder="Ex. Placa de vídeo"
           value={a.name} onChange={e => set({ ...a, name: e.target.value })} />
-      </label>
-      <label>Grupo opcional
-        <Input maxLength={80} placeholder="Ex. Computador" value={a.group}
-          onChange={e => set({ ...a, group: e.target.value })} />
       </label>
       {previous && <label>Valor pago na troca (R$)
         <Input type="number" min="0.01" step="0.01" max={1e9} required
           onChange={e => setPaid(Math.round(Number(e.target.value)*100))} />
       </label>}
       {field('price', 'Preço equivalente (R$) · ' + label(a.base))}
+      {field('term', 'Prazo para troca (meses)')}
       {field('life', 'Vida útil estimada (meses)')}
-      {field('term', 'Troca em meses desde ' + label(a.start))}
+    </div>
+    <p className="text-xs text-slate-600 dark:text-zinc-400">O prazo começa em {label(a.start)}. A vida útil sugere o prazo do próximo ciclo.</p>
+    {a.term > a.life && <p>O prazo supera a vida útil em {a.term - a.life} meses.</p>}
+    <details className="border-t border-slate-200 dark:border-zinc-800 pt-3">
+      <summary className="cursor-pointer font-medium py-1">Custos e rendimentos</summary>
+      <div className="grid gap-4 sm:grid-cols-2 mt-3">
       {field('inflation', 'Alta de preços (% ao ano)')}
       {field('yieldRate', 'Rendimento líquido (% ao ano)')}
       {field('resale', 'Revenda na troca (R$)')}
       {field('maintenance', 'Manutenção por mês (R$)')}
+      </div>
+      <p className="text-xs mt-3">Taxas anuais de 0 a 20%. Ao editar o preço, a cotação passa para o mês atual.</p>
+    </details>
+    <details className="border-t border-slate-200 dark:border-zinc-800 pt-3">
+      <summary className="cursor-pointer font-medium py-1">Reserva e prioridade</summary>
+      <div className="grid gap-4 sm:grid-cols-2 mt-3">
       <div>Origem da reserva
         <Select aria-label="Origem da reserva" value={a.account}
           onChange={e => set({ ...a, account: e.target.value, saved: 0 })}>
@@ -74,18 +97,20 @@ export function Editor({ editing, plan, now, apply, cancel }: {
       <label className="flex items-center gap-2"><input type="checkbox" checked={a.priority}
         onChange={e => set({ ...a, priority: e.target.checked })} />Priorizar este bem</label>
     </div>
-    <p className="text-xs text-slate-500 dark:text-zinc-400">
-      Para trocar em partes, cadastre cada peça no mesmo grupo e exclua seu custo do restante do bem.
-      Alterar o preço atualiza o mês da cotação. Taxas de 0 a 20% ao ano.
-    </p>
-    <div aria-live="polite" className="rounded-xl bg-indigo-50 dark:bg-indigo-950/40 p-3">
-      <strong>{brl(row.monthly)}/mês</strong> · Troca em {label(row.due)} por {brl(row.gross)} antes da revenda
-      <p>Total do plano {brl(preview.monthly)}/mês · Faltará na troca deste bem {brl(row.short)}</p>
-      {a.term > a.life && <p>O prazo supera a vida útil em {a.term - a.life} meses.</p>}
-    </div>
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit">{previous ? 'Incluir novo ciclo' : 'Aplicar à simulação'}</Button>
-      <Button variant="ghost" onClick={cancel}>Cancelar</Button>
-    </div>
-  </form>;
+    </details>
+    <details className="border-t border-slate-200 dark:border-zinc-800 pt-3">
+      <summary className="cursor-pointer font-medium py-1">Agrupar componentes</summary>
+      <p className="my-3">Para trocar um bem por partes, use o mesmo grupo para as peças e desconte o valor delas do restante do bem.</p>
+      <label>Grupo opcional
+        <Input maxLength={80} placeholder="Ex. Computador" value={a.group}
+          onChange={e => set({ ...a, group: e.target.value })} />
+      </label>
+    </details>
+    {a.price > 0 && <div className="rounded-xl bg-slate-50 dark:bg-zinc-800 p-3 space-y-1">
+      <p>Preço previsto antes da revenda · {brl(row.gross)}</p>
+      <p>Todos os bens · {brl(preview.monthly)}/mês</p>
+      {row.short > 0 && <p>Faltarão {brl(row.short)} na troca deste bem.</p>}
+    </div>}
+  </form>
+  </Modal>;
 }

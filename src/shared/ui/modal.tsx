@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useScrollLock } from './use-scroll-lock';
 import { Button } from '@/shared/ui/button';
 
 export interface ModalProps {
@@ -39,6 +40,7 @@ export function Modal({
   const modalId = React.useId();
   const titleId = `${modalId}-title`;
   const [mounted, setMounted] = React.useState(false);
+  useScrollLock(isOpen && mounted);
   const [stackDepth, setStackDepth] = React.useState(0);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
@@ -48,13 +50,20 @@ export function Modal({
   }, []);
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !mounted) return;
     if (!openModalStack.includes(modalId)) {
       openModalStack.push(modalId);
     }
     setStackDepth(Math.max(0, openModalStack.indexOf(modalId)));
-    document.body.style.overflow = 'hidden';
+    const previousFocus = document.activeElement;
+    const page = document.querySelector<HTMLElement>('[data-agent-capture-root]');
+    if (page) page.inert = true;
 
+    const dialog = document.getElementById(titleId)?.closest<HTMLElement>('[role="dialog"]');
+    const underneath = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'))
+      .filter(el => el !== dialog && !el.inert && el.parentElement === document.body);
+    underneath.forEach(el => { el.inert = true; });
+    if (dialog && !dialog.contains(document.activeElement)) dialog.focus({ preventScroll: true });
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && openModalStack[openModalStack.length - 1] === modalId) {
         e.preventDefault();
@@ -66,11 +75,13 @@ export function Modal({
       window.removeEventListener('keydown', handleKeyDown);
       const idx = openModalStack.indexOf(modalId);
       if (idx >= 0) openModalStack.splice(idx, 1);
-      if (openModalStack.length === 0) {
-        document.body.style.overflow = '';
+      if (!openModalStack.length && page) page.inert = false;
+      underneath.forEach(el => { el.inert = false; });
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
       }
     };
-  }, [isOpen, modalId]);
+  }, [isOpen, modalId, titleId, mounted]);
 
   if (!isOpen || !mounted) return null;
 
@@ -85,22 +96,23 @@ export function Modal({
   const modalNode = (
     <div
       style={{ zIndex: 100 + stackDepth * 2 }}
-      className="fixed inset-0 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-md p-0 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 outline-none overscroll-none flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-md p-0 sm:p-6 animate-in fade-in duration-150"
       onClick={onClose}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
       <div
-        className={`w-full ${widthMap[maxWidth]} rounded-t-3xl sm:rounded-2xl border border-slate-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-50 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] sm:max-h-[90dvh]`}
+        className={`w-full ${widthMap[maxWidth]} rounded-t-3xl sm:rounded-2xl border-t sm:border border-slate-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-50 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] sm:max-h-[min(90dvh,calc(100dvh-3rem))]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex sm:hidden justify-center pt-2.5 pb-1 shrink-0">
+        <div className="flex sm:hidden justify-center pt-2.5 pb-1 shrink-0 touch-none">
           <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3.5 sm:py-5 border-b border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/40 dark:bg-zinc-900/50 shrink-0">
-          <div className="space-y-1 min-w-0">
+        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-2 sm:py-5 border-b border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/40 dark:bg-zinc-900/50 shrink-0">
+          <div className="space-y-1 min-w-0 break-words">
             <h2
               id={titleId}
               className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-50 break-words"
@@ -124,7 +136,7 @@ export function Modal({
           </Button>
         </div>
 
-        <div data-agent-modal-body="true" className="px-4 sm:px-7 py-4 sm:py-5 overflow-y-auto overscroll-contain space-y-4 flex-1 min-w-0">{children}</div>
+        <div data-agent-modal-body="true" className="px-4 sm:px-7 py-4 sm:py-5 min-h-0 overflow-y-auto overscroll-contain space-y-4 flex-auto min-w-0">{children}</div>
 
         {footer && (
           <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 px-4 sm:px-7 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/70 dark:bg-zinc-950/60 shrink-0">

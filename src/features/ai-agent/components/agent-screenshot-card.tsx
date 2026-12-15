@@ -11,6 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useScrollLock } from '@/shared/ui/use-scroll-lock';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import type { CapturedAnnotatedImage } from '@/features/ai-agent/domain/agent-types';
@@ -29,6 +30,7 @@ function buildSafeFilename(title: string): string {
 
 export function AgentScreenshotCard({ image }: { image: CapturedAnnotatedImage }) {
   const [zoomed, setZoomed] = React.useState(false);
+  useScrollLock(zoomed);
   const [zoomPercent, setZoomPercent] = React.useState(100);
 
   const handleDownload = (e?: React.MouseEvent) => {
@@ -183,7 +185,7 @@ export function AgentScreenshotCard({ image }: { image: CapturedAnnotatedImage }
                 </div>
               </div>
 
-              <div className="flex-1 overflow-auto p-4 bg-zinc-950">
+              <div className="flex-1 overscroll-contain overflow-auto p-4 bg-zinc-950">
                 <div
                   className="mx-auto transition-all duration-150"
                   style={{ width: `${zoomPercent}%`, maxWidth: zoomPercent <= 100 ? '100%' : 'none' }}

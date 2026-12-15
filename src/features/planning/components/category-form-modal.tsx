@@ -186,7 +186,7 @@ export function CategoryFormModal() {
                 Clique para escolher o ícone ideal
               </span>
             </div>
-            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-48 overflow-y-auto p-1">
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 p-1">
               {CATEGORY_ICON_OPTIONS.map((item) => {
                 const IconComp = item.icon;
                 const active = catIcon === item.id;

@@ -79,6 +79,9 @@ export function detectDeterministicToolCall(
   const norm = normalizeText(message);
 
   if (/\b(print[a-z]*|screenshot|captur[a-z]*|foto[s]?|fotograf[a-z]*|imagem da tela)/.test(norm)) {
+    if (/\b(bens|renovacao)\b/.test(norm)) {
+      return { name: 'capture_annotated_screen', args: buildScreenshotArgsForTab('renewals') };
+    }
     if (/\b(meta[s]?|estatic[oa][s]?|custo[s]? fixo[s]?|ganho[s]? fixo[s]?)/.test(norm)) {
       return { name: 'capture_annotated_screen', args: buildScreenshotArgsForTab('goals') };
     }
@@ -216,6 +219,7 @@ export function detectDeterministicToolCall(
     !/\b(grafic[oa]|pizza|rosca|donut|barra[s]?|linha[s]?|tabela|relatori[oa]|analis[a-z]*|compar[a-z]*)\b/.test(norm)
   ) {
     if (/\b(configurac|preferencia|feriado)/.test(norm)) return { name: 'open_settings', args: {} };
+    if (/\b(bens|renovacao|troca de bens)\b/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'renewals' } };
     if (/\b(meta|estatico)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'goals' } };
     if (/\b(previsao)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'forecast' } };
     if (/\b(conta|cartao|cartoes)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'accounts' } };

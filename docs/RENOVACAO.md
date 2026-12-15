@@ -1,6 +1,6 @@
 # Renovação patrimonial
 
-Na aba **Metas**, selecione **Adicionar bem**. Informe o preço de um equivalente de hoje e o prazo restante. Para um computador modular, agrupe as peças em “Computador” e cadastre apenas custos que não se sobreponham. Use **Aplicar à simulação** para comparar cenários. **Salvar plano** confirma todas as alterações. Ao sair da aba, o rascunho é descartado.
+Na aba **Bens**, selecione **Adicionar bem**. Informe o preço de um equivalente de hoje e o prazo restante. Para um computador modular, agrupe as peças em “Computador” e cadastre apenas custos que não se sobreponham. Use **Aplicar à simulação** para comparar cenários. **Salvar plano** confirma todas as alterações. Ao sair da aba, o rascunho é descartado.
 
 ## O que entra no cálculo
 

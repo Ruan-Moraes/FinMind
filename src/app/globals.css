@@ -32,3 +32,61 @@
     padding-top: env(safe-area-inset-top);
   }
 }
+
+/* The document owns page scrolling. The content width never limits its track. */
+html {
+  --scroll-thumb: #94a3b8;
+  --scroll-hover: #64748b;
+  overflow-y: auto;
+}
+html.dark {
+  --scroll-thumb: #52525b;
+  --scroll-hover: #a1a1aa;
+}
+html[data-scroll-locked],
+html[data-scroll-locked] body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-scroll-locked] body {
+  padding-inline-end: var(--page-gutter, 0px);
+}
+
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scroll-hover);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+}
+
+/* Keep long dialogs usable in landscape and when the keyboard reduces the viewport. */
+@media (max-height: 480px) {
+  [role="dialog"] > div:has(> [data-agent-modal-body]) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-agent-modal-body] {
+    flex: none;
+    overflow: visible;
+  }
+}

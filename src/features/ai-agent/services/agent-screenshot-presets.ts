@@ -1,6 +1,12 @@
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
 export function buildScreenshotArgsForTab(tab: ActiveTab): Record<string, unknown> {
+  if (tab === 'renewals') {
+    return { tab, title: 'Renovação de bens', annotations: [
+      { targetId: 'nav.tab.renewals', label: 'Bens' },
+      { targetId: 'renewals.btn.create', label: 'Planeje uma nova troca' },
+    ] };
+  }
   if (tab === 'goals') {
     return {
       tab: 'goals',

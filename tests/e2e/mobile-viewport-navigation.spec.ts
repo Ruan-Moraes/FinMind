@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e FAB', () => {
+test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e ação central', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('renderiza navegação inferior mobile, alterna abas e abre Novo Lançamento pelo FAB', async ({
+  test('renderiza navegação inferior mobile, alterna abas e abre Novo Lançamento pelo botão central', async ({
     page,
   }) => {
     await page.goto('/');
@@ -16,21 +16,19 @@ test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e FAB'
     const mobileNav = page.locator('nav');
     await expect(mobileNav).toBeVisible();
     await expect(mobileNav.getByRole('button', { name: 'Início' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'IA' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'Comparar' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'Metas' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'Previsão' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'Contas' })).toBeVisible();
-    await expect(mobileNav.getByRole('button', { name: 'Extrato' })).toBeVisible();
-
-    // 3. Navegar para Contas e IA pela barra mobile
-    await mobileNav.getByRole('button', { name: 'Contas' }).click();
+    await expect(mobileNav.getByRole('button')).toHaveCount(5);
+    await mobileNav.getByRole('button', { name: 'Bens' }).click();
+    await expect(page.getByRole('heading', { name: 'Renovação de bens' })).toBeVisible();
+    const more = mobileNav.getByRole('button', { name: 'Mais' });
+    await more.click();
+    const menu = page.getByRole('dialog', { name: 'Mais opções' });
+    await menu.getByRole('button', { name: /Contas/ }).click();
     await expect(page.locator('main')).toContainText(/Contas Bancárias/i);
-
-    await mobileNav.getByRole('button', { name: 'IA' }).click();
+    await more.click();
+    await menu.getByRole('button', { name: /Copiloto IA/ }).click();
     await expect(page.locator('main')).toContainText(/Conciliação Inteligente/i);
 
-    // 4. Abrir modal de Novo Lançamento pelo botão flutuante mobile (+ Lançar)
+    // 4. Abrir modal de Novo Lançamento pelo botão central
     await page.getByRole('button', { name: 'Novo Lançamento' }).click();
     await expect(page.getByText('Novo Lançamento Financeiro')).toBeVisible();
   });
@@ -51,10 +49,13 @@ test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e FAB'
       expect(box!.x + box!.width).toBeLessThanOrEqual(360);
     }
 
-    // Todas as 7 abas da barra inferior cabem sem estourar 360px
+    // Todas as abas são acessíveis sem rolagem lateral
     const mobileNav = page.locator('nav');
-    for (const tabName of ['Início', 'IA', 'Comparar', 'Metas', 'Previsão', 'Contas', 'Extrato']) {
-      const tabBtn = mobileNav.getByRole('button', { name: tabName });
+    for (const tabName of ['Início', 'Copiloto IA', 'Comparar', 'Metas', 'Previsão', 'Contas', 'Bens', 'Extrato']) {
+      const direct = ['Início', 'Extrato', 'Bens'].includes(tabName);
+      if (!direct) await mobileNav.getByRole('button', { name: 'Mais' }).click();
+      const area = direct ? mobileNav : page.getByRole('dialog', { name: 'Mais opções' });
+      const tabBtn = area.getByRole('button', { name: new RegExp('^' + tabName) });
       const box = await tabBtn.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(0);

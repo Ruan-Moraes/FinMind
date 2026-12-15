@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import * as React from 'react';
 import { MessageSquare, X } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
@@ -17,7 +18,7 @@ const SUGGESTED_PROMPTS = [
   'Gere um relatório financeiro do mês atual.',
 ];
 
-export function FloatingAiChatbot() {
+export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | null }) {
   const { wb } = useWorkbench();
   const { hideValues } = wb;
 
@@ -169,6 +170,13 @@ export function FloatingAiChatbot() {
         </aside>
       )}
 
+      {mobileSlot && createPortal(
+        <button type="button" data-agent-mobile-id="agent.btn.toggleChat"
+          className="grid place-items-center size-9 rounded-xl bg-indigo-600 text-white"
+          aria-label={isOpen ? 'Fechar Assistente IA' : 'Abrir Assistente IA'}
+          onClick={() => setIsOpen(v => !v)}>
+          {isOpen ? <X className="size-4" /> : <MessageSquare className="size-4" />}
+        </button>, mobileSlot)}
       <button
         type="button"
         data-agent-id="agent.btn.toggleChat"
@@ -176,9 +184,7 @@ export function FloatingAiChatbot() {
         onClick={() => setIsOpen((v) => !v)}
         aria-label={isOpen ? 'Fechar Assistente IA' : 'Abrir Assistente IA'}
         title="Conversar com o Agente IA"
-        className={`fixed z-40 right-3.5 sm:right-6 bottom-[calc(7.6rem+env(safe-area-inset-bottom))] sm:bottom-6 h-11 w-11 sm:h-12 sm:w-auto sm:px-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/30 items-center justify-center gap-2 font-semibold text-xs sm:text-sm transition-all active:scale-95 touch-manipulation ${
-          isOpen ? 'hidden sm:flex' : 'flex'
-        }`}
+        className="hidden sm:flex fixed z-40 right-6 bottom-6 h-12 px-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl items-center justify-center gap-2 font-semibold text-sm"
       >
         {isOpen ? (
           <X className="h-5 w-5 shrink-0" />

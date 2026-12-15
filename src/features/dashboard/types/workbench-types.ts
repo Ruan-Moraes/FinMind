@@ -146,6 +146,7 @@ export type ActiveTab =
   | 'ai'
   | 'comparison'
   | 'goals'
+  | 'renewals'
   | 'forecast'
   | 'accounts'
   | 'transactions';

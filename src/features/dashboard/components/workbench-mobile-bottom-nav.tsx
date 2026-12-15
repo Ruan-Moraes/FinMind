@@ -1,61 +1,67 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
+import { House, Receipt, Plus, Boxes, LayoutGrid, CreditCard, Target, ArrowLeftRight,
+  Sparkles, CalendarClock, Check } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
-
-import { CreditCard as CreditCardIcon, Target, ArrowLeftRight, Plus, Sparkles, BarChart3, Receipt, CalendarClock } from 'lucide-react';
-
+import { Modal } from '@/shared/ui/modal';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
+const shortcuts = [
+  ['overview', 'Início', House], ['transactions', 'Extrato', Receipt],
+  ['create', 'Lançar', Plus], ['renewals', 'Bens', Boxes], ['more', 'Mais', LayoutGrid],
+] as const;
+const more = [
+  ['accounts', 'Contas', CreditCard, 'Saldos, cartões e faturas'],
+  ['goals', 'Metas', Target, 'Metas de carteira e custos fixos'],
+  ['forecast', 'Previsão', CalendarClock, 'Entradas e gastos futuros'],
+  ['comparison', 'Comparar', ArrowLeftRight, 'Resultados de cada mês'],
+  ['ai', 'Copiloto IA', Sparkles, 'Análises e importação de extratos'],
+] as const;
 
 export function WorkbenchMobileBottomNav() {
-  const { wb } = useWorkbench();
-  const { activeTab, setActiveTab, handleOpenCreateTxModal } = wb;
-  return (
-    <>
-      {/* Bottom Navigation Mobile + Floating Action Button (Thumb Zone - DESIGN_SYSTEM.md) */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-7 gap-0.5">
-        {[
-          { id: 'overview', label: 'Início', icon: BarChart3 },
-          { id: 'ai', label: 'IA', icon: Sparkles },
-          { id: 'comparison', label: 'Comparar', icon: ArrowLeftRight },
-          { id: 'goals', label: 'Metas', icon: Target },
-          { id: 'forecast', label: 'Previsão', icon: CalendarClock },
-          { id: 'accounts', label: 'Contas', icon: CreditCardIcon },
-          { id: 'transactions', label: 'Extrato', icon: Receipt },
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              data-agent-mobile-id={`nav.tab.${item.id}`}
-              onClick={() => setActiveTab(item.id as ActiveTab)}
-              className={`flex flex-col items-center justify-center min-w-0 min-h-[44px] py-1 px-0.5 rounded-xl text-[9.5px] min-[390px]:text-[10.5px] leading-tight tracking-tighter transition-colors touch-manipulation ${
-                active
-                  ? 'bg-slate-900/5 dark:bg-zinc-100/10 text-zinc-900 dark:text-zinc-50 font-semibold'
-                  : 'text-slate-500 dark:text-zinc-400 font-medium'
-              }`}
-            >
-              <Icon className="h-4 w-4 mb-0.5 shrink-0" />
-              <span className="truncate max-w-full">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Botão Flutuante Mobile (+ Novo Lançamento) */}
-      <button
-        type="button"
-        data-agent-mobile-id="header.btn.newTx"
-        onClick={() => handleOpenCreateTxModal()}
-        aria-label="Novo Lançamento"
-        className="sm:hidden fixed right-3.5 bottom-[calc(4.35rem+env(safe-area-inset-bottom))] z-40 h-11 px-3.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-950 shadow-xl flex items-center gap-1.5 font-semibold text-xs touch-manipulation active:scale-95 transition-transform"
-      >
-        <Plus className="h-4 w-4 shrink-0" />
-        <span>Lançar</span>
-      </button>
-    </>
-  );
+  const { wb: { activeTab, setActiveTab, handleOpenCreateTxModal } } = useWorkbench();
+  const [open, show] = useState(false);
+  const extra = more.find(([id]) => id === activeTab);
+  function choose(id: ActiveTab) {
+    show(false);
+    setActiveTab(id);
+    window.scrollTo(0, 0);
+  }
+  return <>
+    <nav aria-label="Menu principal" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5">
+      {shortcuts.map(([id, label, Icon]) => {
+        const active = id === activeTab || (id === 'more' && (open || !!extra));
+        const create = id === 'create';
+        return <button key={id} type="button"
+          data-agent-mobile-id={create ? 'header.btn.newTx' : id === 'more' ? 'nav.more' : 'nav.tab.' + id}
+          aria-label={create ? 'Novo Lançamento' : undefined}
+          aria-current={active ? 'page' : undefined}
+          aria-expanded={id === 'more' ? open : undefined}
+          onClick={() => create ? handleOpenCreateTxModal() : id === 'more' ? show(true) : choose(id)}
+          className={'flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px] font-medium rounded-xl ' +
+            (active ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-zinc-400')}>
+          <span className={'grid place-items-center h-8 w-12 rounded-2xl ' + (create ?
+            'bg-indigo-600 text-white' : active ? 'bg-indigo-100 dark:bg-indigo-500/20' : '')}>
+            <Icon className="size-5" aria-hidden />
+          </span>
+          {label}
+        </button>;
+      })}
+    </nav>
+    <Modal isOpen={open} onClose={() => show(false)} title="Mais opções" maxWidth="sm">
+      <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+        {more.map(([id, name, Icon, hint]) =>
+          <button key={id} type="button" data-agent-mobile-id={'nav.tab.' + id}
+            aria-current={activeTab === id ? 'page' : undefined} onClick={() => choose(id)}
+            className="flex items-center gap-3 text-left py-3 w-full hover:bg-slate-50 dark:hover:bg-zinc-800">
+            <Icon className="size-5 text-indigo-600 dark:text-indigo-400" />
+            <span className="flex-1 text-sm font-semibold">{name}
+              <span className="block text-xs font-normal text-slate-500 dark:text-zinc-400">{hint}</span>
+            </span>
+            {activeTab === id && <Check className="size-5 text-emerald-500" />}
+          </button>)}
+      </div>
+    </Modal>
+  </>;
 }

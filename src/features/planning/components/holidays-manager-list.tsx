@@ -133,7 +133,7 @@ export function HolidaysManagerList({
             Nenhum feriado salvo para {year}. Clique em &ldquo;Sincronizar Feriados (2026–2028)&rdquo; acima ou adicione manualmente.
           </div>
         ) : (
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-y divide-slate-200 dark:divide-zinc-800">
+          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-y divide-slate-200 dark:divide-zinc-800">
             {yearHolidays.map((h) => {
               const meta = SCOPE_META[h.scope] || SCOPE_META.NATIONAL;
               return (

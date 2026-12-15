@@ -180,7 +180,7 @@ export function GoalAndBudgetModals() {
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Selecione a Categoria de Despesa
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {categories
                 .filter((c) => c.type === 'EXPENSE')
                 .map((c) => {

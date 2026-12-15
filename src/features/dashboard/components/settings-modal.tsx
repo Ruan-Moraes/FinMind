@@ -18,10 +18,21 @@ export function SettingsModal() {
   const { props, wb } = useWorkbench();
   const { user, settings } = props;
   const {
-    router, hideValues, setHideValues, theme, setTheme, density, setDensity,
+    hideValues, setHideValues, theme, setTheme, density, setDensity,
     activeModal, closeModal, handleOpenResetModal, activeAccounts,
   } = wb;
   const isSettingsModalOpen = activeModal?.type === 'SETTINGS';
+  const [logout, setLogout] = React.useState<'idle' | 'pending' | 'error'>('idle');
+  async function signOut() {
+    if (logout === 'pending') return;
+    setLogout('pending');
+    try {
+      await logoutAction();
+      window.location.replace('/');
+    } catch {
+      setLogout('error');
+    }
+  }
   const [isHolidaysOpen, setIsHolidaysOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -46,19 +57,19 @@ export function SettingsModal() {
         onClose={closeModal}
         maxWidth="2xl"
         title="Configurações & Preferências"
-        subtitle="Suas preferências ficam salvas automaticamente na sua conta"
         footer={
-          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <Button variant="destructive" size="md" onClick={async () => { await logoutAction(); router.refresh(); }} className="w-full sm:w-auto">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2">
+            {logout === 'error' && <p role="alert" className="basis-full text-sm text-rose-600 dark:text-rose-400">Não foi possível confirmar a saída. Verifique a conexão e tente novamente.</p>}
+            <Button variant="destructive" size="md" type="button" aria-label="Encerrar Sessão" onClick={signOut} isLoading={logout === 'pending'} disabled={isSubmitting} className="max-sm:flex-1">
               <LogOut className="h-4 w-4 shrink-0" />
-              Encerrar Sessão
+              {logout === 'pending' ? 'Saindo…' : <><span className="sm:hidden">Sair</span><span className="hidden sm:inline">Encerrar Sessão</span></>}
             </Button>
-            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 w-full sm:w-auto">
-              <Button variant="secondary" size="md" onClick={closeModal} className="flex-1 sm:flex-initial">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 flex-1">
+              <Button variant="secondary" size="md" onClick={closeModal} className="hidden sm:inline-flex">
                 Cancelar
               </Button>
-              <Button data-agent-id="modal.settings.btn.submit" variant="primary" size="md" type="submit" form="form-user-settings" isLoading={isSubmitting} className="flex-1 sm:flex-initial">
-                Salvar Preferências
+              <Button data-agent-id="modal.settings.btn.submit" variant="primary" size="md" type="submit" form="form-user-settings" isLoading={isSubmitting} disabled={logout === 'pending'} aria-label="Salvar Preferências" className="flex-1 sm:flex-initial">
+                Salvar<span className="hidden sm:inline">Preferências</span>
               </Button>
             </div>
           </div>
@@ -203,18 +214,6 @@ export function SettingsModal() {
           <div data-agent-id="modal.settings.section.backup" className="space-y-6">
             <DataExportCard />
             <SnapshotBackupCard />
-          </div>
-
-          {/* Sessão Autenticada & Logout */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200/90 dark:border-zinc-800/90 bg-slate-50/40 dark:bg-zinc-950/60 p-4">
-            <div className="space-y-0.5">
-              <div className="text-sm font-medium text-slate-900 dark:text-zinc-100">Sessão Ativa: {user.name}</div>
-              <div className="text-xs text-slate-500 dark:text-zinc-400">{user.email} • Protegido por sessão autenticada</div>
-            </div>
-            <Button type="button" variant="secondary" size="sm" onClick={async () => { await logoutAction(); router.refresh(); }}>
-              <LogOut className="h-3.5 w-3.5 shrink-0" />
-              <span>Encerrar Sessão</span>
-            </Button>
           </div>
 
           {/* Zona de Perigo: Limpar ou Resetar Dados */}

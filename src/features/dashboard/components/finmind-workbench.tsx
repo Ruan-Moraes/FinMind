@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AiFinancialHub } from '@/features/ai-copilot/components/ai-financial-hub';
+import { RenewalPanel } from '@/features/planning/renewals/panel';
 import { FloatingAiChatbot } from '@/features/ai-copilot/components/floating-ai-chatbot';
 import { formatCentsToBRL } from '@/shared/lib/currency';
 import type { SerializedTransaction, WorkbenchProps } from '@/features/dashboard/types/workbench-types';
@@ -33,6 +34,7 @@ export type { SerializedTransaction, WorkbenchProps };
 
 export function FinMindWorkbench(props: WorkbenchProps) {
   const wb = useWorkbenchController(props);
+  const [chatSlot, setChatSlot] = React.useState<HTMLDivElement | null>(null);
   const {
     aiReports,
     categories,
@@ -57,8 +59,8 @@ export function FinMindWorkbench(props: WorkbenchProps) {
     <WorkbenchProvider props={props} wb={wb}>
     <AiProvidersProvider initialState={props.initialAiState}>
     <AgentRuntimeProvider>
-    <div data-agent-capture-root="true" className="min-h-dvh bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(9rem+env(safe-area-inset-bottom))] sm:pb-8">
-      <WorkbenchHeader />
+    <div data-agent-capture-root="true" className="min-h-dvh bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-8">
+      <WorkbenchHeader chatRef={setChatSlot} />
 
       <main className="max-w-[1520px] w-full mx-auto px-3.5 sm:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6 flex-1 min-w-0">
         {staticBaseline.isOverCommitted && (
@@ -92,6 +94,7 @@ export function FinMindWorkbench(props: WorkbenchProps) {
 
         {activeTab === 'overview' && <OverviewTab />}
         {activeTab === 'comparison' && <ComparisonTab />}
+        {activeTab === 'renewals' && <RenewalPanel />}
         {activeTab === 'goals' && <GoalsStaticTab />}
         {activeTab === 'forecast' && <ValueForecastTab />}
         {activeTab === 'accounts' && <AccountsCardsTab />}
@@ -130,7 +133,7 @@ export function FinMindWorkbench(props: WorkbenchProps) {
       </main>
 
       <WorkbenchMobileBottomNav />
-      <FloatingAiChatbot />
+      <FloatingAiChatbot mobileSlot={chatSlot} />
       <TransactionFormModal />
       <GoalAndBudgetModals />
       <StaticRuleFormModal />

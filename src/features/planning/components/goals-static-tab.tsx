@@ -1,5 +1,4 @@
 'use client';
-import { RenewalPanel } from '../renewals/panel';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Target, Plus, Lock, Trash2, Pencil } from 'lucide-react';
@@ -18,7 +17,6 @@ export function GoalsStaticTab() {
   const { hideValues, setActiveTab, setPendingDelete, handleOpenEditTxModal, handleOpenCreateGoalModal, handleOpenEditGoalModal, handleOpenCreateStaticRuleModal, handleOpenEditStaticRuleModal } = wb;
   return (
           <div className="space-y-6">
-            <RenewalPanel />
             <div data-agent-id="goals.section.goals" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
