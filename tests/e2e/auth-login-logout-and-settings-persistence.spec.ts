@@ -30,7 +30,14 @@ test.describe('E2E: Persistência de Configurações & Fluxo Completo de Logout/
       timeout: 15000,
     });
 
-    await page.locator('#login-password').fill('senha-incorreta-e2e');
+    const password = page.locator('#login-password');
+    await expect(password).toHaveAttribute('type', 'password');
+    await password.fill('senha-incorreta-e2e');
+    await page.getByRole('button', { name: 'Mostrar senha' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Ocultar senha' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('senha-incorreta-e2e');
     await page.getByRole('button', { name: /Entrar no Painel Financeiro/i }).click();
     await expect(page.getByText(/E-mail ou senha incorretos/i)).toBeVisible({ timeout: 10000 });
 

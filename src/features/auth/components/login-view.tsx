@@ -3,10 +3,42 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { FormField, Input } from '@/shared/ui/input';
+import { FormField, Input, type InputProps } from '@/shared/ui/input';
 import { loginAction, registerOwnerAction } from '@/features/auth/actions/credentials.actions';
+
+function PasswordInput({ id, ...props }: InputProps) {
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  const field = props.name === 'password_confirmation' ? 'confirmação da senha' : 'senha';
+  const label = (visible ? 'Ocultar ' : 'Mostrar ') + field;
+
+  return (
+    <div className="relative">
+      <Input
+        {...props}
+        id={id}
+        type={visible ? 'text' : 'password'}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        className="!pr-12"
+      />
+      <button
+        type="button"
+        aria-label={label}
+        aria-controls={id}
+        title={label}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-slate-500 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-400 dark:hover:text-white"
+        onMouseDown={event => event.preventDefault()}
+        onClick={() => setVisible(value => !value)}
+      >
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </button>
+    </div>
+  );
+}
 
 interface LoginViewProps {
   defaultEmail: string;
@@ -72,10 +104,9 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
             htmlFor="login-password"
             hint={registering ? 'Use pelo menos 16 caracteres.' : undefined}
           >
-            <Input
+            <PasswordInput
               id="login-password"
               name="password"
-              type="password"
               autoComplete={registering ? 'new-password' : 'current-password'}
               minLength={registering ? 16 : undefined}
               maxLength={72}
@@ -84,7 +115,7 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
           </FormField>
           {registering && (
             <FormField label="Confirme a senha" htmlFor="registration-password-confirmation">
-              <Input id="registration-password-confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={16} maxLength={72} required />
+              <PasswordInput id="registration-password-confirmation" name="password_confirmation" autoComplete="new-password" minLength={16} maxLength={72} required />
             </FormField>
           )}
           <div aria-hidden="true" className="hidden">
