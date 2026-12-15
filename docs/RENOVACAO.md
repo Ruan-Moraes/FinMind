@@ -15,4 +15,4 @@ Na aba **Metas**, selecione **Adicionar bem**. Informe o preço de um equivalent
 
 ## Implantação
 
-Aplique a nova tabela RenewalPlan antes de publicar a aplicação. Use `pnpm db:push` em SQLite local ou `pnpm db:push:turso` no ambiente Turso configurado, após conferir as alterações de esquema. Gere o cliente com `pnpm exec prisma generate`. O plano por usuário inclui uma revisão para impedir gravações concorrentes. Backups antigos sem essa seção restauram um plano vazio.
+Na Vercel, o build de produção cria e verifica a tabela RenewalPlan após compilar o app. Para implantação manual, aplique a tabela antes de publicar. Use `pnpm db:push` em SQLite local ou `pnpm db:push:turso` no ambiente Turso configurado, após conferir as alterações de esquema. Gere o cliente com `pnpm exec prisma generate`. O plano por usuário inclui uma revisão para impedir gravações concorrentes. Backups antigos sem essa seção restauram um plano vazio.
