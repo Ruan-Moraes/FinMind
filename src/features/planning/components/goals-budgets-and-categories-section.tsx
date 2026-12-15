@@ -22,12 +22,12 @@ export function GoalsBudgetsAndCategoriesSection() {
   return (
     <>
             {/* Seção 3: Tetos de Orçamento por Categoria (RF-13 & RF-14) */}
-            <div data-agent-id="goals.section.budgets" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div id="limits" data-agent-id="goals.section.budgets" className="fm-panel p-4 sm:p-6 space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold">Limites de Gastos por Categoria</h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Alertas visuais automáticos em 70% (Atenção) e 90%+ (Crítico)
+                    Você recebe alertas ao atingir 70% e 90% do limite.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
@@ -131,7 +131,7 @@ export function GoalsBudgetsAndCategoriesSection() {
             </div>
 
             {/* Seção 4: Categorias Cadastradas (Gastos & Ganhos) — Totalmente Editáveis */}
-            <div data-agent-id="goals.section.categories" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div id="categories" data-agent-id="goals.section.categories" className="fm-panel p-4 sm:p-6 space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -139,7 +139,7 @@ export function GoalsBudgetsAndCategoriesSection() {
                     <span>Categorias de Gastos & Ganhos (Editáveis)</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Edite o nome, o ícone, a cor, o tipo (Despesa ou Receita) e a natureza padrão (Estático ou Variável) de qualquer categoria.
+                    Personalize nomes, ícones, cores e regras de classificação.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">

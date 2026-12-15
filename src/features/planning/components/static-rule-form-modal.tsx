@@ -37,7 +37,7 @@ export function StaticRuleFormModal() {
             ? 'Editar Custo ou Ganho Estático'
             : 'Novo Custo ou Ganho Estático'
         }
-        subtitle="Cadastre ou edite ganhos fixos garantidos e despesas fixas do seu orçamento"
+        subtitle="Defina o valor e o dia em que a movimentação se repete."
         footer={
           <>
             <Button variant="secondary" onClick={closeModal}>Cancelar</Button>
@@ -51,7 +51,7 @@ export function StaticRuleFormModal() {
           {/* Atalhos Rápidos com Ícones */}
           <div className="space-y-1.5">
             <span className="text-[12px] font-medium text-slate-500 dark:text-zinc-400 block">
-              Modelos Rápidos (Clique para preencher)
+              Preencher com um modelo
             </span>
             <div className="flex flex-wrap gap-1.5">
               {[

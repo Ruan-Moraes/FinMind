@@ -25,7 +25,7 @@ export function AssetCard({ row, now, edit, remove, pending, budget }: {
   const line = (title: string, value: string) => <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
     <dt className={muted}>{title}</dt><dd className="font-medium break-words min-w-0">{value}</dd>
   </div>;
-  return <article className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm min-w-0">
+  return <article className="fm-panel">
     <details className="group">
       <summary className="cursor-pointer list-none p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
         <div className="flex items-center gap-2">

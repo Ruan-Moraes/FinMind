@@ -1,4 +1,6 @@
 'use client';
+import { PageHeading } from '@/shared/ui/page-heading';
+
 
 import * as React from 'react';
 import { Trash2, AlertTriangle } from 'lucide-react';
@@ -104,8 +106,10 @@ export function AiFinancialHub(props: AiFinancialHubProps) {
 
   return (
     <div className="space-y-6">
-      <AiProviderConnectorPanel />
-      <div data-agent-id="ai.panel.reconciliation">
+      <PageHeading title="Copiloto IA" links={[
+        ['import', 'Importar'], ['reports', 'Análises'], ['providers', 'Conexões'],
+      ]} />
+      <div id="import" data-agent-id="ai.panel.reconciliation">
         <StatementReconciliationWorkbench
           provider={provider}
           categories={categories}
@@ -117,6 +121,7 @@ export function AiFinancialHub(props: AiFinancialHubProps) {
           hideValues={hideValues}
         />
       </div>
+      <div id="providers"><AiProviderConnectorPanel /></div>
       <FinancialHealthReportsPanel
         isRunningAnalysis={isRunningAnalysis}
         statusAnalysisError={statusAnalysisError}

@@ -15,14 +15,14 @@ export function ComparisonSelectorsBar() {
   const { selectedYear, compareMonthA, compareYearA, compareMonthB, compareYearB } = props;
   const { updatePeriodParams } = wb;
   return (
-            <div className="w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+            <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
               <div className="min-w-0">
-                <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl tracking-tight font-semibold flex items-center gap-2">
                   <ArrowLeftRight className="h-5 w-5 text-indigo-500 shrink-0" />
-                  <span>Comparativo Direto Entre Meses (Month-over-Month)</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
-                  Compare o que você gastou em um mês vs outro e identifique se o maior gasto foi comida, peças, moradia, etc.
+                  <span>Comparativo mensal</span>
+                </h1>
+                <p className="fm-muted mt-1">
+                  Escolha dois meses para ver onde os gastos mudaram.
                 </p>
               </div>
 
@@ -69,7 +69,7 @@ export function ComparisonSelectorsBar() {
                 </div>
 
                 {/* Badge VS Centralizado */}
-                <div className="h-7 sm:h-9 px-2.5 self-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="hidden sm:flex sm:h-9 px-2.5 self-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 items-center justify-center shrink-0">
                   VS
                 </div>
 

@@ -14,7 +14,7 @@ export function useWorkbenchController(props: WorkbenchProps) {
   const { accounts, creditCards, portfolioGoals, transactions } = props;
   const state = useWorkbenchState(props);
   const {
-    router, searchParams, theme, setTheme, hideValues, setHideValues,
+    router, searchParams, setTheme, hideValues, setHideValues,
     density, setActiveModal, searchQuery, filterType, filterNature, filterCategoryId,
   } = state;
 
@@ -27,7 +27,7 @@ export function useWorkbenchController(props: WorkbenchProps) {
   };
 
   const handleToggleTheme = async () => {
-    const nextTheme = theme === 'DARK' ? 'LIGHT' : 'DARK';
+    const nextTheme = document.documentElement.classList.contains('dark') ? 'LIGHT' : 'DARK';
     setTheme(nextTheme);
     await updateUserSettingsAction({ theme: nextTheme });
   };

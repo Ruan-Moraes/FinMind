@@ -21,15 +21,29 @@ export function ComparisonTab() {
             <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
                 <h3 className="text-base font-semibold">
-                  Comparativo Detalhado por Categoria ({momComparison.monthA.label} vs{' '}
-                  {momComparison.monthB.label})
+                  Gastos por categoria
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
-                  Veja exatamente quanto cada categoria subiu ou desceu entre os meses
-                </p>
+                <p className="fm-muted mt-1">{momComparison.monthA.label} → {momComparison.monthB.label}</p>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px] text-sm text-left border-collapse">
+              {!momComparison.categoryDeltas.length && <p className="fm-muted text-center py-8 px-4">
+                Não há gastos por categoria nesses meses.</p>}
+              <ul className="lg:hidden divide-y divide-slate-200 dark:divide-zinc-800">
+                {momComparison.categoryDeltas.map(row =>
+                  <li key={row.categoryId} className="p-4 text-sm tabular-nums">
+                    <div className="flex justify-between gap-2 flex-wrap">
+                      <strong className="break-words min-w-0">{row.name}</strong>
+                      <span className={row.diffInCents > 0 ? 'text-rose-700 dark:text-rose-300' :
+                        row.diffInCents < 0 ? 'text-emerald-700 dark:text-emerald-300' : ''}>
+                        {row.diffInCents > 0 && '+'}{formatCentsToBRL(row.diffInCents, hideValues)}
+                        {!hideValues && ' (' + formatPercent(row.variationPercent) + ')'}
+                      </span>
+                    </div>
+                    <p className="fm-muted mt-1">{formatCentsToBRL(row.monthAAmountInCents, hideValues)}
+                      {' → '}{formatCentsToBRL(row.monthBAmountInCents, hideValues)}</p>
+                  </li>)}
+              </ul>
+              <div className="hidden lg:block overflow-x-auto">
+                <table hidden={!momComparison.categoryDeltas.length} className="w-full min-w-[600px] text-sm text-left border-collapse">
                   <colgroup>
                     <col className="w-[36%]" />
                     <col className="w-[16%]" />

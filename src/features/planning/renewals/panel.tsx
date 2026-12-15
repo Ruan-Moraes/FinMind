@@ -46,9 +46,9 @@ export function RenewalPanel() {
     className="max-sm:!px-3 !bg-indigo-600 hover:!bg-indigo-500 !text-white">
     <Plus className="size-4" /><span className={first ? "hidden sm:inline" : ""}>Adicionar bem</span>{first && <span className="sm:hidden">Novo</span>}</Button>;
   return <section aria-label="Renovação patrimonial"
-    className="max-w-6xl mx-auto space-y-3 sm:space-y-5 text-sm tabular-nums">
+    className="space-y-3 sm:space-y-5 text-sm tabular-nums">
     <div className="flex flex-wrap gap-3 items-center justify-between">
-      <h2 className="text-xl sm:text-3xl font-semibold tracking-tight">Renovação de bens</h2>
+      <h1 className="text-xl sm:text-3xl font-semibold tracking-tight">Renovação de bens</h1>
       {first && add}
     </div>
     {wb.hideValues && <p>Exiba os valores para editar o plano.</p>}
@@ -61,7 +61,7 @@ export function RenewalPanel() {
       {add}
     </div> : <>
       <div className="grid lg:grid-cols-[1.5fr_1fr] gap-3 sm:gap-4">
-        <div className="rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 text-white p-4 sm:p-7 flex flex-col justify-between gap-3 sm:gap-5">
+        <div className="fm-total p-4 sm:p-7 flex flex-col justify-between gap-3 sm:gap-5">
           <div>
             <p className="text-indigo-100 font-medium">Quanto guardar por mês</p>
             <p className="text-3xl sm:text-4xl mt-1 font-semibold tracking-tight break-words">{money(monthly)}</p>
@@ -73,7 +73,7 @@ export function RenewalPanel() {
               <p className="font-semibold text-base sm:text-xl break-words">{money(gap)}</p></div>
           </div>
         </div>
-        <div className="rounded-3xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 flex flex-col justify-center gap-2 sm:gap-3">
+        <div className="fm-panel p-4 sm:p-5 flex flex-col justify-center gap-2 sm:gap-3">
           {!wb.hideValues && <>
             <label className="font-medium flex flex-wrap items-center gap-2 text-xs min-[360px]:text-sm">
               <Wallet className="size-4 text-indigo-500" />Disponível por mês (R$)

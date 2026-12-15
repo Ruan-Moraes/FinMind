@@ -27,8 +27,8 @@ export function TransactionFormModal() {
         onClose={closeModal} title={editingTxId ? 'Editar Lançamento Financeiro' : 'Novo Lançamento Financeiro'}
         subtitle={
           editingTxId
-            ? 'Altere o valor, data, descrição, categoria, natureza (estático/variável) ou conta deste lançamento'
-            : 'Registre receitas, despesas estáticas/variáveis, compras parceladas ou transferências'
+            ? 'Revise os dados antes de salvar.'
+            : 'Escolha o tipo e informe os dados da movimentação.'
         }
         footer={
           <>
@@ -48,7 +48,7 @@ export function TransactionFormModal() {
             </div>
           )}
           {/* Seletor de Tipo com Ícones */}
-          <div className="grid grid-cols-3 gap-1 sm:gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div className="grid grid-cols-[1fr_1fr_1.3fr] sm:grid-cols-3 gap-1 sm:gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
             {[
               { id: 'EXPENSE', label: 'Despesa', icon: TrendingDown, colorClass: 'text-rose-500' },
               { id: 'INCOME', label: 'Receita', icon: TrendingUp, colorClass: 'text-emerald-500' },
@@ -56,23 +56,23 @@ export function TransactionFormModal() {
             ].map((t) => { const TypeIcon = t.icon;
               return (
                 <button key={t.id}
-                  type="button" onClick={() => setTxType(t.id as 'EXPENSE' | 'INCOME' | 'TRANSFER')}
-                  className={`h-9 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 touch-manipulation ${
+                  type="button" aria-pressed={txType === t.id} onClick={() => setTxType(t.id as 'EXPENSE' | 'INCOME' | 'TRANSFER')}
+                  className={`min-h-11 px-1 sm:px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 touch-manipulation ${
                     txType === t.id
                       ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-50 shadow-sm'
                       : 'text-slate-500 dark:text-zinc-400'
                   }`}
                 >
-                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 hidden min-[350px]:inline ${txType === t.id ? t.colorClass : ''}`} />
+                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 hidden min-[395px]:inline ${txType === t.id ? t.colorClass : ''}`} />
                   <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField label="Valor do Lançamento" htmlFor="tx-amount" hint="Ex: 150,00">
+            <FormField label="Valor" htmlFor="tx-amount" hint="Ex: 150,00">
               <Input
-                id="tx-amount"
+                id="tx-amount" className="!text-lg font-semibold"
                 data-agent-id="modal.tx.input.amount"
                 inputMode="decimal"
                 tabular
@@ -82,7 +82,7 @@ export function TransactionFormModal() {
                 required
               />
             </FormField>
-            <FormField label="Data do Lançamento" htmlFor="tx-date">
+            <FormField label="Data" htmlFor="tx-date">
               <Input
                 id="tx-date"
                 data-agent-id="modal.tx.input.date"
@@ -97,7 +97,7 @@ export function TransactionFormModal() {
             <Input
               id="tx-desc"
               data-agent-id="modal.tx.input.description"
-              placeholder="Ex: Supermercado, Kit Peças, Aluguel, Salário..." value={txDesc}
+              placeholder="Ex. Supermercado ou salário" value={txDesc}
               onChange={(e) => setTxDesc(e.target.value)}
               required
             />

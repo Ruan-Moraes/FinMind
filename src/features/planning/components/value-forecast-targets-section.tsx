@@ -75,7 +75,7 @@ export function ValueForecastTargetsSection({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/60 p-5 sm:p-6 space-y-5">
+    <section className="fm-panel p-4 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <div className="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -96,7 +96,7 @@ export function ValueForecastTargetsSection({
               )}
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-3xl">
-              Defina o saldo que você planeja alcançar em um dia específico. Na data escolhida, comparamos automaticamente com o seu saldo real.
+              Na data escolhida, o FinMind compara a meta com o saldo real.
             </p>
           </div>
         </div>
@@ -189,17 +189,7 @@ export function ValueForecastTargetsSection({
       </form>
 
       {evaluatedTargets.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/40 px-6 py-8 flex flex-col items-center justify-center text-center gap-2">
-          <div className="h-10 w-10 rounded-full bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
-            <CalendarCheck2 className="h-5 w-5" />
-          </div>
-          <p className="text-sm font-medium text-slate-700 dark:text-zinc-200">
-            Nenhuma meta de saldo por data cadastrada
-          </p>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md">
-            Crie uma meta acima para acompanhar automaticamente se o seu saldo atingiu o valor planejado no dia escolhido.
-          </p>
-        </div>
+        <p className="fm-muted">Nenhuma meta de saldo por data cadastrada.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {evaluatedTargets.map((ev) => (

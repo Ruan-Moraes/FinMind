@@ -97,14 +97,12 @@ export function useWorkbenchState(props: WorkbenchProps) {
 
   React.useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'DARK') {
-      root.classList.add('dark');
-    } else if (theme === 'LIGHT') {
-      root.classList.remove('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.classList.toggle('dark', prefersDark);
-    }
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => root.classList.toggle('dark', theme === 'DARK' || (theme === 'SYSTEM' && preference.matches));
+    apply();
+    if (theme !== 'SYSTEM') return;
+    preference.addEventListener('change', apply);
+    return () => preference.removeEventListener('change', apply);
   }, [theme]);
 
   const handleConfirmPendingDelete = async () => {

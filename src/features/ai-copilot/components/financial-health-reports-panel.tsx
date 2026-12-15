@@ -69,7 +69,7 @@ export function FinancialHealthReportsPanel(props: {
   const paginatedReports = filteredReports.slice(startIdx, startIdx + REPORTS_PER_PAGE);
 
   return (
-    <div data-agent-id="ai.panel.healthReports" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-5 min-w-0">
+    <div id="reports" data-agent-id="ai.panel.healthReports" className="fm-panel p-4 sm:p-6 space-y-5 min-w-0">
       <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold flex items-center gap-2">

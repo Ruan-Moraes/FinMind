@@ -79,7 +79,7 @@ export function AiModelSelector(props: {
         <option value="__empty__" disabled>
           {anyLoading
             ? 'Carregando modelos oficiais...'
-            : 'Configure uma chave de API para carregar modelos'}
+            : mode === 'global' ? 'Modelo IA' : 'Configure a chave de API'}
         </option>
       )}
 

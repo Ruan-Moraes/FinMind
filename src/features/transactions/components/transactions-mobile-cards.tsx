@@ -18,10 +18,12 @@ export function TransactionsMobileCards() {
   const { wb } = useWorkbench();
   const { hideValues, setPreviewAttachment, setPendingDelete, handleOpenEditTxModal, filteredTransactions } = wb;
   return (
-            <div className="md:hidden space-y-2.5 tabular-nums">
+            <div className="lg:hidden space-y-2.5 tabular-nums">
               {filteredTransactions.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center text-xs text-slate-400">
-                  Nenhum lançamento encontrado para os filtros selecionados.
+                <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center fm-muted">
+                  {wb.searchQuery || wb.filterType !== 'ALL' || wb.filterNature !== 'ALL' || wb.filterCategoryId !== 'ALL'
+                    ? 'Nenhum lançamento encontrado para os filtros selecionados.'
+                    : 'Nenhum lançamento neste mês. Use Lançar para registrar uma movimentação.'}
                 </div>
               ) : (
                 filteredTransactions.map((tx) => (

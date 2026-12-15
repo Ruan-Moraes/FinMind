@@ -1,4 +1,6 @@
 'use client';
+import { PageHeading } from '@/shared/ui/page-heading';
+
 
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
@@ -20,16 +22,27 @@ export function AccountsCardsTab() {
   const { hideValues, setPendingDelete, handleOpenCreateAccountModal, handleOpenEditAccountModal, handleOpenCreateCategoryModal, handleOpenEditCategoryModal, activeAccounts } = wb;
   return (
           <div className="space-y-6">
+            <PageHeading title="Contas e cartões" links={[[ 'cards', 'Cartões' ], [ 'account-categories', 'Categorias' ]]} />
+            <div className="fm-total grid grid-cols-2 p-4 sm:p-6 gap-3">
+              <div>
+                <p className="text-indigo-100 text-xs sm:text-sm">Saldo em contas</p>
+                <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalConsolidatedBalanceInCents, hideValues)}</p>
+              </div>
+              <div className="border-l border-white/20 pl-4 sm:pl-6">
+                <p className="text-indigo-100 text-xs sm:text-sm">Faturas em aberto</p>
+                <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalOpenInvoicesInCents, hideValues)}</p>
+              </div>
+            </div>
             {/* Contas Bancárias e Dinheiro */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div className="fm-panel p-4 sm:p-6 space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <Wallet className="h-5 w-5 text-emerald-500 shrink-0" />
-                    <span>Contas Bancárias & Carteira em Mãos</span>
+                    <span>Contas Bancárias<span className="hidden sm:inline"> &amp; Carteira em Mãos</span></span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Edite o nome, tipo, cor ou ajuste diretamente o saldo consolidado de qualquer conta
+                    {activeAccounts.length ? 'Consulte ou ajuste o saldo de cada conta.' : 'Adicione uma conta para acompanhar o saldo.'}
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
@@ -118,15 +131,15 @@ export function AccountsCardsTab() {
             </div>
             <CreditCardsSection />
             {/* Categorias Cadastradas (Atalho também na aba Contas & Cartões) */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div className="fm-panel p-4 sm:p-6 space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold flex items-center gap-2">
+                  <h2 id="account-categories" className="text-lg font-semibold flex items-center gap-2">
                     <Tag className="h-5 w-5 text-indigo-500 shrink-0" />
-                    <span>Categorias Cadastradas (Gastos & Ganhos)</span>
+                    <span>Categorias</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Gerencie e edite todas as categorias vinculadas às suas contas e cartões
+                    Organize receitas e despesas por categoria.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">

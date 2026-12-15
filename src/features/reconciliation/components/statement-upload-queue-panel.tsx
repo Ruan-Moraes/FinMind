@@ -49,38 +49,38 @@ export function StatementUploadQueuePanel(props: {
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-            Importe extratos (<strong>CSV, OFX, XLSX, PDF ou TXT</strong>) e a IA concilia automaticamente com seus lançamentos e custos fixos.
+            Compare o extrato com os lançamentos já registrados. Revise os resultados antes de confirmar.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 w-full xl:w-auto xl:shrink-0 max-w-full whitespace-nowrap overflow-x-auto no-scrollbar pb-0.5">
+        <div className="grid grid-cols-3 sm:flex items-stretch sm:items-center text-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 w-full xl:w-auto xl:shrink-0 max-w-full">
           <span
-            className={`px-2.5 py-1 rounded-lg border shrink-0 ${
-              queuedFiles.length > 0 && !reviewPlan
+            className={`flex items-center justify-center px-1 sm:px-2.5 py-2 rounded-lg border break-words ${
+              !isAnalyzing && !reviewPlan
                 ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-semibold'
                 : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950'
             }`}
           >
             1. Selecionar Extratos
           </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          <ArrowRight className="hidden sm:block h-3.5 w-3.5 shrink-0" />
           <span
-            className={`px-2.5 py-1 rounded-lg border shrink-0 ${
+            className={`flex items-center justify-center px-1 sm:px-2.5 py-2 rounded-lg border break-words ${
               isAnalyzing
                 ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-semibold'
                 : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950'
             }`}
           >
-            2. IA & Conciliação
+            2. Conciliar
           </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          <ArrowRight className="hidden sm:block h-3.5 w-3.5 shrink-0" />
           <span
-            className={`px-2.5 py-1 rounded-lg border shrink-0 ${
+            className={`flex items-center justify-center px-1 sm:px-2.5 py-2 rounded-lg border break-words ${
               reviewPlan
                 ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold'
                 : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950'
             }`}
           >
-            3. Revisar & Confirmar
+            3. Revisar
           </span>
         </div>
       </div>
@@ -91,9 +91,9 @@ export function StatementUploadQueuePanel(props: {
               <Upload className="h-5 w-5 sm:h-6 sm:w-6" /> </div>
             <div className="space-y-1 min-w-0">
               <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                Selecione um ou vários extratos simultaneamente </div>
+                Selecione seus extratos </div>
               <p className="text-xs text-slate-500 dark:text-zinc-400">
-                Suporta <strong>PDF, OFX, CSV, XLSX e TXT</strong> de múltiplos bancos e períodos sobrepostos.
+                PDF, OFX, CSV, XLSX ou TXT. Você pode enviar vários arquivos.
               </p> </div> </div>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
             <label className="inline-flex items-center justify-center gap-2 min-h-10 h-10 px-4 rounded-xl bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity shadow-sm flex-1 sm:flex-initial touch-manipulation">
@@ -123,7 +123,7 @@ export function StatementUploadQueuePanel(props: {
             {targetType === 'ACCOUNT' ? ( <Select value={selectedAccountId} onChange={(e) => setSelectedAccountId(e.target.value)}
                 className="h-9 text-xs"
               >
-                {accounts.length === 0 ? ( <option value="">Criar conta automaticamente pelo banco do extrato</option>
+                {accounts.length === 0 ? ( <option value="">Criar conta pelo extrato</option>
                 ) : ( accounts.map((acc) => ( <option key={acc.id} value={acc.id}>
                       {acc.name} ({formatCentsToBRL(acc.currentBalanceInCents, hideValues)}) </option>
                   ))

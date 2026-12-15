@@ -20,11 +20,11 @@ function PeriodSummaryCard({
   const champ = summary.championCategory;
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 flex flex-col justify-between gap-4 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <Badge variant={badgeVariant}>{summary.label}</Badge>
-          <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+          <span className="text-xs font-medium text-slate-600 dark:text-zinc-400">
             {roleLabel}
           </span>
         </div>
@@ -37,7 +37,7 @@ function PeriodSummaryCard({
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] uppercase tracking-wide text-slate-400 block">
+            <span className="text-xs text-slate-600 dark:text-zinc-400 block">
               Receitas
             </span>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -120,7 +120,7 @@ export function ComparisonSummaryCards({
   const pctB = (momComparison.monthB.totalExpenseInCents / maxExpense) * 100;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-5">
       <PeriodSummaryCard
         summary={momComparison.monthA}
         roleLabel="Período Base"
@@ -137,7 +137,7 @@ export function ComparisonSummaryCards({
 
       {/* Diagnóstico da Diferença */}
       <div
-        className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm ${
+        className={`order-first lg:order-last rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm ${
           saved
             ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20'
             : spentMore
@@ -197,7 +197,7 @@ export function ComparisonSummaryCards({
             <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
               <div
                 className="h-full rounded-full bg-slate-400 dark:bg-zinc-500"
-                style={{ width: `${Math.min(100, Math.max(3, pctA))}%` }}
+                style={{ width: `${Math.min(100, Math.max(0, pctA))}%` }}
               />
             </div>
           </div>
@@ -211,7 +211,7 @@ export function ComparisonSummaryCards({
             <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
               <div
                 className={`h-full rounded-full ${saved ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                style={{ width: `${Math.min(100, Math.max(3, pctB))}%` }}
+                style={{ width: `${Math.min(100, Math.max(0, pctB))}%` }}
               />
             </div>
           </div>
@@ -221,8 +221,8 @@ export function ComparisonSummaryCards({
           {spentMore
             ? `Você gastou mais em ${momComparison.monthB.label} do que em ${momComparison.monthA.label}.`
             : saved
-            ? `Excelente! Você economizou em ${momComparison.monthB.label} comparado a ${momComparison.monthA.label}.`
-            : 'Os gastos ficaram exatamente estáveis entre os dois meses.'}
+            ? `Você gastou menos em ${momComparison.monthB.label} comparado a ${momComparison.monthA.label}.`
+            : 'O total gasto foi igual nos dois meses.'}
         </p>
       </div>
     </div>

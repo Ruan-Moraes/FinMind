@@ -6,7 +6,7 @@ import { Settings, Sun, Moon, LogOut, RotateCcw, AlertTriangle } from 'lucide-re
 import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
 import { FormField, Input, Select, Switch } from '@/shared/ui/input';
-import { Badge } from '@/shared/ui/badge';
+
 import { logoutAction } from '@/features/auth/actions/auth-settings.actions';
 import { useSettingsForm } from '@/features/dashboard/hooks/use-settings-reset-forms';
 import { DataExportCard } from '@/features/transactions/components/data-export-card';
@@ -81,43 +81,38 @@ export function SettingsModal() {
               {settingsError}
             </div>
           )}
-          {/* Card do Usuário Autenticado */}
-          <div className="rounded-2xl bg-slate-50/80 dark:bg-zinc-950/90 p-3.5 sm:p-4 border border-slate-200/90 dark:border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="h-11 w-11 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-semibold text-sm shrink-0">
-                {user.name.slice(0, 2).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <span className="text-xs font-medium text-slate-400 dark:text-zinc-500 block">
-                  Usuário Exclusivo Autenticado
-                </span>
-                <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100 mt-0.5 break-words">
-                  {user.name}{' '}
-                  <span className="font-normal text-slate-500 dark:text-zinc-400 break-all">
-                    ({user.email})
-                  </span>
-                </div>
-              </div>
+          <div className="flex items-center gap-3">
+            <span className="size-11 grid place-items-center rounded-full bg-indigo-100 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-200 font-semibold shrink-0">
+              {user.name.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0 break-words">
+              <p className="font-semibold">{user.name}</p>
+              <p className="fm-muted">{user.email}</p>
             </div>
-            <Badge variant="income" className="py-1 px-3 self-start sm:self-center">
-              Conta Sincronizada
-            </Badge>
           </div>
-
+          <div className="flex flex-wrap gap-2">
+            {([['preferences', 'Preferências'], ['backup', 'Backup'], ['dangerZone', 'Redefinir']] as const).map(([id, text]) =>
+              <button key={id} type="button" className="min-h-10 rounded-full px-2.5 bg-slate-100 dark:bg-zinc-800 text-xs font-medium hover:text-indigo-600 dark:hover:text-indigo-300"
+                onClick={event => {
+                  const body = event.currentTarget.closest('[data-agent-modal-body]');
+                  const target = body?.querySelector<HTMLElement>('[data-agent-id="modal.settings.section.' + id + '"]');
+                  target?.scrollIntoView({ block: 'start' });
+                }}>{text}</button>)}
+          </div>
           {/* Seletor Visual Rápido de Tema */}
           <div data-agent-id="modal.settings.section.theme" className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300">
-                Aparência da Interface
+                Tema
               </label>
               <span className="text-[11px] text-slate-400 dark:text-zinc-500">
-                Salvo automaticamente
+                Salve para manter as alterações
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {[
-                { id: 'DARK', label: 'Modo Escuro', sub: 'Conforto visual', icon: Moon },
-                { id: 'LIGHT', label: 'Modo Claro', sub: 'Visual limpo', icon: Sun },
+                { id: 'DARK', label: 'Escuro', sub: 'Conforto visual', icon: Moon },
+                { id: 'LIGHT', label: 'Claro', sub: 'Visual limpo', icon: Sun },
                 { id: 'SYSTEM', label: 'Sistema', sub: 'Automático', icon: Settings },
               ].map((item) => {
                 const Icon = item.icon;
@@ -126,8 +121,8 @@ export function SettingsModal() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setTheme(item.id as 'LIGHT' | 'DARK' | 'SYSTEM')}
-                    className={`rounded-xl border p-3 sm:p-3.5 text-left transition-all flex items-center gap-3 touch-manipulation ${
+                    aria-pressed={active} onClick={() => setTheme(item.id as 'LIGHT' | 'DARK' | 'SYSTEM')}
+                    className={`rounded-xl border p-2 sm:p-3 text-left transition-all flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 touch-manipulation ${
                       active
                         ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500 text-slate-900 dark:text-zinc-50'
                         : 'border-slate-200 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-950/60 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700'
@@ -143,8 +138,8 @@ export function SettingsModal() {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold truncate">{item.label}</div>
-                      <div className="text-[11px] text-slate-400 dark:text-zinc-500 truncate">
+                      <div className="text-xs font-semibold">{item.label}</div>
+                      <div className="hidden sm:block text-xs text-slate-500 dark:text-zinc-400">
                         {item.sub}
                       </div>
                     </div>
@@ -193,10 +188,10 @@ export function SettingsModal() {
           <div data-agent-id="modal.settings.section.privacy" className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/90 dark:border-zinc-800/90 bg-slate-50/40 dark:bg-zinc-950/60 p-4">
             <div className="space-y-0.5">
               <div className="text-sm font-medium text-slate-900 dark:text-zinc-100">
-                Iniciar com Valores Ocultos (Modo Privacidade)
+                Ocultar valores ao entrar
               </div>
               <div className="text-xs text-slate-500 dark:text-zinc-400">
-                Mascara automaticamente os saldos e faturas com <code className="font-mono">R$ ••••••</code> ao abrir o sistema
+                Mostra saldos e faturas como <code className="font-mono">R$ ••••••</code> ao abrir o sistema
               </div>
             </div>
             <Switch
@@ -224,7 +219,7 @@ export function SettingsModal() {
                 Limpar ou Resetar Dados Financeiros
               </div>
               <div className="text-xs text-rose-600/80 dark:text-rose-400/80">
-                Escolha entre zerar apenas lançamentos e saldos (mantendo categorias, metas e contas) ou apagar tudo do zero, com dupla confirmação.
+                Zere saldos e lançamentos ou apague todos os dados. As duas opções exigem confirmação em duas etapas.
               </div>
             </div>
             <Button

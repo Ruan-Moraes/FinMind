@@ -41,7 +41,7 @@ export function GoalAndBudgetModals() {
         isOpen={isGoalModalOpen}
         onClose={closeModal}
         title={editingGoalId ? 'Editar Meta de Carteira' : 'Definir Meta de Carteira'}
-        subtitle="Estabeleça quanto você quer ter de saldo acumulado em um mês específico"
+        subtitle="Escolha o valor e o mês em que pretende alcançá-lo."
         footer={
           <>
             <Button variant="secondary" onClick={closeModal}>
@@ -62,7 +62,7 @@ export function GoalAndBudgetModals() {
         <form id="form-portfolio-goal" onSubmit={handleSavePortfolioGoal} className="space-y-4">
           <div className="space-y-1.5">
             <span className="text-[12px] font-medium text-slate-500 dark:text-zinc-400 block">
-              Sugestões Rápidas de Meta (Clique para preencher)
+              Sugestões de metas
             </span>
             <div className="flex flex-wrap gap-1.5">
               {[

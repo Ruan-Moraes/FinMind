@@ -1,4 +1,6 @@
 'use client';
+import { PageHeading } from '@/shared/ui/page-heading';
+
 
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
@@ -20,22 +22,35 @@ export function TransactionsTab() {
   const { props, wb } = useWorkbench();
   const { categories, selectedMonth, selectedYear } = props;
   const { hideValues, setPreviewAttachment, setPendingDelete, searchQuery, setSearchQuery, filterType, setFilterType, filterNature, setFilterNature, filterCategoryId, setFilterCategoryId, handleOpenEditTxModal, filteredTransactions, cellPadding, headerCellPadding } = wb;
+  const filtered = Boolean(searchQuery || filterType !== 'ALL' || filterNature !== 'ALL' || filterCategoryId !== 'ALL');
+  function resetFilters() {
+    setSearchQuery('');
+    setFilterType('ALL');
+    setFilterNature('ALL');
+    setFilterCategoryId('ALL');
+  }
   return (
           <div className="space-y-5">
+            <PageHeading title="Extrato">
+              <div className="flex gap-3 items-center">
+                <span className="fm-muted">{filteredTransactions.length} {filteredTransactions.length === 1 ? 'lançamento' : 'lançamentos'}</span>
+                {filtered && <Button variant="secondary" size="sm" onClick={resetFilters}>Limpar filtros</Button>}
+              </div>
+            </PageHeading>
             {/* Barra de Filtros Padronizada */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-3.5 sm:p-4 grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 items-center">
+            <div className="fm-panel p-3.5 sm:p-4 grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2.5 sm:gap-3 items-center">
               <div className="relative col-span-2 lg:col-span-1" data-agent-id="transactions.filter.search">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
-                  placeholder="Buscar descrição ou #tag..."
+                  aria-label="Buscar descrição ou tag" placeholder="Buscar descrição ou #tag..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
+                  className="!pl-10"
                 />
               </div>
 
-              <div className="min-w-0" data-agent-id="transactions.filter.type">
-                <Select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
+              <div className="min-w-0 max-[359px]:col-span-2" data-agent-id="transactions.filter.type">
+                <Select aria-label="Tipo de lançamento" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
                   <option value="ALL">Todos os Tipos</option>
                   <option value="EXPENSE">Apenas Despesas</option>
                   <option value="INCOME">Apenas Receitas</option>
@@ -43,9 +58,9 @@ export function TransactionsTab() {
                 </Select>
               </div>
 
-              <div className="min-w-0" data-agent-id="transactions.filter.nature">
-                <Select value={filterNature} onChange={(e) => setFilterNature(e.target.value)}>
-                  <option value="ALL">Estáticos + Variáveis</option>
+              <div className="min-w-0 max-[359px]:col-span-2" data-agent-id="transactions.filter.nature">
+                <Select aria-label="Natureza" value={filterNature} onChange={(e) => setFilterNature(e.target.value)}>
+                  <option value="ALL">Natureza</option>
                   <option value="STATIC">Apenas Custos/Ganhos Estáticos</option>
                   <option value="VARIABLE">Apenas Variáveis</option>
                 </Select>
@@ -53,10 +68,10 @@ export function TransactionsTab() {
 
               <div className="min-w-0" data-agent-id="transactions.filter.category">
                 <Select
-                  value={filterCategoryId}
+                  aria-label="Categoria" value={filterCategoryId}
                   onChange={(e) => setFilterCategoryId(e.target.value)}
                 >
-                  <option value="ALL">Todas as Categorias</option>
+                  <option value="ALL">Categorias</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -76,13 +91,13 @@ export function TransactionsTab() {
             <div data-agent-id="transactions.table">
               <TransactionsMobileCards />
               {/* Tabela Desktop de Lançamentos */}
-              <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+              <div className="hidden lg:block rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
-                  <thead className="text-[11px] font-medium uppercase tracking-wider bg-slate-50 dark:bg-zinc-950/60 text-slate-400 dark:text-zinc-500 border-b border-slate-200 dark:border-zinc-800">
+                  <thead className="text-xs font-medium bg-slate-50 dark:bg-zinc-950/60 text-slate-600 dark:text-zinc-300 border-b border-slate-200 dark:border-zinc-800">
                     <tr>
                       <th className={`${headerCellPadding} align-middle text-left whitespace-nowrap`}>Data</th>
-                      <th className={`${headerCellPadding} align-middle text-left`}>Descrição & Enriquecimento</th>
+                      <th className={`${headerCellPadding} align-middle text-left`}>Descrição</th>
                       <th className={`${headerCellPadding} align-middle text-left`}>Categoria / Natureza</th>
                       <th className={`${headerCellPadding} align-middle text-left`}>Meio de Pagamento</th>
                       <th className={`${headerCellPadding} align-middle text-right whitespace-nowrap`}>Valor</th>
@@ -94,7 +109,7 @@ export function TransactionsTab() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="py-10 text-center text-slate-400 dark:text-zinc-500"
+                          className="py-10 text-center text-slate-600 dark:text-zinc-400"
                         >
                           Nenhum lançamento encontrado para os filtros selecionados.
                         </td>

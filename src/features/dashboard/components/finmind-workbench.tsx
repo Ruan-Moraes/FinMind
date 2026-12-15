@@ -59,17 +59,17 @@ export function FinMindWorkbench(props: WorkbenchProps) {
     <WorkbenchProvider props={props} wb={wb}>
     <AiProvidersProvider initialState={props.initialAiState}>
     <AgentRuntimeProvider>
-    <div data-agent-capture-root="true" className="min-h-dvh bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-8">
+    <div data-agent-capture-root="true" className="min-h-dvh bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-8">
       <WorkbenchHeader chatRef={setChatSlot} />
 
-      <main className="max-w-[1520px] w-full mx-auto px-3.5 sm:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6 flex-1 min-w-0">
+      <main className="max-w-[1440px] w-full mx-auto px-3.5 sm:px-8 py-4 sm:py-7 space-y-5 sm:space-y-6 flex-1 min-w-0">
         {staticBaseline.isOverCommitted && (
           <div className="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-start sm:items-center gap-3 min-w-0">
               <ShieldAlert className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-rose-900 dark:text-rose-200 break-words">
-                  Atenção: Seus custos estáticos ultrapassam sua renda estática garantida!
+                  Seus gastos fixos superam a renda fixa.
                 </p>
                 <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 tabular-nums break-words">
                   Déficit fixo de{' '}
@@ -77,7 +77,7 @@ export function FinMindWorkbench(props: WorkbenchProps) {
                     Math.abs(staticBaseline.freeDiscretionaryIncomeInCents),
                     hideValues
                   )}
-                  . Revise seus compromissos inflexíveis.
+                  . Confira os valores em Metas.
                 </p>
               </div>
             </div>
@@ -133,7 +133,7 @@ export function FinMindWorkbench(props: WorkbenchProps) {
       </main>
 
       <WorkbenchMobileBottomNav />
-      <FloatingAiChatbot mobileSlot={chatSlot} />
+      <FloatingAiChatbot chatSlot={chatSlot} />
       <TransactionFormModal />
       <GoalAndBudgetModals />
       <StaticRuleFormModal />

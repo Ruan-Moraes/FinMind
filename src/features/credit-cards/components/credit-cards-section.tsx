@@ -19,15 +19,15 @@ export function CreditCardsSection() {
   const { selectedMonth, creditCards } = props;
   const { hideValues, setIsPayInvoiceModalOpen, setPendingDelete, handleOpenCreateCardModal, handleOpenEditCardModal, handleOpenCreateTxModal } = wb;
   return (
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-4">
+            <div id="cards" className="fm-panel p-4 sm:p-6 space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <CreditCardIcon className="h-5 w-5 text-indigo-500 shrink-0" />
-                    <span>Cartões de Crédito & Ciclo de Faturas</span>
+                    <span>Cartões de crédito</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Controle e edite limite disponível, dia de fechamento, vencimento e parcelamentos
+                    Consulte os limites e as datas de fechamento e vencimento.
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
@@ -140,7 +140,7 @@ export function CreditCardsSection() {
 
                       <div className="space-y-1.5">
                         <div className="flex justify-between gap-2 text-xs text-slate-400">
-                          <span className="min-w-0">Limite comprometido (incluindo parcelas futuras)</span>
+                          <span className="min-w-0">Limite usado com parcelas futuras</span>
                           <span className="shrink-0">{formatPercent(usedPct)}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">

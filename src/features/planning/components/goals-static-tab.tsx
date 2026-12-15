@@ -1,4 +1,5 @@
 'use client';
+import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Target, Plus, Lock, Trash2, Pencil } from 'lucide-react';
@@ -17,15 +18,16 @@ export function GoalsStaticTab() {
   const { hideValues, setActiveTab, setPendingDelete, handleOpenEditTxModal, handleOpenCreateGoalModal, handleOpenEditGoalModal, handleOpenCreateStaticRuleModal, handleOpenEditStaticRuleModal } = wb;
   return (
           <div className="space-y-6">
-            <div data-agent-id="goals.section.goals" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5">
+            <PageHeading title="Metas e orçamento" links={[[ 'fixed-rules', 'Fixos' ], ['limits', 'Limites'], ['categories', 'Categorias']]} />
+            <div data-agent-id="goals.section.goals" className="fm-panel p-4 sm:p-6 space-y-5">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <Target className="h-5 w-5 text-emerald-500 shrink-0" />
-                    <span>Metas de Carteira & Patrimônio</span>
+                    <span>Metas de carteira</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Defina quanto você precisa ter acumulado na carteira em determinado mês e acompanhe o quão próximo ou distante está.
+                    Escolha um valor e um prazo para acompanhar seu patrimônio.
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
@@ -110,7 +112,7 @@ export function GoalsStaticTab() {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap justify-between gap-2 text-xs font-medium tabular-nums">
-                        <span>Proximidade: {formatPercent(goal.progressPercent)}</span>
+                        <span>{formatPercent(goal.progressPercent)}</span>
                         <span>
                           Falta: {formatPercent(Math.max(0, 100 - goal.progressPercent))}
                         </span>
@@ -136,15 +138,15 @@ export function GoalsStaticTab() {
               </div>
             </div>
             {/* Seção 2: Custos Estáticos & Ganhos Estáticos (Inflexíveis) */}
-            <div data-agent-id="goals.section.staticRules" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5">
+            <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="fm-panel p-4 sm:p-6 space-y-5">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <Lock className="h-5 w-5 text-slate-600 dark:text-zinc-300 shrink-0" />
-                    <span>Custos Estáticos & Ganhos Estáticos (Linha de Base Fixa)</span>
+                    <span>Receitas e gastos fixos</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Custos que você não consegue diminuir no curto prazo e ganhos fixos garantidos que sempre são calculados no seu orçamento.
+                    Veja quanto sobra depois de pagar os compromissos mensais.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
@@ -156,7 +158,7 @@ export function GoalsStaticTab() {
                     className="flex-1 sm:flex-initial"
                   >
                     <Plus className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                    Novo Ganho Estático
+                    <span className="sm:hidden">Receita fixa</span><span className="hidden sm:inline">Novo Ganho Estático</span>
                   </Button>
                   <Button
                     data-agent-id="goals.btn.createExpenseRule"
@@ -166,15 +168,15 @@ export function GoalsStaticTab() {
                     className="flex-1 sm:flex-initial"
                   >
                     <Plus className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                    Novo Custo Estático
+                    <span className="sm:hidden">Gasto fixo</span><span className="hidden sm:inline">Novo Custo Estático</span>
                   </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
                 <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500 dark:text-zinc-400">
-                      Ganhos Estáticos Mensais
+                      Receitas fixas
                     </span>
                     <button
                       type="button"
@@ -204,7 +206,7 @@ export function GoalsStaticTab() {
                 <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500 dark:text-zinc-400">
-                      Custos Estáticos (Inflexíveis)
+                      Gastos fixos
                     </span>
                     <button
                       type="button"
@@ -233,7 +235,7 @@ export function GoalsStaticTab() {
                 </div>
                 <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
                   <span className="text-xs text-slate-500 dark:text-zinc-400">
-                    Margem Livre (Ganhos - Custos Fixos)
+                    Renda livre
                   </span>
                   <div className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
                     {formatCentsToBRL(staticBaseline.freeDiscretionaryIncomeInCents, hideValues)}

@@ -83,6 +83,9 @@ export function CashFlowBarChart({
   data: SixMonthPoint[];
   hideValues: boolean;
 }) {
+  if (!data.some(point => point.receitas || point.despesas)) {
+    return <p className="fm-muted py-8 text-center">Sem receitas ou despesas nos últimos seis meses.</p>;
+  }
   return (
     <div className="h-60 sm:h-64 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">

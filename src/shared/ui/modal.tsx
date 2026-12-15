@@ -120,7 +120,7 @@ export function Modal({
               {title}
             </h2>
             {effectiveSubtitle && (
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed break-words">
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-snug break-words">
                 {effectiveSubtitle}
               </p>
             )}
@@ -130,7 +130,7 @@ export function Modal({
             size="icon"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-100 -mr-1.5 shrink-0"
+            className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl text-slate-600 hover:text-slate-700 dark:text-zinc-300 dark:hover:text-zinc-100 -mr-1.5 shrink-0"
           >
             <X className="h-4 w-4" />
           </Button>

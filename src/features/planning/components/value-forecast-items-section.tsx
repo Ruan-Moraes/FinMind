@@ -77,14 +77,14 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 space-y-5 min-w-0">
+    <div className="fm-panel p-4 sm:p-6 space-y-5 min-w-0">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <CalendarClock className="h-5 w-5 text-emerald-500 shrink-0" />
           <span>Previsões de Ganhos & Gastos</span>
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-          Cadastre o que você prevê receber e o que provavelmente vai gastar para projetar o seu saldo futuro.
+          Inclua valores que ainda não entraram no extrato.
         </p>
       </div>
 

@@ -33,16 +33,16 @@ export function HeaderModelSelector() {
     <>
       <div
         data-ai-provider-status={activeProviderState.status}
-        className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 p-1 pl-2 sm:pl-2.5 h-9 sm:h-10 shadow-sm w-full sm:w-auto max-w-full min-w-0"
+        className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 p-1 pl-2 sm:pl-2.5 h-9 sm:h-10 shadow-sm max-[369px]:w-auto w-full sm:w-auto max-w-full min-w-0"
       >
         <span
           className="h-2 w-2 rounded-full shrink-0"
           style={{ backgroundColor: meta.badgeColor }}
           title={meta.name}
         />
-        <Cpu className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500 shrink-0 hidden md:inline" />
+        <Cpu className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500 shrink-0 hidden xl:inline" />
 
-        <div className="flex-1 min-w-0 sm:flex-initial sm:w-[185px] md:w-[195px]">
+        <div className="flex-1 min-w-0 max-[369px]:hidden sm:flex-initial sm:w-[170px]">
           <AiModelSelector
             mode="global"
             activeProvider={state.activeProvider}
@@ -63,30 +63,31 @@ export function HeaderModelSelector() {
           aria-label={`Central de Provedores IA (${meta.name}: ${statusInfo.label})`}
           className={`inline-flex items-center justify-center gap-1 h-7 min-w-7 px-1.5 sm:px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer touch-manipulation ${statusToneClasses}`}
         >
+          <span className="min-[370px]:hidden">IA</span>
           {isLoading ? (
             <>
               <Loader2 className="h-3 w-3 animate-spin shrink-0" />
-              <span className="hidden xl:inline">Verificando...</span>
+              <span className="hidden 2xl:inline">Verificando...</span>
             </>
           ) : statusInfo.tone === 'emerald' ? (
             <>
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xl:inline">{statusInfo.label}</span>
+              <span className="hidden 2xl:inline">{statusInfo.label}</span>
             </>
           ) : statusInfo.tone === 'neutral' ? (
             <>
               <KeyRound className="h-3 w-3 shrink-0" />
-              <span className="hidden xl:inline">{statusInfo.label}</span>
+              <span className="hidden 2xl:inline">{statusInfo.label}</span>
             </>
           ) : statusInfo.tone === 'amber' ? (
             <>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xl:inline">{statusInfo.label}</span>
+              <span className="hidden 2xl:inline">{statusInfo.label}</span>
             </>
           ) : (
             <>
               <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xl:inline">{statusInfo.label}</span>
+              <span className="hidden 2xl:inline">{statusInfo.label}</span>
             </>
           )}
         </button>

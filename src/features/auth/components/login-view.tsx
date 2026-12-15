@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Brand } from '@/shared/ui/brand';
 import { Button } from '@/shared/ui/button';
 import { FormField, Input, type InputProps } from '@/shared/ui/input';
 import { loginAction, registerOwnerAction } from '@/features/auth/actions/credentials.actions';
@@ -73,15 +74,16 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
   };
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-zinc-950">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center gap-3 min-w-0">
-          <div aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-zinc-900 font-bold text-white dark:bg-zinc-50 dark:text-zinc-950">
-            FM
-          </div>
-          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-zinc-50 break-words min-w-0">
-            {registering ? 'Cadastrar acesso ao FinMind' : 'FinMind Pessoal'}
+    <main className="fm-access grid min-h-dvh place-items-center bg-slate-50 px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-zinc-950">
+      <div className="w-full max-w-md space-y-6 rounded-3xl border border-slate-200 bg-white p-5 sm:p-9 shadow-xl shadow-indigo-950/10 dark:border-zinc-800 dark:bg-zinc-900">
+        <Brand />
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {registering ? 'Crie seu acesso' : 'Acesse sua conta'}
           </h1>
+          <p className="text-sm text-slate-600 dark:text-zinc-400">
+            {registering ? 'Use o convite para cadastrar o primeiro acesso ao FinMind.' : 'Entre com o e-mail e a senha cadastrados.'}
+          </p>
         </div>
 
         {error && (
@@ -96,11 +98,11 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
               <Input id="registration-invitation" name="invitation" type="password" autoComplete="off" maxLength={128} required />
             </FormField>
           )}
-          <FormField label="E-mail de Acesso" htmlFor="login-email">
+          <FormField label="E-mail" htmlFor="login-email">
             <Input id="login-email" name="email" type="email" defaultValue={defaultEmail} maxLength={254} autoComplete="username" required />
           </FormField>
           <FormField
-            label="Senha de Acesso"
+            label="Senha"
             htmlFor="login-password"
             hint={registering ? 'Use pelo menos 16 caracteres.' : undefined}
           >

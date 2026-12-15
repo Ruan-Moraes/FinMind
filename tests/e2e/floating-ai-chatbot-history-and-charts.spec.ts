@@ -51,7 +51,7 @@ test.describe('E2E: Chatbot Flutuante IA — RAG, Gráficos Dinâmicos e Histór
     await chatbot.getByRole('button', { name: 'Fechar assistente IA' }).click();
     await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
     await expect(page.getByText('1. Selecionar Extratos')).toBeVisible();
-    await expect(page.getByText('3. Revisar & Confirmar')).toBeVisible();
+    await expect(page.getByText('3. Revisar', { exact: true })).toBeVisible();
     await expect(page.getByText('Leitor Rápido de Extrato')).toHaveCount(0);
   });
 });

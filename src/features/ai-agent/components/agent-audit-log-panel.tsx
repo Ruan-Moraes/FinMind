@@ -33,7 +33,7 @@ export function AgentAuditLogPanel() {
   }, [load]);
 
   return (
-    <div data-agent-id="ai.panel.auditLog" className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-4 min-w-0">
+    <div data-agent-id="ai.panel.auditLog" className="fm-panel p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-2.5 min-w-0">
           <History className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5 sm:mt-0" />

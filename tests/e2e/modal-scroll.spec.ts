@@ -4,6 +4,7 @@ for (const width of [375, 1366]) {
   test('bloqueia a página e preserva a posição em modais empilhados a ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 667 });
     await page.goto('/');
+    await expect(page.locator('main h1').first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 260));
     const y = await page.evaluate(() => window.scrollY);
     expect(y).toBeGreaterThan(0);

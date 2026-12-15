@@ -39,10 +39,10 @@ export function WorkbenchMobileBottomNav() {
           aria-current={active ? 'page' : undefined}
           aria-expanded={id === 'more' ? open : undefined}
           onClick={() => create ? handleOpenCreateTxModal() : id === 'more' ? show(true) : choose(id)}
-          className={'flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px] font-medium rounded-xl ' +
+          className={'flex flex-col items-center justify-center gap-0.5 min-h-14 text-xs font-medium rounded-xl ' +
             (active ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-zinc-400')}>
           <span className={'grid place-items-center h-8 w-12 rounded-2xl ' + (create ?
-            'bg-indigo-600 text-white' : active ? 'bg-indigo-100 dark:bg-indigo-500/20' : '')}>
+            'bg-indigo-600 text-white shadow-sm' : active ? 'bg-indigo-100 dark:bg-indigo-500/20' : '')}>
             <Icon className="size-5" aria-hidden />
           </span>
           {label}

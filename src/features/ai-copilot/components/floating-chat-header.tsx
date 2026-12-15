@@ -25,7 +25,7 @@ export function FloatingChatHeader(props: {
               Agente Financeiro IA
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-              Opera, orienta, captura telas e analisa dados reais
+              Assistente do FinMind
             </p>
           </div>
         </div>

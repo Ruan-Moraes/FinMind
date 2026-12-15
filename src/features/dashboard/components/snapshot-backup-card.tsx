@@ -131,7 +131,7 @@ export function SnapshotBackupCard() {
             <span>Snapshot Completo (Backup & Restauração)</span>
           </div>
           <div className="text-xs text-slate-500 dark:text-zinc-400">
-            Exporte um snapshot com todos os dados da aplicação ou importe um arquivo salvo para parear toda a aplicação com o backup.
+            Salve uma cópia dos seus dados ou restaure um arquivo anterior. A restauração substitui os dados atuais.
           </div>
         </div>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex items-center gap-2 sm:shrink-0 w-full sm:w-auto">

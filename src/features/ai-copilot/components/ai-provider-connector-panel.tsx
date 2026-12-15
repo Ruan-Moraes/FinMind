@@ -72,7 +72,7 @@ export function AiProviderConnectorPanel() {
     <div
       data-agent-id="ai.panel.providers"
       data-agent-sensitive="true"
-      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/70 p-4 sm:p-6 space-y-5 min-w-0"
+      className="fm-panel p-4 sm:p-6 space-y-5 min-w-0"
     >
       <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
@@ -83,7 +83,7 @@ export function AiProviderConnectorPanel() {
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
-            Configure suas chaves oficiais da OpenAI, Google Gemini e Anthropic Claude. O estado e os modelos ficam sincronizados em tempo real com toda a aplicação.
+            Escolha o provedor e valide sua chave para carregar os modelos disponíveis.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:shrink-0">
@@ -105,7 +105,7 @@ export function AiProviderConnectorPanel() {
       </div>
 
       {/* Cards independentes dos 3 provedores */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-3">
         {AI_PROVIDER_IDS.map((id) => {
           const cardMeta = PROVIDER_STATIC_META[id];
           const cardState = state.providers[id];
@@ -117,13 +117,13 @@ export function AiProviderConnectorPanel() {
               key={id}
               type="button"
               onClick={() => { setSelectedTab(id); setKeyInput(''); setActionError(null); }}
-              className={`rounded-2xl border p-4 text-left transition-all ${
+              className={`rounded-xl border p-3 sm:p-4 text-left transition-all ${
                 isSelected
                   ? 'border-indigo-500 bg-white dark:bg-zinc-950 shadow-md ring-1 ring-indigo-500'
                   : 'border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/50 hover:border-slate-300 dark:hover:border-zinc-700'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-sm flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cardMeta.badgeColor }} />
                   {cardMeta.name}
@@ -159,7 +159,7 @@ export function AiProviderConnectorPanel() {
               placeholder={pState.hasStoredKey ? 'Cole uma nova chave para substituir...' : meta.keyPlaceholder}
               value={keyInput}
               onChange={(e) => setKeyInput(e.target.value)}
-              className="flex-1"
+              className="sm:flex-1"
             />
             <div className="flex items-center gap-2">
               <Button type="button" variant="primary" size="md" disabled={!keyInput.trim()} isLoading={isSaving} onClick={() => void handleSaveKey()} className="flex-1 sm:flex-initial">

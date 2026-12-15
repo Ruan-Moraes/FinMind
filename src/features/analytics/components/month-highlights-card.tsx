@@ -18,17 +18,17 @@ export function MonthHighlightsCard() {
     totalSplit > 0 ? (monthSummary.variableExpenseInCents / totalSplit) * 100 : 0;
 
   return (
-    <div data-agent-id="overview.highlights" className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-4 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
+    <div data-agent-id="overview.highlights" className="lg:col-span-5 fm-panel p-4 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-500 shrink-0" />
             <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
-              Destaques do Mês
+              Destaques do mês
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-            Onde seu dinheiro foi mais consumido em {MONTH_NAMES_PT[selectedMonth - 1]}
+            Maiores gastos de {MONTH_NAMES_PT[selectedMonth - 1]}
           </p>
         </div>
         <button
@@ -42,13 +42,13 @@ export function MonthHighlightsCard() {
       </div>
 
       <div className="space-y-3">
-        {/* Categoria Campeã de Gasto */}
+        {/* Maior categoria de Gasto */}
         <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
                 <Flame className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                Categoria Campeã
+                Maior categoria
               </span>
               <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2 min-w-0">
                 {monthSummary.championCategory ? (

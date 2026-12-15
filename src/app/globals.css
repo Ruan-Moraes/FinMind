@@ -90,3 +90,85 @@ html[data-scroll-locked] body {
     overflow: visible;
   }
 }
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --ambient: rgb(99 102 241 / 0.13);
+  }
+  :root.dark {
+    color-scheme: dark;
+    --ambient: rgb(99 102 241 / 0.2);
+  }
+  :where(button, summary, a, select, [role="combobox"]):focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 3px;
+  }
+  button, summary, a {
+    touch-action: manipulation;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: #5145e5;
+  }
+  h1, h2, h3, h4, dt, dd {
+    overflow-wrap: anywhere;
+  }
+  input[type="date"] {
+    min-inline-size: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .fm-access {
+    background-image: radial-gradient(ellipse at 30% 0%, var(--ambient), transparent 60%),
+      radial-gradient(ellipse at 95% 95%, var(--ambient), transparent 55%);
+  }
+  .fm-panel {
+    @apply rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 min-w-0;
+    box-shadow: 0 2px 4px rgb(15 23 42 / 0.025);
+  }
+  .fm-total {
+    @apply text-white rounded-2xl relative isolate overflow-hidden bg-indigo-900;
+    background-image: radial-gradient(ellipse at 100% 0%, #685ae5, transparent 70%),
+      linear-gradient(115deg, #251d60, #4338ca);
+  }
+  .fm-total::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.3;
+    background: repeating-radial-gradient(ellipse 260px 200px at 112% 130%, transparent 0 14px, #ffffff44 15px, transparent 16px 22px);
+    mask-image: linear-gradient(105deg, transparent 30%, black);
+  }
+  .fm-number {
+    @apply font-semibold tabular-nums tracking-tight;
+    overflow-wrap: anywhere;
+  }
+  .fm-muted {
+    @apply text-sm text-slate-600 dark:text-zinc-400;
+  }
+}
+
+/* Preserve legibility for supporting copy in tables, cards and dialogs. */
+@layer utilities {
+  :is(main, [role="dialog"], aside) :is(p, span, th, td, label, div).text-slate-400:not(.dark *) {
+    color: #526177;
+  }
+  .dark :is(main, [role="dialog"], aside) :is(p, span, th, td, label, div).dark\:text-zinc-500 {
+    color: #a1a1aa;
+  }
+  @media (max-width: 639px) {
+    :is(main, [role="dialog"]) :is(p, label, button, span).text-\[10px\] {
+      font-size: 0.75rem;
+    }
+  }
+}

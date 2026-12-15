@@ -18,7 +18,7 @@ const SUGGESTED_PROMPTS = [
   'Gere um relatório financeiro do mês atual.',
 ];
 
-export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | null }) {
+export function FloatingAiChatbot({ chatSlot }: { chatSlot: HTMLElement | null }) {
   const { wb } = useWorkbench();
   const { hideValues } = wb;
 
@@ -37,7 +37,7 @@ export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | nu
           data-agent-chat-panel="true"
           data-agent-capture-ignore="true"
           aria-label="Assistente Financeiro Inteligente"
-          className={`fixed z-50 inset-x-2.5 top-[max(0.75rem,env(safe-area-inset-top))] bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:inset-auto sm:right-6 sm:bottom-24 flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 shadow-2xl overflow-hidden transition-all duration-200 ${
+          className={`fixed z-50 inset-x-2.5 top-[max(0.75rem,env(safe-area-inset-top))] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:inset-auto sm:right-6 sm:bottom-6 flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 shadow-2xl overflow-hidden transition-all duration-200 ${
             isExpanded
               ? 'sm:w-[min(680px,calc(100vw-2rem))] sm:h-[min(780px,calc(100dvh-7rem))]'
               : 'sm:w-[min(450px,calc(100vw-2rem))] sm:h-[min(650px,calc(100dvh-7rem))]'
@@ -63,7 +63,7 @@ export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | nu
               onDeleteSessionsBatch={(ids) => void handleDeleteSessionsBatch(ids)}
             />
           ) : (
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
               {messages.length === 0 ? (
                 <div className="space-y-4 py-3">
                   <div className="rounded-2xl border border-indigo-200/70 dark:border-indigo-900/60 bg-white dark:bg-zinc-950 p-4 space-y-2">
@@ -71,12 +71,12 @@ export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | nu
                       Olá! Sou seu Agente Interativo do FinMind.
                     </p>
                     <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                      Posso navegar pelas telas com cursor visual, ensinar passo a passo, gerar capturas anotadas, aplicar filtros, alterar metas/configurações com sua confirmação e montar gráficos reais.
+                      Posso explicar seus gastos, comparar meses ou mostrar onde ajustar uma meta. Peço confirmação antes de fazer alterações.
                     </p>
                   </div>
                   <div className="space-y-1.5">
                     <span className="text-[11px] font-medium text-slate-400 block px-1">
-                      Experimente pedir:
+                      Sugestões
                     </span>
                     {SUGGESTED_PROMPTS.map((prompt) => (
                       <button
@@ -155,7 +155,7 @@ export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | nu
 
               {isLoading && (
                 <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-xs text-slate-500 dark:text-zinc-400 animate-pulse">
-                  Consultando base de conhecimento, estado da tela e dados reais...
+                  Consultando seus dados…
                 </div>
               )}
             </div>
@@ -170,31 +170,15 @@ export function FloatingAiChatbot({ mobileSlot }: { mobileSlot: HTMLElement | nu
         </aside>
       )}
 
-      {mobileSlot && createPortal(
-        <button type="button" data-agent-mobile-id="agent.btn.toggleChat"
-          className="grid place-items-center size-9 rounded-xl bg-indigo-600 text-white"
+      {chatSlot && createPortal(
+        <button type="button" data-agent-id="agent.btn.toggleChat" data-agent-capture-ignore="true"
+          className="flex items-center justify-center size-9 sm:size-10 2xl:w-auto 2xl:px-3 gap-2 text-sm font-medium rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-400/25"
           aria-label={isOpen ? 'Fechar Assistente IA' : 'Abrir Assistente IA'}
+          aria-expanded={isOpen} title="Assistente IA"
           onClick={() => setIsOpen(v => !v)}>
           {isOpen ? <X className="size-4" /> : <MessageSquare className="size-4" />}
-        </button>, mobileSlot)}
-      <button
-        type="button"
-        data-agent-id="agent.btn.toggleChat"
-        data-agent-capture-ignore="true"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-label={isOpen ? 'Fechar Assistente IA' : 'Abrir Assistente IA'}
-        title="Conversar com o Agente IA"
-        className="hidden sm:flex fixed z-40 right-6 bottom-6 h-12 px-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl items-center justify-center gap-2 font-semibold text-sm"
-      >
-        {isOpen ? (
-          <X className="h-5 w-5 shrink-0" />
-        ) : (
-          <>
-            <MessageSquare className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">Assistente IA</span>
-          </>
-        )}
-      </button>
+          <span className="hidden 2xl:inline">Assistente IA</span>
+        </button>, chatSlot)}
     </>
   );
 }
