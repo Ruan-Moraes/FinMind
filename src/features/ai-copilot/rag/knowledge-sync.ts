@@ -1,3 +1,4 @@
+import { renewalDocs } from './renewal-docs';
 import { prisma } from "@/shared/lib/prisma";
 import { computeDeterministicFinancialEmbedding } from "@/features/ai-copilot/rag/rag-math-and-security";
 import { generateEmbeddingsBatch } from "@/features/ai-copilot/rag/embedding-gateway";
@@ -103,6 +104,7 @@ async function syncUserFinancialKnowledgeUncached(
   ]);
 
   const candidateDocs = buildCandidateKnowledgeDocs({ transactions, rules, goals, budgets });
+  candidateDocs.push(...await renewalDocs(userId));
   // Identifica chunks obsoletos (excluídos ou revertidos) e os remove
   const validCompositeKeys = new Set(
     candidateDocs.map((d) => `${d.sourceType}::${d.sourceId}`)

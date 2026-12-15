@@ -3,6 +3,7 @@ import { inferPurposeFromText, type FinancialPurpose } from "@/features/reconcil
 export type KnowledgeSourceType =
   | 'TRANSACTION'
   | 'RECURRENCE_RULE'
+  | 'RENEWAL'
   | 'PORTFOLIO_GOAL'
   | 'BUDGET';
 

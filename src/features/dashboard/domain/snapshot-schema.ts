@@ -1,3 +1,4 @@
+import { planSchema } from '@/features/planning/renewals/model';
 import { z } from 'zod';
 import {
   isoDateString,
@@ -162,6 +163,7 @@ export const finMindSnapshotSchema = z.object({
         })
       )
       .default([]),
+    renewals: planSchema.optional(),
     valueForecastItems: z
       .array(
         z.object({

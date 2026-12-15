@@ -1,3 +1,4 @@
+import { loadPlan } from '@/features/planning/renewals/store';
 import { prisma } from '@/shared/lib/prisma';
 import {
   FINMIND_SNAPSHOT_FORMAT,
@@ -138,6 +139,7 @@ export async function exportUserSnapshot(userId: string): Promise<{
         healthScore: r.healthScore, summary: r.summary, strengthsJson: r.strengthsJson,
         risksJson: r.risksJson, actionPlanJson: r.actionPlanJson, createdAt: iso(r.createdAt),
       })),
+      renewals: (await loadPlan(userId)).plan,
       valueForecastItems: valueForecastItems.map((i) => ({
         id: i.id, title: i.title, type: i.type, amountInCents: i.amountInCents,
         expectedDate: iso(i.expectedDate), notes: i.notes, createdAt: iso(i.createdAt),

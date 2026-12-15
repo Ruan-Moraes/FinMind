@@ -1,3 +1,4 @@
+import { loadPlan } from '@/features/planning/renewals/store';
 import { logWarn } from '@/shared/lib/logger';
 import { prisma } from '@/shared/lib/prisma';
 import { getAccountsWithBalances, getCreditCardsWithSummary, getPortfolioGoalsProgress, getMonthSummary, getStaticBaselineSummary, getMoMComparison, getSixMonthsHistory, getMonthDateRange } from '@/features/analytics';
@@ -85,12 +86,13 @@ export async function loadSerializedDashboardData(params: {
       orderBy: { createdAt: 'desc' },
       take: 100, }),
   ]);
-  const [portfolioGoals, staticBaseline, rawForecastItems, rawBalanceTargets, rawHolidays] = await Promise.all([
+  const [portfolioGoals, staticBaseline, rawForecastItems, rawBalanceTargets, rawHolidays, renewals] = await Promise.all([
     getPortfolioGoalsProgress(user.id, accounts, creditCards, selectedMonth, selectedYear),
     getStaticBaselineSummary(user.id, monthSummary),
     prisma.valueForecastItem.findMany({ where: { userId: user.id }, orderBy: [{ expectedDate: 'asc' }, { createdAt: 'desc' }] }),
     prisma.balanceTargetCheck.findMany({ where: { userId: user.id }, orderBy: [{ targetDate: 'asc' }, { createdAt: 'desc' }] }),
     prisma.holiday.findMany({ where: { userId: user.id }, orderBy: [{ date: 'asc' }, { name: 'asc' }] }),
+    loadPlan(user.id),
   ]);
   const holidays = rawHolidays.map((h) => ({
     id: h.id, date: h.date, year: h.year, name: h.name, scope: h.scope,
@@ -212,6 +214,6 @@ export async function loadSerializedDashboardData(params: {
     momComparison, sixMonthsHistory,
     budgets, recurrenceRules,
     transactions, importBatches,
-    valueForecastItems, balanceTargetChecks, holidays,
+    valueForecastItems, balanceTargetChecks, holidays, renewals,
   };
 }

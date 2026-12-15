@@ -37,7 +37,7 @@ function isPrismaClientCurrent(client: PrismaClient | undefined): client is Pris
       delegates.authOwner &&
       delegates.authSession &&
       delegates.authAttempt &&
-      delegates.holiday
+      delegates.holiday && delegates.renewalPlan
   );
 }
 

@@ -134,6 +134,7 @@ export interface WorkbenchProps {
   }>;
   transactions: SerializedTransaction[];
   importBatches?: SerializedImportBatch[];
+  renewals?: import('@/features/planning/renewals/model').Version;
   valueForecastItems?: SerializedValueForecastItem[];
   balanceTargetChecks?: SerializedBalanceTargetCheck[];
   holidays?: HolidayRecord[];

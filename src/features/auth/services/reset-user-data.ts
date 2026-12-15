@@ -1,3 +1,4 @@
+import { planSchema } from '@/features/planning/renewals/model';
 import { prisma } from '@/shared/lib/prisma';
 import { DEFAULT_CATEGORIES } from '@/features/planning/domain/default-categories';
 
@@ -29,7 +30,14 @@ export async function resetAllFinancialDataForUser(
   }
 
   if (scope === 'VALUES_ONLY') {
+    const row = await prisma.renewalPlan.findUnique({ where: { userId: user.id } });
+    const plan = row && planSchema.parse(JSON.parse(row.payload));
+    if (plan) for (const item of plan.assets) item.saved = 0;
     await prisma.$transaction([
+      ...(row ? [prisma.renewalPlan.update({
+        where: { userId: user.id, revision: row.revision },
+        data: { payload: JSON.stringify(plan), revision: crypto.randomUUID() },
+      })] : []),
       prisma.financialKnowledgeChunk.deleteMany({ where: { userId: user.id } }),
       prisma.agentActionAuditLog.deleteMany({ where: { userId: user.id } }),
       prisma.attachment.deleteMany({ where: { transaction: { userId: user.id } } }),
@@ -63,6 +71,7 @@ export async function resetAllFinancialDataForUser(
     prisma.creditCard.deleteMany({ where: { userId: user.id } }),
     prisma.budget.deleteMany({ where: { userId: user.id } }),
     prisma.portfolioGoal.deleteMany({ where: { userId: user.id } }),
+    prisma.renewalPlan.deleteMany({ where: { userId: user.id } }),
     prisma.valueForecastItem.deleteMany({ where: { userId: user.id } }),
     prisma.balanceTargetCheck.deleteMany({ where: { userId: user.id } }),
     prisma.holiday.deleteMany({ where: { userId: user.id } }),

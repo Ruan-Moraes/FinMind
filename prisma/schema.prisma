@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  renewalPlan RenewalPlan?
   id           String   @id @default(cuid())
   email        String   @unique
   name         String
@@ -508,4 +509,11 @@ model AgentActionAuditLog {
 
   @@index([userId, createdAt])
   @@index([runId])
+}
+
+model RenewalPlan {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision String @default(cuid())
+  payload String
 }

@@ -68,6 +68,14 @@ export async function importUserSnapshot(
     await tx.creditCard.deleteMany({ where: { userId } });
     await tx.budget.deleteMany({ where: { userId } });
     await tx.portfolioGoal.deleteMany({ where: { userId } });
+    await tx.renewalPlan.deleteMany({ where: { userId } });
+    if (d.renewals) {
+      const plan = d.renewals;
+      for (const item of [...plan.assets, ...plan.history]) {
+        item.account = maps.accMap.get(item.account) ?? '';
+      }
+      await tx.renewalPlan.create({ data: { userId, payload: JSON.stringify(plan) } });
+    }
     await tx.valueForecastItem.deleteMany({ where: { userId } });
     await tx.balanceTargetCheck.deleteMany({ where: { userId } });
     await tx.holiday.deleteMany({ where: { userId } });

@@ -6,6 +6,8 @@ Aplicação full-stack de gestão financeira pessoal construída com **Next.js 1
 
 ## Principais Funcionalidades
 
+- [**Renovação patrimonial**](docs/RENOVACAO.md) — simulação de aportes, contas dedicadas, prioridades e ciclos de troca na aba Metas.
+
 - **Visão Geral & Destaques do Mês:** saldo consolidado, receitas/despesas, evolução de 6 meses, distribuição por categoria, categoria campeã, item mais caro e proporção entre custos fixos e variáveis.
 - **Comparativo Entre Meses:** comparação lado a lado de quaisquer dois meses com barras proporcionais, variação em reais/percentual e tabela detalhada por categoria.
 - **Metas de Carteira, Metas Juntas & Custos Estáticos:**

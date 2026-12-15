@@ -146,8 +146,8 @@ export async function retrieveFinancialContextForQuery(params: {
     }
 
     if (
-      /\b(meta|objetivo|patrimonio|alcancar|falta|prazo)\b/.test(qNorm) &&
-      chunk.sourceType === 'PORTFOLIO_GOAL'
+      /\b(meta|objetivo|patrimonio|renovacao|troca|manutencao|alcancar|falta|prazo)\b/.test(qNorm) &&
+      ['PORTFOLIO_GOAL', 'RENEWAL'].includes(chunk.sourceType)
     ) {
       contextBoost += 0.45;
     }
