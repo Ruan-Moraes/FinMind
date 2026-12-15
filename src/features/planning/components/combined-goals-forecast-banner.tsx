@@ -66,18 +66,18 @@ export function CombinedGoalsForecastBanner(props: {
       : ('transfer' as const);
 
   return (
-    <div className="rounded-xl border border-dashed border-indigo-300 dark:border-indigo-800 bg-indigo-50/45 dark:bg-indigo-950/30 p-4 space-y-2.5 text-xs">
+    <div className="fm-divider space-y-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-semibold text-indigo-900 dark:text-indigo-200">
           <Sparkles className="h-4 w-4 text-indigo-500 shrink-0" />
-          <span>Cenário Fictício Consolidado (Com Previsão de Valor)</span>
+          <span>Simulação com lançamentos previstos</span>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={deltaVariant}>{deltaLabel}</Badge>
           <button
             type="button"
             onClick={onOpenForecastTab}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
           >
             <span>Previsão de Valor</span>
             <ArrowRight className="h-3 w-3" />

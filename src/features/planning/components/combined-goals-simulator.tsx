@@ -45,11 +45,11 @@ export function CombinedGoalsSimulator({
   onClear,
 }: CombinedGoalsSimulatorProps) {
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-4 space-y-3">
+    <div className="fm-divider space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
           <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-          <span>Simular outros ganhos e custos ao longo do caminho</span>
+          <span>Ajustes da simulação</span>
         </div>
         <div className="flex items-center gap-3 text-xs tabular-nums">
           <span>

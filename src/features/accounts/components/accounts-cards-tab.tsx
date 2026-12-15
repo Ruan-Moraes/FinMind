@@ -34,7 +34,7 @@ export function AccountsCardsTab() {
               </div>
             </div>
             {/* Contas Bancárias e Dinheiro */}
-            <div className="fm-panel p-4 sm:p-6 space-y-4">
+            <div className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -57,7 +57,7 @@ export function AccountsCardsTab() {
                 {activeAccounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-slate-300 dark:hover:border-zinc-700 transition-all min-w-0"
+                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-slate-300 dark:hover:border-zinc-700 transition-all min-w-0"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
@@ -131,7 +131,7 @@ export function AccountsCardsTab() {
             </div>
             <CreditCardsSection />
             {/* Categorias Cadastradas (Atalho também na aba Contas & Cartões) */}
-            <div className="fm-panel p-4 sm:p-6 space-y-4">
+            <div className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 id="account-categories" className="text-lg font-semibold flex items-center gap-2">
@@ -164,7 +164,7 @@ export function AccountsCardsTab() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
                 {categories.map((cat) => (
                   <CategoryCardItem
                     key={`acc-cat-${cat.id}`}

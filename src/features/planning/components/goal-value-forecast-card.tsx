@@ -68,35 +68,35 @@ export function GoalValueForecastCard(props: {
       : 'Indeterminado';
 
   return (
-    <div className="rounded-xl border border-dashed border-indigo-300 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/25 p-3.5 space-y-2.5 text-xs">
+    <div className="fm-divider space-y-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-semibold text-indigo-800 dark:text-indigo-200">
           <Sparkles className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-          <span>Meta Fictícia (Com Previsão de Valor)</span>
+          <span>Com os lançamentos previstos</span>
         </div>
         <Badge variant={deltaBadge.variant}>{deltaBadge.label}</Badge>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 tabular-nums">
-        <div className="rounded-lg bg-white/85 dark:bg-zinc-950/80 border border-indigo-200/60 dark:border-indigo-900/50 p-2">
-          <span className="text-[10px] text-slate-400 block">Saldo c/ Previsões</span>
-          <strong className="text-xs text-slate-900 dark:text-zinc-100">
+      <div className="fm-metrics">
+        <div className="min-w-0">
+          <span className="text-sm">Saldo projetado</span>
+          <strong className="text-sm text-slate-900 dark:text-zinc-100">
             {formatCentsToBRL(proj.projectedBalanceWithForecastInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-lg bg-white/85 dark:bg-zinc-950/80 border border-indigo-200/60 dark:border-indigo-900/50 p-2">
-          <span className="text-[10px] text-slate-400 block">Falta c/ Previsões</span>
-          <strong className="text-xs text-amber-600 dark:text-amber-400">
+        <div className="min-w-0">
+          <span className="text-sm">Falta guardar</span>
+          <strong className="text-sm text-amber-600 dark:text-amber-400">
             {formatCentsToBRL(proj.projectedRemainingInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-lg bg-white/85 dark:bg-zinc-950/80 border border-indigo-200/60 dark:border-indigo-900/50 p-2">
-          <span className="text-[10px] text-slate-400 block">Tempo c/ Previsão</span>
-          <strong className="text-xs text-indigo-700 dark:text-indigo-300">{completionLabel}</strong>
+        <div className="min-w-0">
+          <span className="text-sm">Tempo estimado</span>
+          <strong className="text-sm text-indigo-700 dark:text-indigo-300">{completionLabel}</strong>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-zinc-400 tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
         <span className="inline-flex items-center gap-1.5">
           <CalendarClock className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
           <span>

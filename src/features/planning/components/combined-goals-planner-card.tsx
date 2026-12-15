@@ -1,9 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Layers } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
-import { Badge } from '@/shared/ui/badge';
 import {
   formatCentsToBRL,
   formatPercent,
@@ -55,108 +54,36 @@ export function CombinedGoalsPlannerCard() {
   };
 
   return (
-    <div data-agent-id="goals.section.combined" className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 sm:space-y-5 min-w-0">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Layers className="h-4 w-4 text-indigo-500 shrink-0" />
-            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
-              Metas Juntas — Projeção Consolidada
-            </h3>
-            <Badge variant="transfer">
-              {projection.goalsCount} {projection.goalsCount === 1 ? 'meta' : 'metas somadas'}
-            </Badge>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400">
-            Tempo estimado para concluir todas as suas metas juntas com base nos seus ganhos e custos estáticos, simulando outros ganhos e custos no caminho.
-          </p>
+    <details data-agent-id="goals.section.combined" className="group fm-divider space-y-4">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300 [&::-webkit-details-marker]:hidden">
+        <SlidersHorizontal className="size-4 shrink-0" />
+        <span className="flex-1">
+          {projection.goalsCount === 1 ? 'Simular receitas e gastos' : 'Simular todas as metas juntas'}
+          {hasSimulation && <span className="block fm-muted">Simulação ativa</span>}
+        </span>
+        <ChevronDown className="size-5 group-open:rotate-180" />
+      </summary>
+      <p className="fm-muted">
+        {projection.goalsCount > 1 && 'A projeção soma os valores das metas e conta o patrimônio uma única vez. '}
+        Ajuste as receitas e os gastos para ver como o prazo muda. Os lançamentos permanecem iguais.
+      </p>
+      <div aria-live="polite" className="space-y-3">
+        <div className="fm-metrics">
+          <div><span>Objetivo</span><strong>{formatCentsToBRL(projection.totalTargetInCents, hideValues)}</strong></div>
+          <div><span>Saldo inicial</span><strong>{formatCentsToBRL(projection.effectiveStartingInCents, hideValues)}</strong></div>
+          <div><span>Falta guardar</span><strong>{formatCentsToBRL(projection.remainingInCents, hideValues)}</strong></div>
         </div>
-
-        <Badge
-          variant={
-            projection.isAchieved
-              ? 'income'
-              : projection.estimatedMonthsToComplete !== null
-              ? 'transfer'
-              : 'expense'
-          }
-        >
-          {projection.isAchieved
-            ? 'Todas as metas alcançadas'
-            : projection.estimatedMonthsToComplete !== null
-            ? `Conclusão em ${formatMonthsDurationPt(projection.estimatedMonthsToComplete)}`
-            : 'Sobra mensal insuficiente'}
-        </Badge>
-      </div>
-
-      {/* KPIs Consolidados */}
-      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 text-xs tabular-nums">
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
-          <span className="text-slate-400 block">Soma de Todas as Metas</span>
-          <strong className="text-sm sm:text-base text-slate-900 dark:text-zinc-100 break-words">
-            {formatCentsToBRL(projection.totalTargetInCents, hideValues)}
-          </strong>
+        <div className="h-2 rounded-full overflow-hidden bg-slate-200 dark:bg-zinc-800">
+          <div className="h-full bg-indigo-500" style={{width: `${Math.max(0, Math.min(100, projection.progressPercent))}%`}} />
         </div>
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
-          <span className="text-slate-400 block">
-            {projection.oneTimeExtraIncomeInCents > 0 || projection.oneTimeExtraExpenseInCents > 0
-              ? 'Saldo Base (c/ Pontuais)'
-              : 'Você Tem Agora'}
+        <div className="flex flex-wrap justify-between gap-2 text-sm font-medium">
+          <span>{formatPercent(projection.progressPercent)} do objetivo</span>
+          <span>{projection.isAchieved ? 'Objetivo alcançado' : projection.estimatedMonthsToComplete === null
+            ? 'A sobra mensal é insuficiente'
+            : 'Conclusão em ' + formatMonthsDurationPt(projection.estimatedMonthsToComplete)}
+            {!projection.isAchieved && projection.completionMonth !== null && projection.completionYear !== null &&
+              ` (${MONTH_NAMES_PT[projection.completionMonth - 1]}/${projection.completionYear})`}
           </span>
-          <strong className="text-sm sm:text-base text-emerald-600 dark:text-emerald-400 break-words">
-            {formatCentsToBRL(projection.effectiveStartingInCents, hideValues)}
-          </strong>
-        </div>
-        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 min-w-0">
-          <span className="text-slate-400 block">Falta no Total</span>
-          <strong className="text-sm sm:text-base text-amber-600 dark:text-amber-400 break-words">
-            {formatCentsToBRL(projection.remainingInCents, hideValues)}
-          </strong>
-        </div>
-        <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 p-3 min-w-0">
-          <span className="text-indigo-600 dark:text-indigo-300 block">Tempo p/ Completar Tudo</span>
-          <strong className="text-sm sm:text-base text-indigo-700 dark:text-indigo-200 block break-words">
-            {projection.isAchieved
-              ? 'Concluído'
-              : projection.estimatedMonthsToComplete !== null
-              ? formatMonthsDurationPt(projection.estimatedMonthsToComplete)
-              : 'Indeterminado'}
-          </strong>
-          {!projection.isAchieved &&
-            projection.completionMonth !== null &&
-            projection.completionYear !== null && (
-              <span className="text-[11px] text-indigo-600/80 dark:text-indigo-300/80">
-                Previsão: {MONTH_NAMES_PT[projection.completionMonth - 1]}/
-                {projection.completionYear}
-              </span>
-            )}
-        </div>
-      </div>
-
-      {/* Barra de Progresso Total */}
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap justify-between gap-2 text-xs font-medium tabular-nums">
-          <span>Progresso total: {formatPercent(projection.progressPercent)}</span>
-          <span className="text-slate-500 dark:text-zinc-400">
-            Base estática:{' '}
-            <strong className="text-emerald-600 dark:text-emerald-400">
-              +{formatCentsToBRL(projection.staticIncomeInCents, hideValues)}
-            </strong>{' '}
-            −{' '}
-            <strong className="text-rose-600 dark:text-rose-400">
-              {formatCentsToBRL(projection.staticExpenseInCents, hideValues)}
-            </strong>{' '}
-            ={' '}
-            <strong className="text-slate-900 dark:text-zinc-100">
-              {formatCentsToBRL(projection.staticMonthlyPaceInCents, hideValues)}/mês
-            </strong>
-          </span>
-        </div>
-        <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-indigo-500 transition-all duration-300"
-            style={{ width: `${Math.min(100, projection.progressPercent)}%` }}
-          />
         </div>
       </div>
 
@@ -186,6 +113,6 @@ export function CombinedGoalsPlannerCard() {
         hasSimulation={hasSimulation}
         onClear={clearSimulation}
       />
-    </div>
+    </details>
   );
 }

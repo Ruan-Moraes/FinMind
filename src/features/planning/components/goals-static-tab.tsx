@@ -14,12 +14,12 @@ import { CombinedGoalsPlannerCard } from '@/features/planning/components/combine
 import { GoalValueForecastCard } from '@/features/planning/components/goal-value-forecast-card';
 export function GoalsStaticTab() {
   const { props, wb } = useWorkbench();
-  const { portfolioGoals, staticBaseline, recurrenceRules, transactions, valueForecastItems = [] } = props;
-  const { hideValues, setActiveTab, setPendingDelete, handleOpenEditTxModal, handleOpenCreateGoalModal, handleOpenEditGoalModal, handleOpenCreateStaticRuleModal, handleOpenEditStaticRuleModal } = wb;
+  const { portfolioGoals, staticBaseline, valueForecastItems = [] } = props;
+  const { hideValues, setActiveTab, setPendingDelete, handleOpenCreateGoalModal, handleOpenEditGoalModal, handleOpenCreateStaticRuleModal } = wb;
   return (
-          <div className="space-y-6">
+          <div className="space-y-8">
             <PageHeading title="Metas e orçamento" links={[[ 'fixed-rules', 'Fixos' ], ['limits', 'Limites'], ['categories', 'Categorias']]} />
-            <div data-agent-id="goals.section.goals" className="fm-panel p-4 sm:p-6 space-y-5">
+            <div data-agent-id="goals.section.goals" className="space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -37,19 +37,18 @@ export function GoalsStaticTab() {
                   </Button>
                 </div>
               </div>
-              <CombinedGoalsPlannerCard />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className={portfolioGoals.length > 1 ? "grid items-start gap-4 lg:grid-cols-2" : "space-y-4"}>
                 {portfolioGoals.map((goal) => (
-                  <div
+                  <article
                     key={goal.id}
-                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 min-w-0"
+                    className="fm-panel p-4 sm:p-6 space-y-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-semibold break-words">{goal.title}</h3>
+                          <h3 className="text-lg font-semibold [overflow-wrap:anywhere]">{goal.title}</h3>
                           <Badge variant={goal.isAchieved ? 'income' : 'transfer'}>
-                            Alvo: {MONTH_NAMES_PT[goal.targetMonth - 1]}/{goal.targetYear}
+                            Até {MONTH_NAMES_PT[goal.targetMonth - 1]}/{goal.targetYear}
                           </Badge>
                         </div>
                         {goal.notes && (
@@ -90,39 +89,24 @@ export function GoalsStaticTab() {
                         </Button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs tabular-nums">
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
-                        <span className="text-slate-400 block">Tenho Agora</span>
-                        <strong className="text-sm text-emerald-600 dark:text-emerald-400">
-                          {formatCentsToBRL(goal.currentNetWorthInCents, hideValues)}
-                        </strong>
-                      </div>
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
-                        <span className="text-slate-400 block">Meta Alvo</span>
-                        <strong className="text-sm">
-                          {formatCentsToBRL(goal.targetAmountInCents, hideValues)}
-                        </strong>
-                      </div>
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
-                        <span className="text-slate-400 block">Distância (Falta)</span>
-                        <strong className="text-sm text-amber-600 dark:text-amber-400">
-                          {formatCentsToBRL(goal.remainingDistanceInCents, hideValues)}
-                        </strong>
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap justify-between gap-2 text-xs font-medium tabular-nums">
-                        <span>{formatPercent(goal.progressPercent)}</span>
-                        <span>
-                          Falta: {formatPercent(Math.max(0, 100 - goal.progressPercent))}
+                    <div className="space-y-2.5 tabular-nums">
+                      <div className="flex flex-wrap items-baseline justify-between gap-1">
+                        <span className="fm-muted">
+                          <strong className="text-xl font-semibold text-slate-950 dark:text-white">
+                            {formatCentsToBRL(goal.currentNetWorthInCents, hideValues)}
+                          </strong> de {formatCentsToBRL(goal.targetAmountInCents, hideValues)}
+                        </span>
+                        <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                          {formatPercent(goal.progressPercent)}
                         </span>
                       </div>
-                      <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-emerald-500"
-                          style={{ width: `${Math.min(100, goal.progressPercent)}%` }}
-                        />
+                      <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                        <div className="h-full rounded-full bg-emerald-500"
+                          style={{ width: `${Math.min(100, Math.max(0, goal.progressPercent))}%` }} />
                       </div>
+                      {!goal.isAchieved && <p className="fm-muted">
+                        Falta guardar <strong>{formatCentsToBRL(goal.remainingDistanceInCents, hideValues)}</strong>
+                      </p>}
                     </div>
                     {/* Previsão da Meta ("Do jeito que estou indo...") */}
                     <GoalForecastBanner goal={goal} hideValues={hideValues} />
@@ -133,12 +117,13 @@ export function GoalsStaticTab() {
                       hideValues={hideValues}
                       onOpenForecastTab={() => setActiveTab('forecast')}
                     />
-                  </div>
+                  </article>
                 ))}
               </div>
+              <CombinedGoalsPlannerCard />
             </div>
             {/* Seção 2: Custos Estáticos & Ganhos Estáticos (Inflexíveis) */}
-            <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="fm-panel p-4 sm:p-6 space-y-5">
+            <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="fm-divider space-y-5">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -172,75 +157,10 @@ export function GoalsStaticTab() {
                   </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
-                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500 dark:text-zinc-400">
-                      Receitas fixas
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstIncomeRule = recurrenceRules.find((r) => r.type === 'INCOME');
-                        const firstStaticIncomeTx = transactions.find(
-                          (t) => t.type === 'INCOME' && t.nature === 'STATIC'
-                        );
-                        if (firstIncomeRule) {
-                          handleOpenEditStaticRuleModal(firstIncomeRule);
-                        } else if (firstStaticIncomeTx) {
-                          handleOpenEditTxModal(firstStaticIncomeTx);
-                        } else {
-                          handleOpenCreateStaticRuleModal('INCOME');
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
-                    >
-                      <Pencil className="h-3 w-3" />
-                      Editar / + Ganho
-                    </button>
-                  </div>
-                  <div className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
-                    {formatCentsToBRL(staticBaseline.staticIncomeInCents, hideValues)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500 dark:text-zinc-400">
-                      Gastos fixos
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstExpenseRule = recurrenceRules.find((r) => r.type === 'EXPENSE');
-                        const firstStaticExpenseTx = transactions.find(
-                          (t) => t.type === 'EXPENSE' && t.nature === 'STATIC'
-                        );
-                        if (firstExpenseRule) {
-                          handleOpenEditStaticRuleModal(firstExpenseRule);
-                        } else if (firstStaticExpenseTx) {
-                          handleOpenEditTxModal(firstStaticExpenseTx);
-                        } else {
-                          handleOpenCreateStaticRuleModal('EXPENSE');
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline"
-                    >
-                      <Pencil className="h-3 w-3" />
-                      Editar / + Custo
-                    </button>
-                  </div>
-                  <div className="text-2xl font-semibold text-rose-600 dark:text-rose-400">
-                    {formatCentsToBRL(staticBaseline.staticExpenseInCents, hideValues)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex flex-col justify-between gap-2">
-                  <span className="text-xs text-slate-500 dark:text-zinc-400">
-                    Renda livre
-                  </span>
-                  <div className="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
-                    {formatCentsToBRL(staticBaseline.freeDiscretionaryIncomeInCents, hideValues)}
-                  </div>
-                </div>
+              <div className="fm-metrics">
+                <div><span>Receitas fixas</span><strong className="text-emerald-700 dark:text-emerald-400">{formatCentsToBRL(staticBaseline.staticIncomeInCents, hideValues)}</strong></div>
+                <div><span>Gastos fixos</span><strong className="text-rose-700 dark:text-rose-400">{formatCentsToBRL(staticBaseline.staticExpenseInCents, hideValues)}</strong></div>
+                <div><span>Renda livre</span><strong>{formatCentsToBRL(staticBaseline.freeDiscretionaryIncomeInCents, hideValues)}</strong></div>
               </div>
               <StaticRulesSection />
             </div>

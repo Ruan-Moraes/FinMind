@@ -30,14 +30,14 @@ test.describe('E2E: Ciclo Completo (Criar → Editar → Excluir) de Metas e Reg
     await expect(page.locator('main')).toContainText(goalOriginal, { timeout: 15000 });
 
     // 2. Editar Meta
-    const goalCard = page.locator('main div.rounded-2xl', { hasText: goalOriginal }).last();
+    const goalCard = page.locator('main article', { hasText: goalOriginal }).last();
     await goalCard.locator('button[title="Editar meta"]').click();
     await page.getByPlaceholder('Ex: Meta de R$ 7.000 na Carteira').fill(goalEdited);
     await page.getByRole('button', { name: /Salvar Alterações|Salvar Meta/i }).click();
     await expect(page.locator('main')).toContainText(goalEdited, { timeout: 15000 });
 
     // 3. Excluir Meta via modal de confirmação
-    const editedGoalCard = page.locator('main div.rounded-2xl', { hasText: goalEdited }).last();
+    const editedGoalCard = page.locator('main article', { hasText: goalEdited }).last();
     await editedGoalCard.locator('button[title="Excluir meta"]').click();
     await page.getByRole('button', { name: /Sim, Excluir|Confirmar Exclusão/i }).click();
     await expect(page.locator('main')).not.toContainText(goalEdited, { timeout: 15000 });

@@ -64,24 +64,24 @@ export function OverviewTab() {
                 </div>
                 {primaryGoal ? (
                   <div className="mt-5 sm:mt-6 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 min-w-0">
+                    <div className="fm-metrics">
+                      <div className="min-w-0">
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
-                          Patrimônio Líquido Atual
+                          Patrimônio atual
                         </span>
                         <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 text-emerald-600 dark:text-emerald-400 break-words">
                           {formatCentsToBRL(primaryGoal.currentNetWorthInCents, hideValues)}
                         </div>
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 min-w-0">
+                      <div className="min-w-0">
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
-                          Meta Alvo ({MONTH_NAMES_PT[primaryGoal.targetMonth - 1]}/{primaryGoal.targetYear})
+                          Meta ({MONTH_NAMES_PT[primaryGoal.targetMonth - 1]}/{primaryGoal.targetYear})
                         </span>
                         <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 break-words">
                           {formatCentsToBRL(primaryGoal.targetAmountInCents, hideValues)}
                         </div>
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 min-w-0">
+                      <div className="min-w-0">
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
                           Falta guardar
                         </span>

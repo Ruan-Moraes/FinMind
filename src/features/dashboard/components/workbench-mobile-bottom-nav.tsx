@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { House, Receipt, Plus, Boxes, LayoutGrid, CreditCard, Target, ArrowLeftRight,
-  Sparkles, CalendarClock, Check } from 'lucide-react';
+  Sparkles, CalendarClock, Check, ChevronRight } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Modal } from '@/shared/ui/modal';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
@@ -13,9 +13,9 @@ const shortcuts = [
 ] as const;
 const more = [
   ['accounts', 'Contas', CreditCard, 'Saldos, cartões e faturas'],
-  ['goals', 'Metas', Target, 'Metas de carteira e custos fixos'],
+  ['goals', 'Metas', Target, 'Objetivos e limites de gastos'],
   ['forecast', 'Previsão', CalendarClock, 'Entradas e gastos futuros'],
-  ['comparison', 'Comparar', ArrowLeftRight, 'Resultados de cada mês'],
+  ['comparison', 'Comparar', ArrowLeftRight, 'Diferenças entre dois meses'],
   ['ai', 'Copiloto IA', Sparkles, 'Análises e importação de extratos'],
 ] as const;
 
@@ -50,16 +50,19 @@ export function WorkbenchMobileBottomNav() {
       })}
     </nav>
     <Modal isOpen={open} onClose={() => show(false)} title="Mais opções" maxWidth="sm">
-      <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+      <div className="space-y-1 -mx-1">
         {more.map(([id, name, Icon, hint]) =>
           <button key={id} type="button" data-agent-mobile-id={'nav.tab.' + id}
             aria-current={activeTab === id ? 'page' : undefined} onClick={() => choose(id)}
-            className="flex items-center gap-3 text-left py-3 w-full hover:bg-slate-50 dark:hover:bg-zinc-800">
-            <Icon className="size-5 text-indigo-600 dark:text-indigo-400" />
-            <span className="flex-1 text-sm font-semibold">{name}
-              <span className="block text-xs font-normal text-slate-500 dark:text-zinc-400">{hint}</span>
+            className={`flex items-center gap-3 text-left p-3 w-full rounded-2xl transition-colors active:bg-indigo-100 dark:active:bg-indigo-500/20
+              ${activeTab === id ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200' : '[@media(hover:hover)]:hover:bg-slate-100 dark:[@media(hover:hover)]:hover:bg-zinc-800'}`}>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+              <Icon className="size-5" aria-hidden />
             </span>
-            {activeTab === id && <Check className="size-5 text-emerald-500" />}
+            <span className="flex-1 text-base font-semibold">{name}
+              <span className="block text-[13px] leading-5 font-normal text-slate-600 dark:text-zinc-300">{hint}</span>
+            </span>
+            {activeTab === id ? <Check aria-hidden className="size-5 shrink-0" /> : <ChevronRight aria-hidden className="size-4 shrink-0 text-slate-400" />}
           </button>)}
       </div>
     </Modal>

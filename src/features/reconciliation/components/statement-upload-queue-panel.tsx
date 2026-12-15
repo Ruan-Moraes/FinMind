@@ -110,7 +110,7 @@ export function StatementUploadQueuePanel(props: {
               <FileText className="h-4 w-4 shrink-0" />
               {showManualTextPanel ? 'Ocultar Texto' : 'Colar Extrato'} </Button>
           </div> </div>
-        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
             Conta / Cartão de Destino </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -140,7 +140,7 @@ export function StatementUploadQueuePanel(props: {
             )} </div>
         </div> </div>
       {showManualTextPanel && (
-        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
               Adicionar linhas de extrato manualmente à fila de importação </span>
@@ -160,7 +160,7 @@ export function StatementUploadQueuePanel(props: {
           /> </div>
       )}
       {queuedFiles.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">

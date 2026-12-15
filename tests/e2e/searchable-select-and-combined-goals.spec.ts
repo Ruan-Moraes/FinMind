@@ -27,7 +27,7 @@ test.describe('E2E: Select Pesquisável Global & Simulador de Metas Juntas', () 
     // 2. Testar Metas Juntas + Simulador na aba Meta de Carteira & Custos Estáticos
     await page.getByRole('button', { name: /Meta de Carteira & Custos Estáticos/i }).click();
 
-    const combinedHeading = page.getByText('Metas Juntas — Projeção Consolidada');
+    const combinedHeading = page.locator('[data-agent-id="goals.section.combined"] summary');
     let createdTempGoal = false;
     const tempGoalTitle = `E2E Meta Simulador ${Date.now().toString().slice(-4)}`;
 
@@ -40,6 +40,8 @@ test.describe('E2E: Select Pesquisável Global & Simulador de Metas Juntas', () 
     }
 
     await expect(combinedHeading).toBeVisible();
+    await expect(page.locator('#sim-extra-monthly-income')).toBeHidden();
+    await combinedHeading.click();
 
     const extraIncome = page.locator('#sim-extra-monthly-income');
     const extraExpense = page.locator('#sim-extra-monthly-expense');
@@ -51,7 +53,7 @@ test.describe('E2E: Select Pesquisável Global & Simulador de Metas Juntas', () 
 
     // Limpar meta temporária se criada neste teste
     if (createdTempGoal) {
-      const card = page.locator('div.rounded-2xl').filter({ hasText: tempGoalTitle }).first();
+      const card = page.locator('article').filter({ hasText: tempGoalTitle }).first();
       await card.getByTitle('Excluir meta').click();
       await page.getByRole('button', { name: 'Sim, Excluir Meta' }).click();
       await expect(page.getByText(tempGoalTitle)).toHaveCount(0);

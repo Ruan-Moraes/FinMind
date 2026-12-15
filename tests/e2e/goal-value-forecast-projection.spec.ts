@@ -25,10 +25,11 @@ test.describe('E2E: Meta Fictícia com Base na Aba Previsão de Valor', () => {
     await page.getByRole('button', { name: 'Adicionar Ganho Previsto' }).click();
     await expect(page.getByText(forecastTitle)).toBeVisible({ timeout: 10000 });
 
-    // 3. Voltar para Meta de Carteira e validar Meta Fictícia (Com Previsão de Valor) e Cenário Consolidado
+    // 3. Voltar para Meta de Carteira e validar Com os lançamentos previstos e Cenário Consolidado
     await page.locator('[data-agent-id="nav.tab.goals"]').click();
-    await expect(page.getByText('Cenário Fictício Consolidado (Com Previsão de Valor)')).toBeVisible();
-    await expect(page.getByText('Meta Fictícia (Com Previsão de Valor)').first()).toBeVisible();
+    await page.locator('[data-agent-id="goals.section.combined"] summary').click();
+    await expect(page.getByText('Simulação com lançamentos previstos')).toBeVisible();
+    await expect(page.getByText('Com os lançamentos previstos').first()).toBeVisible();
 
     // 4. Limpar o item de previsão e a meta criados no teste
     await page.locator('[data-agent-id="nav.tab.forecast"]').click();
@@ -43,7 +44,7 @@ test.describe('E2E: Meta Fictícia com Base na Aba Previsão de Valor', () => {
 
     await page.locator('[data-agent-id="nav.tab.goals"]').click();
     const goalCard = page
-      .locator('div.rounded-2xl')
+      .locator('article')
       .filter({ hasText: goalTitle })
       .filter({ has: page.getByTitle('Excluir meta') })
       .last();

@@ -75,7 +75,7 @@ export function ValueForecastTargetsSection({
   };
 
   return (
-    <section className="fm-panel p-4 sm:p-6 space-y-4">
+    <section className="fm-divider space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <div className="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -104,7 +104,7 @@ export function ValueForecastTargetsSection({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 shadow-sm space-y-4"
+        className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-sm space-y-4"
       >
         {error && (
           <div className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">

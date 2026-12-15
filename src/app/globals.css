@@ -130,6 +130,23 @@ html[data-scroll-locked] body {
     background-image: radial-gradient(ellipse at 30% 0%, var(--ambient), transparent 60%),
       radial-gradient(ellipse at 95% 95%, var(--ambient), transparent 55%);
   }
+  .fm-divider {
+    @apply border-t border-slate-200 dark:border-zinc-700/70 pt-4;
+  }
+  .fm-metrics {
+    @apply grid gap-x-5 gap-y-2 text-sm tabular-nums;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  }
+  .fm-metrics > div {
+    @apply min-w-0 flex flex-wrap items-baseline justify-between gap-x-2;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) {
+    .fm-metrics > div { @apply flex-col gap-y-1; }
+  }
+  .fm-metrics span {
+    @apply text-slate-600 dark:text-zinc-400;
+  }
   .fm-panel {
     @apply rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 min-w-0;
     box-shadow: 0 2px 4px rgb(15 23 42 / 0.025);

@@ -43,7 +43,7 @@ export function MonthHighlightsCard() {
 
       <div className="space-y-3">
         {/* Maior categoria de Gasto */}
-        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-2.5">
+        <div className="fm-divider space-y-2.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
@@ -89,7 +89,7 @@ export function MonthHighlightsCard() {
         </div>
 
         {/* Maior Item Individual */}
-        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 flex items-center justify-between gap-3">
+        <div className="fm-divider flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-9 w-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <Receipt className="h-4 w-4" />
@@ -116,7 +116,7 @@ export function MonthHighlightsCard() {
         </div>
 
         {/* Divisão Custos Estáticos vs Variáveis */}
-        <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-3">
+        <div className="fm-divider space-y-3">
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 tabular-nums">
             <div className="space-y-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">

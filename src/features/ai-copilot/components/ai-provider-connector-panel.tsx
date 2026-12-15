@@ -142,7 +142,7 @@ export function AiProviderConnectorPanel() {
       </div>
 
       {/* Configuração de Chave API + Seletor Padronizado de Modelos */}
-      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-end min-w-0">
+      <div className="fm-divider grid grid-cols-1 lg:grid-cols-2 gap-4 items-end min-w-0">
         <FormField
           label={meta.keyLabel}
           hint={

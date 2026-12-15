@@ -53,7 +53,7 @@ function PeriodSummaryCard({
         </div>
 
         {champ ? (
-          <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2">
+          <div className="fm-divider space-y-2">
             <div className="flex items-center justify-between gap-2 tabular-nums">
               <div className="flex items-center gap-2 min-w-0">
                 <Flame className="h-4 w-4 text-rose-500 shrink-0" />
@@ -186,7 +186,7 @@ export function ComparisonSummaryCards({
         </div>
 
         {/* Mini comparativo visual de barras entre os 2 meses */}
-        <div className="rounded-xl bg-white/85 dark:bg-zinc-950/80 border border-slate-200/70 dark:border-zinc-800 p-3 space-y-2.5 tabular-nums">
+        <div className="fm-divider space-y-2.5 tabular-nums">
           <div className="space-y-1">
             <div className="flex justify-between text-[11px]">
               <span className="text-slate-500 dark:text-zinc-400">{momComparison.monthA.label}</span>

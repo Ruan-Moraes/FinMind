@@ -70,13 +70,13 @@ export function ValueForecastTargetCard({ evaluation: ev, hideValues, onDelete }
       </div>
 
       <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs tabular-nums">
-        <div className="rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 p-2.5 flex items-center justify-between min-[420px]:block gap-2">
+        <div className="flex flex-wrap items-center justify-between min-[420px]:block gap-2">
           <span className="text-slate-400 block text-[11px]">Planejado</span>
           <strong className="text-sm text-slate-900 dark:text-zinc-100">
             {formatCentsToBRL(ev.target.plannedBalanceInCents, hideValues)}
           </strong>
         </div>
-        <div className="rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 p-2.5 flex items-center justify-between min-[420px]:block gap-2">
+        <div className="flex flex-wrap items-center justify-between min-[420px]:block gap-2">
           <span className="text-slate-400 block text-[11px]">
             {ev.isDue ? 'Saldo Real' : 'Estimado p/ o Dia'}
           </span>
@@ -87,7 +87,7 @@ export function ValueForecastTargetCard({ evaluation: ev, hideValues, onDelete }
             )}
           </strong>
         </div>
-        <div className="rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 p-2.5 flex items-center justify-between min-[420px]:block gap-2">
+        <div className="flex flex-wrap items-center justify-between min-[420px]:block gap-2">
           <span className="text-slate-400 block text-[11px]">Diferença</span>
           <strong
             className={`text-sm ${

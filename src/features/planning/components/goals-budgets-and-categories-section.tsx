@@ -22,7 +22,7 @@ export function GoalsBudgetsAndCategoriesSection() {
   return (
     <>
             {/* Seção 3: Tetos de Orçamento por Categoria (RF-13 & RF-14) */}
-            <div id="limits" data-agent-id="goals.section.budgets" className="fm-panel p-4 sm:p-6 space-y-4">
+            <div id="limits" data-agent-id="goals.section.budgets" className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold">Limites de Gastos por Categoria</h2>
@@ -131,7 +131,7 @@ export function GoalsBudgetsAndCategoriesSection() {
             </div>
 
             {/* Seção 4: Categorias Cadastradas (Gastos & Ganhos) — Totalmente Editáveis */}
-            <div id="categories" data-agent-id="goals.section.categories" className="fm-panel p-4 sm:p-6 space-y-4">
+            <div id="categories" data-agent-id="goals.section.categories" className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -166,7 +166,7 @@ export function GoalsBudgetsAndCategoriesSection() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
                 {categories.map((cat) => (
                   <CategoryCardItem
                     key={cat.id}

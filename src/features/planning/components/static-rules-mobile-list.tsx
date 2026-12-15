@@ -34,7 +34,7 @@ export function StaticRulesMobileList({
     <div className="md:hidden space-y-2.5 tabular-nums">
       {recurrenceRules.length === 0 &&
       transactions.filter((t) => t.nature === 'STATIC').length === 0 ? (
-        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 text-center text-xs text-slate-400">
+        <div className="py-3 text-sm text-slate-400">
           Nenhum ganho ou custo estático cadastrado.
         </div>
       ) : (

@@ -90,7 +90,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 sm:p-4 space-y-3"
+        className="space-y-4"
       >
         <div className="space-y-1.5">
           <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
@@ -192,11 +192,11 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
       </form>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 p-6 text-center text-xs text-slate-500 dark:text-zinc-400">
+        <div className="fm-divider text-center text-xs text-slate-500 dark:text-zinc-400">
           Nenhuma previsão de ganho ou gasto cadastrada ainda.
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-y divide-slate-200 dark:divide-zinc-800">
+        <div className="fm-divider divide-y divide-slate-200 dark:divide-zinc-800">
           {items.map((item) => (
             <div
               key={item.id}

@@ -19,7 +19,7 @@ export function CreditCardsSection() {
   const { selectedMonth, creditCards } = props;
   const { hideValues, setIsPayInvoiceModalOpen, setPendingDelete, handleOpenCreateCardModal, handleOpenEditCardModal, handleOpenCreateTxModal } = wb;
   return (
-            <div id="cards" className="fm-panel p-4 sm:p-6 space-y-4">
+            <div id="cards" className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -45,7 +45,7 @@ export function CreditCardsSection() {
                   return (
                     <div
                       key={card.id}
-                      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 space-y-4 tabular-nums shadow-sm min-w-0"
+                      className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 space-y-4 tabular-nums shadow-sm min-w-0"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
@@ -117,20 +117,20 @@ export function CreditCardsSection() {
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
+                      <div className="fm-metrics">
+                        <div className="min-w-0">
                           <span className="text-slate-400 block">Fatura do Mês</span>
                           <strong className="text-sm text-rose-600 dark:text-rose-400">
                             {formatCentsToBRL(card.currentInvoiceInCents, hideValues)}
                           </strong>
                         </div>
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
+                        <div className="min-w-0">
                           <span className="text-slate-400 block">Limite Disponível</span>
                           <strong className="text-sm text-emerald-600 dark:text-emerald-400">
                             {formatCentsToBRL(card.availableLimitInCents, hideValues)}
                           </strong>
                         </div>
-                        <div className="rounded-xl bg-slate-50 dark:bg-zinc-900 p-3 flex items-center justify-between min-[420px]:block gap-2">
+                        <div className="min-w-0">
                           <span className="text-slate-400 block">Limite Total</span>
                           <strong className="text-sm">
                             {formatCentsToBRL(card.limitInCents, hideValues)}
