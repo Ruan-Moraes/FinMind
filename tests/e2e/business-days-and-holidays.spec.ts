@@ -33,6 +33,7 @@ test.describe('E2E: Dias Úteis em Regras Estáticas & Calendário de Feriados n
     // 3. Navegar para Meta de Carteira & Custos Estáticos e criar Ganho Estático no 5º dia útil
     await page.getByRole('button', { name: /Meta de Carteira & Custos Estáticos/i }).click();
     const ruleTitle = `E2E Salário 5º Dia Útil ${suffix}`;
+    await page.locator('[data-agent-id="nav.tab.fixed"]').click();
     await page.getByRole('button', { name: /Novo Ganho Estático/i }).click();
     await page.locator('#form-static-rule input[placeholder*="Salário Fixo"]').fill(ruleTitle);
     await page.locator('#form-static-rule input[placeholder="1500,00"]').fill('3500,00');

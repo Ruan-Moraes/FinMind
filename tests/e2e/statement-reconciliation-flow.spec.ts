@@ -23,10 +23,10 @@ test.describe('E2E: Fluxo Completo de Conciliação de Extrato Bancário e Rollb
   }) => {
     await page.goto('/');
 
-    // 1. Abrir aba Copiloto IA & Extrato
-    await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
+    // 1. Abrir aba Importar extratos
+    await page.getByRole('button', { name: /Importar extratos/i }).click();
     await expect(
-      page.getByText('Importação & Conciliação Inteligente de Extratos com IA')
+      page.getByText('Importar extratos')
     ).toBeVisible();
 
     // 2. Clicar em "Colar Extrato" e adicionar movimentações à fila
@@ -44,7 +44,7 @@ test.describe('E2E: Fluxo Completo de Conciliação de Extrato Bancário e Rollb
     await page.getByRole('button', { name: /Adicionar à Fila/i }).click();
 
     // 3. Executar Análise e Conciliação
-    const analyzeBtn = page.getByRole('button', { name: /Analisar com IA & Conciliar/i });
+    const analyzeBtn = page.getByRole('button', { name: /Analisar extratos/i });
     await expect(analyzeBtn).toBeVisible();
     await analyzeBtn.click();
 

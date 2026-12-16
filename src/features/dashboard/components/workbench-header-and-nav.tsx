@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { CreditCard as CreditCardIcon, Target, Boxes, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CreditCard as CreditCardIcon, Target, Boxes, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, FileUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Brand } from '@/shared/ui/brand';
@@ -12,6 +12,7 @@ import { Select } from '@/shared/ui/input';
 import { HeaderModelSelector } from '@/features/ai-copilot/components/header-model-selector';
 import { MONTH_NAMES_PT } from '@/shared/lib/currency';
 
+import { parentTab } from './section-navigation';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
 
@@ -188,18 +189,19 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
         {[
           { id: 'overview', label: 'Visão Geral', icon: BarChart3, name: 'Início', group: 'Dia a dia' },
           { id: 'transactions', label: 'Extrato & Comprovantes', icon: Receipt, name: 'Extrato' },
+          { id: 'import', label: 'Importar extratos', icon: FileUp, name: 'Importar' },
           { id: 'accounts', label: 'Contas & Cartões', icon: CreditCardIcon, name: 'Contas' },
           { id: 'goals', label: 'Meta de Carteira & Custos Estáticos', icon: Target, name: 'Metas', group: 'Planejamento' },
           { id: 'renewals', label: 'Bens · Renovação patrimonial', icon: Boxes, name: 'Bens' },
           { id: 'forecast', label: 'Previsão de Valor', icon: CalendarClock, name: 'Previsão' },
           { id: 'comparison', label: 'Comparativo Entre Meses', icon: ArrowLeftRight, name: 'Comparar', group: 'Análises' },
-          { id: 'ai', label: 'Copiloto IA & Extrato', icon: Sparkles, name: 'Copiloto IA' },
+          { id: 'ai', label: 'Copiloto IA', icon: Sparkles, name: 'Copiloto IA' },
         ].map(({ id, label, icon: Icon, name, group }) => (
           <React.Fragment key={id}>
             {group && <span className="hidden xl:block text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400 px-3 pb-2 mt-6 first:mt-0">{group}</span>}
             <button type="button" data-agent-id={`nav.tab.${id}`} aria-label={label} title={label}
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={() => { setActiveTab(id as ActiveTab); window.scrollTo(0, 0); }}>
+              aria-current={parentTab(activeTab) === id ? 'page' : undefined}
+              onClick={() => setActiveTab(id as ActiveTab)}>
               <Icon className="size-[18px] shrink-0" aria-hidden />
               {name}
             </button>

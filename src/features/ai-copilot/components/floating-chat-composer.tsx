@@ -209,9 +209,9 @@ export function FloatingChatComposer(props: {
                 handleFormSubmit();
               }
             }}
-            placeholder="Pergunte, peça gráficos ou comande..."
+            placeholder="Sua pergunta…"
             aria-label="Campo de mensagem do assistente IA"
-            className="flex-1 min-w-0 min-h-[24px] max-h-[112px] py-1 resize-none bg-transparent text-base sm:text-[13px] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none leading-5"
+            className="flex-1 min-w-0 min-h-[24px] max-h-[112px] py-1 resize-none bg-transparent text-base sm:text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none leading-5"
           />
           <div className="flex items-center gap-1 shrink-0 pb-0.5">
             <button

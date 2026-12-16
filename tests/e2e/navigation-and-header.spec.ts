@@ -42,10 +42,10 @@ test.describe('E2E: Navegação entre Abas, Seletor de Período, Tema e Modo Pri
     await page.getByRole('button', { name: /Extrato & Comprovantes/i }).click();
     await expect(page.locator('main')).toContainText(/Extrato|Lançamento/i);
 
-    // 8. Navegar para Aba Copiloto IA & Extrato
-    await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
+    // 8. Navegar para Aba Copiloto IA
+    await page.getByRole('button', { name: /Copiloto IA/i }).click();
     await expect(page.locator('main')).toContainText(
-      /Importação & Conciliação Inteligente de Extratos com IA/i
+      /O que você quer entender/i
     );
   });
 });

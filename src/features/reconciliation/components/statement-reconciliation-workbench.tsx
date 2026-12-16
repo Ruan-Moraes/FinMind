@@ -87,7 +87,7 @@ export function StatementReconciliationWorkbench(props: StatementReconciliationW
   } = useStatementReconciliation(props);
 
   return (
-    <div className="fm-panel p-4 sm:p-6 space-y-5 sm:space-y-6 min-w-0">
+    <div className="space-y-5 sm:space-y-6 min-w-0">
       <StatementUploadQueuePanel
         queuedFiles={queuedFiles}
         reviewPlan={reviewPlan}

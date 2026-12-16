@@ -22,8 +22,9 @@ test.describe('E2E: Provedores IA (Chave de API, Estado Global Sincronizado e Se
     await modal.getByRole('button', { name: 'Fechar', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    // 4. Navega até Copiloto IA & Extrato e valida ausência total do modo Assinatura
-    await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
+    // 4. Navega até Copiloto IA e valida ausência total do modo Assinatura
+    await page.getByRole('button', { name: /Copiloto IA/i }).click();
+    await page.locator('[data-agent-id="nav.tab.providers"]').click();
     await expect(page.getByText('Provedores de Inteligência Artificial (Chave de API)')).toBeVisible();
     await expect(page.getByText(/Plano de Assinatura/i)).toHaveCount(0);
     await expect(page.getByRole('combobox', { name: /Selecionar modelo OpenAI/i })).toBeVisible();

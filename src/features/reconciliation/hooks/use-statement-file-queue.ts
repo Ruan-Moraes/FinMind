@@ -68,6 +68,7 @@ export function useStatementFileQueue(onQueueChanged?: () => void) {
 
   const handleRemoveQueuedFile = (fileId: string) => {
     setQueuedFiles((prev) => prev.filter((f) => f.fileId !== fileId));
+    onQueueChanged?.();
   };
 
   return {

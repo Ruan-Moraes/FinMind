@@ -31,7 +31,12 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
     text: string;
   } | null>(null);
 
-  const queue = useStatementFileQueue(() => setReconcileBanner(null));
+  const queue = useStatementFileQueue(() => {
+    setReconcileBanner(null);
+    setReviewPlan(null);
+    setReviewItems([]);
+    setActiveFilter('ALL');
+  });
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const [reviewPlan, setReviewPlan] = React.useState<StatementImportReviewPlan | null>(null);
   const [reviewItems, setReviewItems] = React.useState<ReconciledStatementItem[]>([]);

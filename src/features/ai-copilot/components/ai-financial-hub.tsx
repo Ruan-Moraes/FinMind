@@ -6,16 +6,13 @@ import * as React from 'react';
 import { Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
-import {
-  StatementReconciliationWorkbench,
-  type SerializedImportBatch,
-} from '@/features/reconciliation/components/statement-reconciliation-workbench';
+import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { AiProviderConnectorPanel } from '@/features/ai-copilot/components/ai-provider-connector-panel';
 import { FinancialHealthReportsPanel } from '@/features/ai-copilot/components/financial-health-reports-panel';
 import { AgentAuditLogPanel } from '@/features/ai-agent/components/agent-audit-log-panel';
 import { useAiFinancialHub } from '@/features/ai-copilot/hooks/use-ai-financial-hub';
 
-export type { SerializedImportBatch };
+
 
 export interface SerializedAiReport {
   id: string;
@@ -38,40 +35,6 @@ export interface AiPendingDeleteState {
 }
 
 export interface AiFinancialHubProps {
-  categories: Array<{
-    id: string;
-    name: string;
-    type: string;
-    defaultNature: string;
-    color: string;
-  }>;
-  accounts: Array<{
-    id: string;
-    name: string;
-    currentBalanceInCents: number;
-  }>;
-  creditCards: Array<{
-    id: string;
-    name: string;
-    closingDay: number;
-  }>;
-  recurrenceRules?: Array<{
-    id: string;
-    description: string;
-    type: string;
-    nature: string;
-    amountInCents: number;
-    dayOfMonth: number;
-  }>;
-  existingTransactions?: Array<{
-    id: string;
-    description: string;
-    type: string;
-    amountInCents: number;
-    date: string;
-    status: string;
-  }>;
-  importBatches?: SerializedImportBatch[];
   financialContext: {
     consolidatedBalanceInCents: number;
     staticIncomeInCents: number;
@@ -90,38 +53,27 @@ export interface AiFinancialHubProps {
     momVariationPercent: number;
   };
   savedReports: SerializedAiReport[];
-  hideValues: boolean;
+
 }
 
 export function AiFinancialHub(props: AiFinancialHubProps) {
+  const { wb } = useWorkbench();
+  const { savedReports } = props;
   const {
-    categories, accounts, creditCards, recurrenceRules = [],
-    existingTransactions = [], importBatches = [], savedReports, hideValues,
-  } = props;
-  const {
-    provider, isRunningAnalysis, statusAnalysisError,
+    isRunningAnalysis, statusAnalysisError,
     pendingDelete, setPendingDelete, isDeleting, handleConfirmPendingDelete,
     handleGenerateStatusReport,
   } = useAiFinancialHub(props);
 
+  if (wb.activeTab === 'providers') return (
+    <div className="space-y-5"><PageHeading title="Conexões de IA" /><AiProviderConnectorPanel /></div>
+  );
+  if (wb.activeTab === 'audit') return (
+    <div className="space-y-5"><PageHeading title="Atividade do Copiloto" /><AgentAuditLogPanel /></div>
+  );
   return (
-    <div className="space-y-6">
-      <PageHeading title="Copiloto IA" links={[
-        ['import', 'Importar'], ['reports', 'Análises'], ['providers', 'Conexões'],
-      ]} />
-      <div id="import" data-agent-id="ai.panel.reconciliation">
-        <StatementReconciliationWorkbench
-          provider={provider}
-          categories={categories}
-          accounts={accounts}
-          creditCards={creditCards}
-          recurrenceRules={recurrenceRules}
-          existingTransactions={existingTransactions}
-          importBatches={importBatches}
-          hideValues={hideValues}
-        />
-      </div>
-      <div id="providers"><AiProviderConnectorPanel /></div>
+    <div className="space-y-5">
+      <PageHeading title="Diagnóstico financeiro" />
       <FinancialHealthReportsPanel
         isRunningAnalysis={isRunningAnalysis}
         statusAnalysisError={statusAnalysisError}
@@ -129,7 +81,6 @@ export function AiFinancialHub(props: AiFinancialHubProps) {
         handleGenerateStatusReport={handleGenerateStatusReport}
         setPendingDelete={setPendingDelete}
       />
-      <AgentAuditLogPanel />
       <Modal
         isOpen={Boolean(pendingDelete)}
         onClose={() => { if (!isDeleting) setPendingDelete(null); }}

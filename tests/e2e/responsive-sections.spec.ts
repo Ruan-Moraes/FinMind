@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('as oito abas se adaptam a telas estreitas e ao tablet', async ({ page }) => {
+test('as seções se adaptam a telas estreitas e ao tablet', async ({ page }) => {
   await page.goto('/');
-  for (const tab of ['overview', 'goals', 'forecast', 'accounts', 'transactions', 'renewals', 'comparison', 'ai']) {
+  for (const tab of ['overview', 'goals', 'forecast', 'accounts', 'transactions', 'renewals', 'comparison', 'ai', 'import']) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator('[data-agent-id="nav.tab.' + tab + '"]').click();
     await expect(page.locator('main h1').first()).toBeVisible();
@@ -18,7 +18,8 @@ test('os atalhos navegam sem esconder o título e a busca pode ser limpa', async
   await page.goto('/');
   await page.locator('[data-agent-id="nav.tab.goals"]').click();
   await page.getByRole('button', { name: 'Limites', exact: true }).click();
-  await expect(page.locator('#limits')).toBeFocused();
+  await expect(page.locator('#limits')).toBeVisible();
+  await expect(page.locator('[data-agent-id="goals.section.goals"]')).toHaveCount(0);
   const header = await page.locator('header').boundingBox();
   const section = await page.locator('#limits').boundingBox();
   expect(section!.y).toBeGreaterThanOrEqual(header!.height - 1);
@@ -33,7 +34,7 @@ test('os atalhos navegam sem esconder o título e a busca pode ser limpa', async
 test('navegação lateral, troca de ano e faixa do tablet', async ({ page }) => {
   await page.goto('/?month=12&year=2026');
   const nav = page.getByRole('navigation', { name: 'Seções do FinMind' });
-  await expect(nav.getByRole('button')).toHaveCount(8);
+  await expect(nav.getByRole('button')).toHaveCount(9);
   await page.getByRole('button', { name: 'Ir ao mês seguinte' }).click();
   await expect(page.locator('[data-agent-id="header.period.year"]')).toHaveValue('2027');
   await expect(page.locator('[data-agent-id="header.period.month"]')).toHaveValue('1');

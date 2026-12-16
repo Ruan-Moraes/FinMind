@@ -5,7 +5,7 @@ import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { Paperclip, Trash2, Search, Pencil, Download } from 'lucide-react';
+import { Paperclip, FileUp, Trash2, Search, Pencil, Download } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Input, Select } from '@/shared/ui/input';
@@ -32,7 +32,8 @@ export function TransactionsTab() {
   return (
           <div className="space-y-5">
             <PageHeading title="Extrato">
-              <div className="flex gap-3 items-center">
+              <div className="flex gap-3 items-center flex-wrap">
+                <Button size="sm" onClick={() => wb.setActiveTab('import')}><FileUp className="size-4" />Importar</Button>
                 <span className="fm-muted">{filteredTransactions.length} {filteredTransactions.length === 1 ? 'lançamento' : 'lançamentos'}</span>
                 {filtered && <Button variant="secondary" size="sm" onClick={resetFilters}>Limpar filtros</Button>}
               </div>

@@ -79,7 +79,7 @@ export function ImportBatchesHistoryList({
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <Clock className="h-4 w-4 text-indigo-500" />
-            Histórico de Importações Confirmadas & Auditoria
+            Importações anteriores
           </h3>
           {duplicateCount > 0 && (
             <Badge variant="warning">

@@ -8,7 +8,6 @@ test.describe('E2E: Aba Previsão de Valor e Verificação de Meta por Data', ()
 
     // 1. Abrir aba Previsão de Valor
     await page.getByRole('button', { name: /Previsão de Valor/i }).click();
-    await expect(page.getByRole('heading', { name: 'Metas de Saldo por Data' })).toBeVisible();
     await expect(page.getByText('Previsões de Ganhos & Gastos')).toBeVisible();
 
     const suffix = Date.now().toString().slice(-4);
@@ -21,6 +20,8 @@ test.describe('E2E: Aba Previsão de Valor e Verificação de Meta por Data', ()
     await page.getByRole('button', { name: 'Adicionar Ganho Previsto' }).click();
     await expect(page.getByText(gainTitle)).toBeVisible();
 
+    await page.locator('[data-agent-id="nav.tab.targets"]').click();
+    await expect(page.getByRole('heading', { name: 'Metas de Saldo por Data' })).toBeVisible();
     // 3. Cadastrar uma meta de saldo para hoje (para disparar a verificação imediata)
     await page.locator('#target-title').fill(targetTitle);
     await page.locator('#target-amount').fill('999999,00');
@@ -39,6 +40,7 @@ test.describe('E2E: Aba Previsão de Valor e Verificação de Meta por Data', ()
     await page.getByRole('button', { name: 'Sim, Excluir Meta' }).click();
     await expect(page.getByText(targetTitle)).toHaveCount(0);
 
+    await page.locator('[data-agent-id="nav.tab.forecast"]').click();
     const forecastRow = page
       .locator('div')
       .filter({ hasText: gainTitle })

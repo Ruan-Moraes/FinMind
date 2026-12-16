@@ -1,8 +1,8 @@
 ---
 docId: accounts-and-cards
 module: accounts
-version: 1.3.0
-screens: ["accounts", "modal:ACCOUNT", "modal:CARD", "modal:PAY_INVOICE"]
+version: 1.4.0
+screens: ["accounts", "cards", "modal:ACCOUNT", "modal:CARD", "modal:PAY_INVOICE"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_financial_overview", "upsert_account", "upsert_credit_card", "pay_credit_card_invoice", "query_credit_card_invoices"]
 tags: ["conta", "carteira", "banco", "saldo", "cartao", "cartao de credito", "fatura", "limite", "fechamento", "vencimento"]
 ---
@@ -10,7 +10,7 @@ tags: ["conta", "carteira", "banco", "saldo", "cartao", "cartao de credito", "fa
 # Contas Bancárias e Cartões de Crédito
 
 ## Onde encontrar
-- Aba **Contas & Cartões** (`nav.tab.accounts`).
+- Abra Contas (`nav.tab.accounts`). Para gerenciar cartões, toque em Cartões e faturas (`nav.tab.cards`).
 
 ## Contas Bancárias (`modal:ACCOUNT`)
 - Botão **Nova Conta** (`accounts.btn.createAccount`) abre o modal `openModalType: "ACCOUNT"`.

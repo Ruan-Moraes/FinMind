@@ -65,7 +65,7 @@ export function detectUnsupportedLocalMutation(message: string): string | null {
   if (!isMutation) return null;
   return (
     'Para fazer essa alteração eu preciso de um **provedor de IA conectado** — no modo local eu só navego, ensino, tiro fotos anotadas, aplico filtros, ajusto preferências e crio metas simples.\n\n' +
-    'Conecte ou corrija sua chave em **Copiloto IA & Extrato → Conector de Provedores** e peça de novo. Se preferir fazer manualmente agora, pergunte *"como faço isso?"* que eu mostro na tela.'
+    'Conecte ou corrija sua chave em **Copiloto IA → Conexões** e peça de novo. Se preferir fazer manualmente agora, pergunte *"como faço isso?"* que eu mostro na tela.'
   );
 }
 

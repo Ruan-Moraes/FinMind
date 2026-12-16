@@ -1,8 +1,8 @@
 ---
 docId: value-forecast
 module: forecast
-version: 1.3.0
-screens: ["forecast"]
+version: 1.4.0
+screens: ["forecast", "targets"]
 relatedTools: ["navigate_to_section", "query_forecasts_and_simulations", "upsert_value_forecast", "guide_feature_workflow", "capture_annotated_screen", "upsert_balance_target", "delete_value_forecast", "delete_balance_target"]
 tags: ["previsao", "previsao de valor", "vou ganhar", "provavel gasto", "meta de saldo", "projecao", "futuro"]
 ---
@@ -10,7 +10,7 @@ tags: ["previsao", "previsao de valor", "vou ganhar", "provavel gasto", "meta de
 # Previsão de Valor e Metas de Saldo por Data
 
 ## Onde encontrar
-- Aba **Previsão de Valor** (`nav.tab.forecast`).
+- Acesse Previsão (`nav.tab.forecast`) para entradas e saídas futuras. Para verificar uma meta, selecione Metas por data (`nav.tab.targets`).
 
 ## Funcionalidades e Operações
 - **Vou Ganhar (`INCOME`):** Botão `forecast.btn.addIncome` — registra uma entrada futura prevista (ex.: bônus, 13º, reembolso) com título, valor em BRL, data prevista e observação opcional.

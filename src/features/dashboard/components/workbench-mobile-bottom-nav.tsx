@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { House, Receipt, Plus, Boxes, LayoutGrid, CreditCard, Target, ArrowLeftRight,
-  Sparkles, CalendarClock, Check, ChevronRight } from 'lucide-react';
+  Sparkles, CalendarClock, FileUp, Check, ChevronRight } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Modal } from '@/shared/ui/modal';
+import { parentTab } from './section-navigation';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
 const shortcuts = [
@@ -12,17 +13,19 @@ const shortcuts = [
   ['create', 'Lançar', Plus], ['renewals', 'Bens', Boxes], ['more', 'Mais', LayoutGrid],
 ] as const;
 const more = [
+  ['import', 'Importar extratos', FileUp, 'Arquivos ou texto do banco'],
   ['accounts', 'Contas', CreditCard, 'Saldos, cartões e faturas'],
-  ['goals', 'Metas', Target, 'Objetivos e limites de gastos'],
+  ['goals', 'Metas', Target, 'Objetivos, fixos e limites'],
   ['forecast', 'Previsão', CalendarClock, 'Entradas e gastos futuros'],
   ['comparison', 'Comparar', ArrowLeftRight, 'Diferenças entre dois meses'],
-  ['ai', 'Copiloto IA', Sparkles, 'Análises e importação de extratos'],
+  ['ai', 'Copiloto IA', Sparkles, 'Conversa, diagnóstico e conexões'],
 ] as const;
 
 export function WorkbenchMobileBottomNav() {
   const { wb: { activeTab, setActiveTab, handleOpenCreateTxModal } } = useWorkbench();
   const [open, show] = useState(false);
-  const extra = more.find(([id]) => id === activeTab);
+  const current = parentTab(activeTab);
+  const extra = more.find(([id]) => id === current);
   function choose(id: ActiveTab) {
     show(false);
     setActiveTab(id);
@@ -31,7 +34,7 @@ export function WorkbenchMobileBottomNav() {
   return <>
     <nav aria-label="Menu principal" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 shadow-[0_-4px_18px_rgb(0_0_0/0.05)] backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5">
       {shortcuts.map(([id, label, Icon]) => {
-        const active = id === activeTab || (id === 'more' && (open || !!extra));
+        const active = id === current || (id === 'more' && (open || !!extra));
         const create = id === 'create';
         return <button key={id} type="button"
           data-agent-mobile-id={create ? 'header.btn.newTx' : id === 'more' ? 'nav.more' : 'nav.tab.' + id}
@@ -53,16 +56,16 @@ export function WorkbenchMobileBottomNav() {
       <div className="space-y-1 -mx-1">
         {more.map(([id, name, Icon, hint]) =>
           <button key={id} type="button" data-agent-mobile-id={'nav.tab.' + id}
-            aria-current={activeTab === id ? 'page' : undefined} onClick={() => choose(id)}
+            aria-current={current === id ? 'page' : undefined} onClick={() => choose(id)}
             className={`flex items-center gap-3 text-left p-3 w-full rounded-2xl transition-colors active:bg-indigo-100 dark:active:bg-indigo-500/20
-              ${activeTab === id ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200' : '[@media(hover:hover)]:hover:bg-slate-100 dark:[@media(hover:hover)]:hover:bg-zinc-800'}`}>
+              ${current === id ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200' : '[@media(hover:hover)]:hover:bg-slate-100 dark:[@media(hover:hover)]:hover:bg-zinc-800'}`}>
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
               <Icon className="size-5" aria-hidden />
             </span>
             <span className="flex-1 text-base font-semibold">{name}
               <span className="block text-[13px] leading-5 font-normal text-slate-600 dark:text-zinc-300">{hint}</span>
             </span>
-            {activeTab === id ? <Check aria-hidden className="size-5 shrink-0" /> : <ChevronRight aria-hidden className="size-4 shrink-0 text-slate-400" />}
+            {current === id ? <Check aria-hidden className="size-5 shrink-0" /> : <ChevronRight aria-hidden className="size-4 shrink-0 text-slate-400" />}
           </button>)}
       </div>
     </Modal>

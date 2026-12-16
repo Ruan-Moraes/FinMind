@@ -1,6 +1,9 @@
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 
 export function buildScreenshotArgsForTab(tab: ActiveTab): Record<string, unknown> {
+  if (['fixed', 'budgets', 'categories', 'targets', 'cards', 'providers', 'import', 'reports', 'audit'].includes(tab)) {
+    return { tab, title: 'FinMind', annotations: [{ targetId: 'nav.tab.' + tab, label: 'Seção atual' }] };
+  }
   if (tab === 'renewals') {
     return { tab, title: 'Renovação de bens', annotations: [
       { targetId: 'nav.tab.renewals', label: 'Bens' },
@@ -14,7 +17,7 @@ export function buildScreenshotArgsForTab(tab: ActiveTab): Record<string, unknow
       annotations: [
         { targetId: 'nav.tab.goals', label: 'Aba Metas & Custos Estáticos' },
         { targetId: 'goals.btn.create', label: 'Clique aqui para criar uma Meta' },
-        { targetId: 'goals.btn.createExpenseRule', label: 'Cadastre Custos Estáticos aqui' },
+        { targetId: 'nav.tab.fixed', label: 'Cadastre Custos Estáticos aqui' },
       ],
     };
   }
@@ -36,7 +39,7 @@ export function buildScreenshotArgsForTab(tab: ActiveTab): Record<string, unknow
       annotations: [
         { targetId: 'nav.tab.forecast', label: 'Aba Previsão de Valor' },
         { targetId: 'forecast.btn.addIncome', label: 'Adicione ganhos ou gastos previstos' },
-        { targetId: 'forecast.btn.addTarget', label: 'Defina metas de saldo por data' },
+        { targetId: 'nav.tab.targets', label: 'Defina metas de saldo por data' },
       ],
     };
   }
@@ -47,17 +50,17 @@ export function buildScreenshotArgsForTab(tab: ActiveTab): Record<string, unknow
       annotations: [
         { targetId: 'nav.tab.accounts', label: 'Aba Contas & Cartões' },
         { targetId: 'accounts.btn.createAccount', label: 'Cadastre ou gerencie contas' },
-        { targetId: 'accounts.btn.createCard', label: 'Adicione um cartão de crédito' },
+        { targetId: 'nav.tab.cards', label: 'Adicione um cartão de crédito' },
       ],
     };
   }
   if (tab === 'ai') {
     return {
       tab: 'ai',
-      title: 'Guia Visual: Copiloto IA & Extrato',
+      title: 'Guia Visual: Copiloto IA',
       annotations: [
-        { targetId: 'ai.panel.reconciliation', label: 'Importação e conciliação de extratos' },
-        { targetId: 'ai.btn.generateHealth', label: 'Gere diagnóstico financeiro com IA' },
+        { targetId: 'nav.tab.import', label: 'Importação e conciliação de extratos' },
+        { targetId: 'nav.tab.reports', label: 'Gere diagnóstico financeiro com IA' },
       ],
     };
   }

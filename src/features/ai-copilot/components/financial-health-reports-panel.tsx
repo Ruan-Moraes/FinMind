@@ -74,17 +74,17 @@ export function FinancialHealthReportsPanel(props: {
         <div className="min-w-0">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-indigo-500 shrink-0" />
-            <span>Diagnóstico de Status Financeiro & Plano de Ação IA</span>
+            <span>Como estão suas finanças?</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
-            Analisa sua Meta de Carteira, Renda Livre Estática, categoria que mais gastou e evolução entre os meses.
+            Compare gastos, renda livre e metas para identificar o que ajustar neste mês.
           </p>
         </div>
 
         <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 w-full lg:w-auto lg:shrink-0 lg:ml-auto">
           <Button data-agent-id="ai.btn.generateHealth" variant="primary" size="md" onClick={handleGenerateStatusReport} isLoading={isRunningAnalysis} className="w-full sm:w-auto">
             <Sparkles className="h-4 w-4 shrink-0" />
-            <span>Gerar Diagnóstico do Meu Status Agora</span>
+            <span>Gerar diagnóstico</span>
           </Button>
         </div>
       </div>
@@ -110,8 +110,8 @@ export function FinancialHealthReportsPanel(props: {
 
       <div className="space-y-4">
         {savedReports.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 p-8 text-center text-sm text-slate-400">
-            Clique em &ldquo;Gerar Diagnóstico do Meu Status Agora&rdquo; para receber uma análise completa da sua carteira e salvar no banco.
+          <div className="fm-divider fm-muted">
+            Seus diagnósticos ficarão aqui para você acompanhar a evolução ao longo do tempo.
           </div>
         ) : paginatedReports.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 p-8 text-center text-sm text-slate-500 dark:text-zinc-400 space-y-2">

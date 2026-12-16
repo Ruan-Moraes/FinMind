@@ -5,34 +5,38 @@ import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { Wallet, Plus, Trash2, Pencil, Tag } from 'lucide-react';
+import { Wallet, Plus, Trash2, Pencil } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { formatCentsToBRL } from '@/shared/lib/currency';
 import { AccountIconBadge } from '@/shared/ui/entity-icons';
 import { archiveOrDeleteAccountAction } from '@/features/accounts/actions/accounts.actions';
-import { deleteCategoryAction } from '@/features/planning/actions/recurrence-categories.actions';
 
-import { CategoryCardItem } from '@/features/dashboard/components/workbench-shared-cards';
 import { CreditCardsSection } from '@/features/credit-cards/components/credit-cards-section';
 
 export function AccountsCardsTab() {
-  const { props, wb } = useWorkbench();
-  const { categories } = props;
-  const { hideValues, setPendingDelete, handleOpenCreateAccountModal, handleOpenEditAccountModal, handleOpenCreateCategoryModal, handleOpenEditCategoryModal, activeAccounts } = wb;
+  const { wb } = useWorkbench();
+  const { hideValues, setPendingDelete, handleOpenCreateAccountModal, handleOpenEditAccountModal, activeAccounts } = wb;
+  const cards = wb.activeTab === 'cards';
+  const summary = (
+    <div className="fm-total p-5 sm:p-6">
+      <p className="text-indigo-100 text-sm">{cards ? 'Faturas em aberto' : 'Saldo em contas'}</p>
+      <p className="fm-number text-2xl sm:text-3xl mt-1">
+        {formatCentsToBRL(cards ? wb.totalOpenInvoicesInCents : wb.totalConsolidatedBalanceInCents, hideValues)}
+      </p>
+    </div>
+  );
+  if (cards) return (
+    <div className="space-y-6">
+      <PageHeading title="Cartões e faturas" />
+      {summary}
+      <CreditCardsSection />
+    </div>
+  );
   return (
           <div className="space-y-6">
-            <PageHeading title="Contas e cartões" links={[[ 'cards', 'Cartões' ], [ 'account-categories', 'Categorias' ]]} />
-            <div className="fm-total fm-balance-pair p-4 sm:p-6">
-              <div>
-                <p className="text-indigo-100 text-xs sm:text-sm">Saldo em contas</p>
-                <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalConsolidatedBalanceInCents, hideValues)}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-indigo-100 text-xs sm:text-sm">Faturas em aberto</p>
-                <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalOpenInvoicesInCents, hideValues)}</p>
-              </div>
-            </div>
+            <PageHeading title="Contas" />
+            {summary}
             {/* Contas Bancárias e Dinheiro */}
             <div className="fm-divider space-y-4">
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
@@ -126,61 +130,6 @@ export function AccountsCardsTab() {
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-            <CreditCardsSection />
-            {/* Categorias Cadastradas (Atalho também na aba Contas & Cartões) */}
-            <div className="fm-divider space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h2 id="account-categories" className="text-lg font-semibold flex items-center gap-2">
-                    <Tag className="h-5 w-5 text-indigo-500 shrink-0" />
-                    <span>Categorias</span>
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Organize receitas e despesas por categoria.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateCategoryModal('INCOME')}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                    Nova de Ganho
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateCategoryModal('EXPENSE')}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                    Nova de Gasto
-                  </Button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
-                {categories.map((cat) => (
-                  <CategoryCardItem
-                    key={`acc-cat-${cat.id}`}
-                    cat={cat}
-                    onEdit={() => handleOpenEditCategoryModal(cat)}
-                    onDelete={() =>
-                      setPendingDelete({
-                        title: 'Excluir Categoria',
-                        entityName: cat.name,
-                        description:
-                          'Tem certeza que deseja excluir esta categoria? Os lançamentos já cadastrados não serão perdidos, apenas ficarão sem categoria vinculada.',
-                        confirmLabel: 'Sim, Excluir Categoria',
-                        onConfirm: () => deleteCategoryAction(cat.id),
-                      })
-                    }
-                  />
                 ))}
               </div>
             </div>

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { History, Maximize2, MessageSquarePlus, Minimize2, Sparkles, X } from 'lucide-react';
 
 export function FloatingChatHeader(props: {
+  inline?: boolean;
   showHistory: boolean;
   isExpanded: boolean;
   onToggleHistory: () => void;
@@ -21,12 +22,8 @@ export function FloatingChatHeader(props: {
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
-              Agente Financeiro IA
-            </h2>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-              Assistente do FinMind
-            </p>
+            {props.inline ? <h1 className="text-lg font-semibold">Copiloto IA</h1> :
+              <h2 className="text-sm font-semibold truncate">Copiloto IA</h2>}
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -52,6 +49,7 @@ export function FloatingChatHeader(props: {
           >
             <MessageSquarePlus className="h-4 w-4" />
           </button>
+          {!props.inline && <>
           <button
             type="button"
             onClick={onToggleExpand}
@@ -68,6 +66,7 @@ export function FloatingChatHeader(props: {
           >
             <X className="h-4 w-4" />
           </button>
+          </>}
         </div>
       </div>
     </div>

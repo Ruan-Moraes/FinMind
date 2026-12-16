@@ -37,6 +37,7 @@ test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', (
 
     // 1. Criar cartão com fechamento dia 28 para compra do dia 10 cair no mês vigente
     await page.getByRole('button', { name: /Contas & Cartões/i }).click();
+    await page.locator('[data-agent-id="nav.tab.cards"]').click();
     await page.getByRole('button', { name: /Novo Cartão/i }).click();
     await page.getByPlaceholder('Ex: Nubank, XP Visa Infinite...').fill(cardName);
     await page.getByRole('button', { name: 'Salvar Cartão' }).click();

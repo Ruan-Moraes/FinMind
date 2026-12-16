@@ -33,6 +33,7 @@ test.describe('E2E: CRUD de Metas de Carteira, Regras Estáticas e Cartões de C
     await expect(page.locator('main')).toContainText(goalTitle, { timeout: 15000 });
 
     // Criar Custo Estático
+    await page.locator('[data-agent-id="nav.tab.fixed"]').click();
     await page.getByRole('button', { name: /Novo Custo Estático/i }).click();
     const ruleDesc = `E2E Regra Fibra ${suffix}`;
     await page
@@ -44,6 +45,7 @@ test.describe('E2E: CRUD de Metas de Carteira, Regras Estáticas e Cartões de C
 
     // 2. Navegar para Contas & Cartões e criar Novo Cartão
     await page.getByRole('button', { name: /Contas & Cartões/i }).click();
+    await page.locator('[data-agent-id="nav.tab.cards"]').click();
     await page.getByRole('button', { name: /Novo Cartão/i }).click();
     const cardName = `E2E Cartao Black ${suffix}`;
     await page.getByPlaceholder('Ex: Nubank, XP Visa Infinite...').fill(cardName);

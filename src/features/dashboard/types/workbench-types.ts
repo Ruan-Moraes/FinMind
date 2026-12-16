@@ -1,4 +1,5 @@
-import type { SerializedAiReport, SerializedImportBatch } from '@/features/ai-copilot/components/ai-financial-hub';
+import type { SerializedImportBatch } from '@/features/reconciliation/components/statement-reconciliation-workbench';
+import type { SerializedAiReport } from '@/features/ai-copilot/components/ai-financial-hub';
 import type {
   SerializedBalanceTargetCheck,
   SerializedValueForecastItem,
@@ -141,12 +142,8 @@ export interface WorkbenchProps {
 }
 
 
-export type ActiveTab =
-  | 'overview'
-  | 'ai'
-  | 'comparison'
-  | 'goals'
-  | 'renewals'
-  | 'forecast'
-  | 'accounts'
-  | 'transactions';
+export const WORKBENCH_TABS = [
+  'overview', 'ai', 'comparison', 'goals', 'renewals', 'forecast', 'accounts', 'transactions',
+  'import', 'cards', 'categories', 'fixed', 'budgets', 'targets', 'reports', 'providers', 'audit',
+] as const;
+export type ActiveTab = (typeof WORKBENCH_TABS)[number];

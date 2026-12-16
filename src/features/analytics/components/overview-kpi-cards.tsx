@@ -20,9 +20,9 @@ export function OverviewKpiCards() {
   const shortcuts = [
     { title: 'Renda livre', Icon: SlidersHorizontal, amount: staticBaseline.freeDiscretionaryIncomeInCents,
       caption: staticBaseline.staticIncomeInCents && !hideValues ?
-        formatPercent(staticBaseline.commitmentPercent) + ' da renda fixa comprometida' : 'Após gastos fixos', tab: 'goals' },
+        formatPercent(staticBaseline.commitmentPercent) + ' da renda fixa comprometida' : 'Após gastos fixos', tab: 'fixed' },
     { title: 'Faturas em aberto', Icon: CreditCard, amount: totalOpenInvoicesInCents,
-      caption: creditCards.length === 1 ? '1 cartão' : creditCards.length + ' cartões', tab: 'accounts' },
+      caption: creditCards.length === 1 ? '1 cartão' : creditCards.length + ' cartões', tab: 'cards' },
   ] as const;
   return <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.2fr_1.4fr_1fr_1fr]">
     <div className="fm-total col-span-2 sm:col-span-1 p-5 flex flex-col justify-between gap-3">

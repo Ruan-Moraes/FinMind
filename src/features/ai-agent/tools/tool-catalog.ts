@@ -4,7 +4,7 @@ import { ANALYTICS_TOOL_DECLARATIONS } from '@/features/ai-agent/tools/tool-cata
 import { CATEGORY_AND_CLASSIFICATION_TOOL_DECLARATIONS } from '@/features/ai-agent/tools/tool-catalog-mutations';
 import { EXTENDED_TOOL_DECLARATIONS } from '@/features/ai-agent/tools/tool-catalog-extended';
 
-const TAB_ENUM = ['overview', 'ai', 'comparison', 'goals', 'renewals', 'forecast', 'accounts', 'transactions'] as const;
+import { WORKBENCH_TABS as TAB_ENUM } from '@/features/dashboard/types/workbench-types';
 
 const MODAL_ENUM = ['GOAL', 'STATIC_RULE', 'BUDGET', 'CATEGORY', 'TX', 'ACCOUNT', 'CARD', 'SETTINGS'] as const;
 
@@ -71,7 +71,7 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
     parameters: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['overview', 'ai', 'comparison', 'goals', 'renewals', 'forecast', 'accounts', 'transactions'] },
+        tab: { type: 'string', enum: [...TAB_ENUM] },
         targetId: { type: 'string' },
         reason: { type: 'string' },
       },
@@ -91,7 +91,7 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
     parameters: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['overview', 'ai', 'comparison', 'goals', 'renewals', 'forecast', 'accounts', 'transactions'] },
+        tab: { type: 'string', enum: [...TAB_ENUM] },
         topic: { type: 'string' },
         highlightTargetId: { type: 'string' },
         openModalType: {
@@ -110,7 +110,7 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
     parameters: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['overview', 'ai', 'comparison', 'goals', 'renewals', 'forecast', 'accounts', 'transactions'] },
+        tab: { type: 'string', enum: [...TAB_ENUM] },
         title: { type: 'string' },
         openModalType: {
           type: 'string',

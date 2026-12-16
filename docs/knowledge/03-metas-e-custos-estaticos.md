@@ -1,8 +1,8 @@
 ---
 docId: goals-and-static-rules
 module: goals
-version: 1.4.0
-screens: ["goals", "modal:GOAL", "modal:STATIC_RULE", "modal:BUDGET", "modal:CATEGORY"]
+version: 1.5.0
+screens: ["goals", "fixed", "budgets", "categories", "modal:GOAL", "modal:STATIC_RULE", "modal:BUDGET", "modal:CATEGORY"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "upsert_portfolio_goal", "delete_portfolio_goal", "upsert_static_rule", "upsert_category", "categorize_transactions", "upsert_budget", "delete_budget", "delete_static_rule", "set_static_rule_month", "query_budgets", "query_static_rules", "query_categories", "query_portfolio_goals", "delete_category"]
 tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo estatico", "ganho estatico", "dia util", "orcamento", "limite de gasto", "categoria", "categorias de gastos"]
 ---
@@ -10,8 +10,8 @@ tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo est
 # Metas de Carteira, Custos Estáticos, Orçamentos e Categorias
 
 ## Onde encontrar
-- Aba **Meta de Carteira & Custos Estáticos** (`nav.tab.goals`).
-- Contém 4 blocos principais (cada um com seu próprio modal e `openModalType` específico — nunca confundir Meta com Categoria ou Orçamento):
+- Abra Metas (`nav.tab.goals`) para acompanhar objetivos, Fixos (`nav.tab.fixed`) para gerenciar recorrências ou Limites (`nav.tab.budgets`) para definir o orçamento.
+- Use Extrato → Categorias (`nav.tab.categories`) para editar categorias.
   1. **Metas de Carteira & Patrimônio** (`goals.section.goals`) + **Metas Juntas** (`goals.section.combined`) — botão `goals.btn.create`, modal `GOAL`.
   2. **Custos Estáticos & Ganhos Estáticos (Linha de Base Fixa)** (`goals.section.staticRules`, tabela `goals.table.staticRules`) — botões `goals.btn.createIncomeRule` e `goals.btn.createExpenseRule`, modal `STATIC_RULE`.
   3. **Limites de Gastos por Categoria (Orçamentos Mensais)** (`goals.section.budgets`) — botão `goals.btn.createBudget` (`+ Definir Limite Mensal`), modal `BUDGET`.
@@ -36,7 +36,7 @@ tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo est
 - **Pular mês com Desfazer (`skippedMonths`):** Qualquer regra fixa pode ser pulada em um mês específico, exibindo um banner imediato de confirmação com botão **Desfazer** em 1 clique. A regra deixa de compor os custos/ganhos estáticos, a margem livre e o ritmo das metas apenas naquele mês e volta automaticamente a contar no mês seguinte.
 
 ## Fluxo: Categorias de Gastos e Ganhos (`modal:CATEGORY`)
-1. Navegar até `nav.tab.goals` e rolar até a seção **Categorias de Gastos & Ganhos (Editáveis)** (`goals.section.categories`).
+1. Abra Extrato → Categorias (`nav.tab.categories`).
 2. Clicar em **Nova Categoria de Gasto** (`goals.btn.createExpenseCategory`) ou **Nova Categoria de Ganho** (`goals.btn.createIncomeCategory`) — ou clicar no ícone de lápis em um card de categoria existente para editar.
 3. No modal **Nova Categoria** (`openModalType: "CATEGORY"`), preencher:
    - **Nome da Categoria** (`modal.category.input.name`): ex. Alimentação, Transporte, Assinaturas.
@@ -46,7 +46,7 @@ tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo est
 4. Clicar em **Criar Categoria** (`modal.category.btn.submit`).
 
 ## Fluxo: Limites de Gastos / Orçamentos por Categoria (`modal:BUDGET`)
-1. Navegar até `nav.tab.goals` e localizar a seção **Limites de Gastos por Categoria** (`goals.section.budgets`).
+1. Abra Metas → Limites (`nav.tab.budgets`).
 2. Clicar em **+ Definir Limite Mensal** (`goals.btn.createBudget`) para abrir o modal (`openModalType: "BUDGET"`).
 3. Selecionar a categoria de despesa (`modal.budget.section.category`), informar o **Teto Máximo no Mês (R$)** (`modal.budget.input.limit`) e clicar em **Salvar Limite** (`modal.budget.btn.submit`).
 4. O sistema exibe alertas visuais automáticos em 70% (Atenção) e 90%+ (Crítico).

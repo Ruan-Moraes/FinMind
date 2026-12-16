@@ -6,12 +6,12 @@ const GOALS_TAB_STEP: AgentVisualStep = {
   action: 'SWITCH_TAB',
   tab: 'goals',
   targetId: 'nav.tab.goals',
-  caption: 'Abrindo aba Metas & Custos Estáticos',
+  caption: 'Abrindo aba Metas',
 };
 
 function buildCategoryGuideSteps(): AgentVisualStep[] {
   return [
-    GOALS_TAB_STEP,
+    { id: 'g-categories', action: 'SWITCH_TAB', tab: 'categories', caption: 'Abrindo Extrato → Categorias' },
     {
       id: 'cat-sec',
       action: 'SCROLL_TO',
@@ -78,7 +78,7 @@ function buildCategoryGuideSteps(): AgentVisualStep[] {
 
 function buildBudgetGuideSteps(): AgentVisualStep[] {
   return [
-    GOALS_TAB_STEP,
+    { id: 'g-budgets', action: 'SWITCH_TAB', tab: 'budgets', caption: 'Abrindo Metas → Limites' },
     {
       id: 'bdg-sec',
       action: 'SCROLL_TO',
@@ -139,7 +139,7 @@ export function buildGoalsTabPlaybook(args: GuidePlaybookArgs, topicNorm: string
   }
   if (args.openModalType === 'STATIC_RULE' || hi.includes('staticrule') || /(estatic|fixo|fixa|recorrent|pular mes|dia util)/.test(topicNorm)) {
     const steps: AgentVisualStep[] = [
-      GOALS_TAB_STEP,
+      { id: 'g-fixed', action: 'SWITCH_TAB', tab: 'fixed', caption: 'Abrindo Metas → Fixos' },
       {
         id: 'sr-table',
         action: 'SCROLL_TO',
@@ -231,7 +231,7 @@ export function buildGoalsTabPlaybook(args: GuidePlaybookArgs, topicNorm: string
       targetId: args.highlightTargetId,
       caption: args.topic,
       tooltipTitle: args.topic,
-      tooltipBody: 'Aqui está a seção solicitada dentro da aba Metas & Custos Estáticos.',
+      tooltipBody: 'Aqui está a seção solicitada dentro da aba Metas.',
       tooltipPlacement: 'top',
       tone: 'indigo',
       persistCoachmark: true,

@@ -35,7 +35,7 @@ export function describeProviderFailure(modelName: string, err: unknown): string
   const status = raw.match(/HTTP (\d{3})/)?.[1];
   const suffix = 'operando em modo local sobre seus dados reais.';
   if (status === '401' || status === '403') {
-    return `A chave de API de ${modelName} foi recusada pelo provedor (HTTP ${status}). Atualize-a em Copiloto IA & Extrato → Conector de Provedores; ${suffix}`;
+    return `A chave de API de ${modelName} foi recusada pelo provedor (HTTP ${status}). Atualize-a em Copiloto IA → Conexões; ${suffix}`;
   }
   if (status === '429') return `Cota ou limite de uso de ${modelName} excedido (HTTP 429); ${suffix}`;
   if (/abort/i.test(raw)) return `${modelName} não respondeu a tempo; ${suffix}`;
@@ -94,7 +94,7 @@ export async function runAgentPlanningTurn(params: {
       executionMode: 'DETERMINISTIC_AGENT_LOCAL', systemSources: [],
       visualSteps: blockedCheck.toolName === 'update_api_keys'
         ? [
-            { id: 'sec1', action: 'SWITCH_TAB', tab: 'ai', targetId: 'nav.tab.ai', caption: 'Abrindo Copiloto IA & Extrato' },
+            { id: 'sec1', action: 'SWITCH_TAB', tab: 'providers', caption: 'Abrindo Conexões de IA' },
             {
               id: 'sec2', action: 'SCROLL_TO', targetId: 'ai.panel.providers',
               caption: 'Conector de Provedores: gerencie suas chaves aqui',

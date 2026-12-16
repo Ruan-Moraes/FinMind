@@ -19,8 +19,17 @@ export const AGENT_TARGET_REGISTRY = {
   'agent.btn.toggleChat': { label: 'Assistente IA Flutuante' },
 
   // Abas principais
+  'nav.tab.fixed': { label: 'Fixos', tab: 'fixed' },
+  'nav.tab.budgets': { label: 'Limites', tab: 'budgets' },
+  'nav.tab.categories': { label: 'Categorias', tab: 'categories' },
+  'nav.tab.targets': { label: 'Metas por data', tab: 'targets' },
+  'nav.tab.cards': { label: 'Cartões e faturas', tab: 'cards' },
+  'nav.tab.providers': { label: 'Conexões', tab: 'providers' },
+  'nav.tab.import': { label: 'Importar extratos', tab: 'import' },
+  'nav.tab.reports': { label: 'Diagnóstico', tab: 'reports' },
+  'nav.tab.audit': { label: 'Atividade', tab: 'audit' },
   'nav.tab.overview': { label: 'Aba Visão Geral', tab: 'overview' },
-  'nav.tab.ai': { label: 'Aba Copiloto IA & Extrato', tab: 'ai' },
+  'nav.tab.ai': { label: 'Aba Copiloto IA', tab: 'ai' },
   'nav.tab.comparison': { label: 'Aba Comparativo Entre Meses', tab: 'comparison' },
   'renewals.btn.create': { label: 'Adicionar bem', tab: 'renewals' },
   'nav.tab.renewals': { label: 'Aba Bens', tab: 'renewals' },
@@ -37,25 +46,25 @@ export const AGENT_TARGET_REGISTRY = {
   'goals.section.goals': { label: 'Seção Metas de Carteira', tab: 'goals' },
   'goals.section.combined': { label: 'Metas Juntas & Simulador', tab: 'goals' },
   'goals.btn.create': { label: 'Botão Definir Meta de Carteira', tab: 'goals' },
-  'goals.section.staticRules': { label: 'Seção Custos e Ganhos Estáticos', tab: 'goals' },
-  'goals.table.staticRules': { label: 'Tabela Regras Fixas Mensais', tab: 'goals' },
-  'goals.btn.createIncomeRule': { label: 'Botão Novo Ganho Estático', tab: 'goals' },
-  'goals.btn.createExpenseRule': { label: 'Botão Novo Custo Estático', tab: 'goals' },
-  'goals.section.budgets': { label: 'Seção Limites de Gastos por Categoria', tab: 'goals' },
-  'goals.btn.createBudget': { label: 'Botão Novo Orçamento Mensal', tab: 'goals' },
-  'goals.section.categories': { label: 'Seção Categorias Personalizadas', tab: 'goals' },
-  'goals.btn.createCategory': { label: 'Botão Nova Categoria', tab: 'goals' },
-  'goals.btn.createExpenseCategory': { label: 'Botão Nova Categoria de Gasto', tab: 'goals' },
-  'goals.btn.createIncomeCategory': { label: 'Botão Nova Categoria de Ganho', tab: 'goals' },
+  'goals.section.staticRules': { label: 'Seção Custos e Ganhos Estáticos', tab: 'fixed' },
+  'goals.table.staticRules': { label: 'Tabela Regras Fixas Mensais', tab: 'fixed' },
+  'goals.btn.createIncomeRule': { label: 'Botão Novo Ganho Estático', tab: 'fixed' },
+  'goals.btn.createExpenseRule': { label: 'Botão Novo Custo Estático', tab: 'fixed' },
+  'goals.section.budgets': { label: 'Seção Limites de Gastos por Categoria', tab: 'budgets' },
+  'goals.btn.createBudget': { label: 'Botão Novo Orçamento Mensal', tab: 'budgets' },
+  'goals.section.categories': { label: 'Seção Categorias Personalizadas', tab: 'categories' },
+  'goals.btn.createCategory': { label: 'Botão Nova Categoria', tab: 'budgets' },
+  'goals.btn.createExpenseCategory': { label: 'Botão Nova Categoria de Gasto', tab: 'categories' },
+  'goals.btn.createIncomeCategory': { label: 'Botão Nova Categoria de Ganho', tab: 'categories' },
 
   // Previsão de Valor
   'forecast.btn.addIncome': { label: 'Botão Vou Ganhar', tab: 'forecast' },
   'forecast.btn.addExpense': { label: 'Botão Provável Gasto', tab: 'forecast' },
-  'forecast.btn.addTarget': { label: 'Botão Nova Meta de Saldo', tab: 'forecast' },
+  'forecast.btn.addTarget': { label: 'Botão Nova Meta de Saldo', tab: 'targets' },
 
   // Contas & Cartões
   'accounts.btn.createAccount': { label: 'Botão Nova Conta', tab: 'accounts' },
-  'accounts.btn.createCard': { label: 'Botão Novo Cartão', tab: 'accounts' },
+  'accounts.btn.createCard': { label: 'Botão Novo Cartão', tab: 'cards' },
 
   // Extrato & Comprovantes
   'transactions.filter.search': { label: 'Campo de Busca do Extrato', tab: 'transactions' },
@@ -65,11 +74,11 @@ export const AGENT_TARGET_REGISTRY = {
   'transactions.table': { label: 'Lista de Lançamentos do Extrato', tab: 'transactions' },
 
   // Copiloto IA & Relatórios
-  'ai.panel.providers': { label: 'Conector de Provedores IA', tab: 'ai', sensitive: true },
-  'ai.panel.reconciliation': { label: 'Conciliação Inteligente de Extratos', tab: 'ai' },
-  'ai.panel.healthReports': { label: 'Diagnóstico de Status Financeiro IA', tab: 'ai' },
-  'ai.panel.auditLog': { label: 'Histórico de Ações do Agente IA', tab: 'ai' },
-  'ai.btn.generateHealth': { label: 'Botão Gerar Diagnóstico Agora', tab: 'ai' },
+  'ai.panel.providers': { label: 'Conector de Provedores IA', tab: 'providers', sensitive: true },
+  'ai.panel.reconciliation': { label: 'Conciliação Inteligente de Extratos', tab: 'import' },
+  'ai.panel.healthReports': { label: 'Diagnóstico de Status Financeiro IA', tab: 'reports' },
+  'ai.panel.auditLog': { label: 'Histórico de Ações do Agente IA', tab: 'audit' },
+  'ai.btn.generateHealth': { label: 'Botão Gerar Diagnóstico Agora', tab: 'reports' },
 
   // Modais e Campos Chave
   'modal.goal.input.title': { label: 'Título da Meta', modal: 'GOAL' },

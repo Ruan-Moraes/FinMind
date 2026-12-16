@@ -1,5 +1,6 @@
 'use client';
 
+import { getAgentTargetMeta } from '@/features/ai-agent/domain/agent-target-registry';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 import type {
   AgentInteractionMode,
@@ -141,7 +142,16 @@ export async function runAgentVisualSteps(params: {
 
     let targetEl: HTMLElement | null = null;
     if (step.targetId) {
-      targetEl = await waitForAgentTarget(step.targetId, signal, 3200, step.fallbackTextMatch);
+      // Guias antigos podem apontar para controles agora em outra tela.
+      const destination = getAgentTargetMeta(step.targetId)?.tab;
+      if (destination && !step.targetId.startsWith('nav.') &&
+          !document.querySelector(`[data-agent-id="${CSS.escape(step.targetId)}"]`)) {
+        bridge.switchTab(destination);
+      }
+      // O submenu só aparece depois da troca da seção principal.
+      const missingNav = step.action === 'SWITCH_TAB' && step.targetId.startsWith('nav.') &&
+        !document.querySelector(`[data-agent-id="${CSS.escape(step.targetId)}"]`);
+      if (!missingNav) targetEl = await waitForAgentTarget(step.targetId, signal, 3200, step.fallbackTextMatch);
       if (signal.aborted) {
         return { completedSteps: i, interrupted: true, coachmarkSteps: [], initialCoachmarkIndex: 0 };
       }

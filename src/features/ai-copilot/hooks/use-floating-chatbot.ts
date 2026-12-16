@@ -34,7 +34,7 @@ export interface ChatEntry {
   mutationState?: MutationUiState;
 }
 
-export function useFloatingChatbot() {
+export function useFloatingChatbot(inline = false) {
   const router = useRouter();
   const runtime = useAgentRuntime();
   const [isOpen, setIsOpen] = React.useState(false);
@@ -61,12 +61,12 @@ export function useFloatingChatbot() {
   }, []);
 
   React.useEffect(() => {
-    if (isOpen) void refreshSessions();
-  }, [isOpen, refreshSessions]);
+    if (isOpen || inline) void refreshSessions();
+  }, [isOpen, inline, refreshSessions]);
 
   React.useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages, isLoading, isOpen, showHistory]);
+  }, [messages, isLoading, isOpen, inline, showHistory]);
 
   const handleOpenSession = async (sessionId: string) => {
     setShowHistory(false);

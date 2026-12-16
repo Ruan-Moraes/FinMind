@@ -43,6 +43,7 @@ test.describe('E2E: Ciclo Completo (Criar → Editar → Excluir) de Metas e Reg
     await expect(page.locator('main')).not.toContainText(goalEdited, { timeout: 15000 });
 
     // 4. Criar Regra Estática
+    await page.locator('[data-agent-id="nav.tab.fixed"]').click();
     await page.getByRole('button', { name: /Novo Custo Estático/i }).click();
     await page.getByPlaceholder('Ex: Salário Fixo, Aluguel, Financiamento, Internet...').fill(ruleOriginal);
     await page.getByPlaceholder('1500,00').fill('150,00');

@@ -1,7 +1,7 @@
 ---
 docId: overview-and-navigation
 module: overview
-version: 1.1.0
+version: 1.2.0
 screens: ["overview", "header", "renewals"]
 relatedTools: ["navigate_to_section", "change_period", "update_user_preferences", "guide_feature_workflow", "capture_annotated_screen"]
 tags: ["visao geral", "dashboard", "header", "navegacao", "periodo", "mes", "ano", "tema", "privacidade", "kpi"]
@@ -17,19 +17,19 @@ tags: ["visao geral", "dashboard", "header", "navegacao", "periodo", "mes", "ano
   - Alternar Tema Claro/Escuro (`header.btn.theme`).
   - Abrir Configurações & Preferências (`header.btn.settings`).
   - Atalho global **Novo Lançamento** (`header.btn.newTx`).
-- **Barra de Abas (8 módulos):**
-  1. **Visão Geral** (`nav.tab.overview`)
-  2. **Copiloto IA & Extrato** (`nav.tab.ai`)
-  3. **Comparativo Entre Meses** (`nav.tab.comparison`)
-  4. **Meta de Carteira & Custos Estáticos** (`nav.tab.goals`)
-  5. **Previsão de Valor** (`nav.tab.forecast`)
-  6. **Contas & Cartões** (`nav.tab.accounts`)
-  7. **Extrato & Comprovantes** (`nav.tab.transactions`)
-
-  8. **Bens** (`nav.tab.renewals`) para planejar manutenção e trocas.
+## Navegação
+1. Início (`nav.tab.overview`) mostra o resumo do mês.
+2. Extrato (`nav.tab.transactions`) dá acesso a Lançamentos e Categorias.
+3. Importar (`nav.tab.import`) recebe extratos bancários e faturas.
+4. Contas (`nav.tab.accounts`) permite alternar entre contas e Cartões e faturas.
+5. Metas (`nav.tab.goals`) tem telas próprias para Metas, Fixos e Limites.
+6. Bens (`nav.tab.renewals`) planeja manutenção e substituições.
+7. Previsão (`nav.tab.forecast`) separa previsões e metas por data.
+8. Comparar (`nav.tab.comparison`) compara dois meses.
+9. Copiloto IA (`nav.tab.ai`) abre a conversa. Diagnóstico, Conexões e Atividade têm telas próprias.
 
 ## No celular
-O rodapé tem Início, Extrato, Lançar, Bens e Mais. Abra Mais para acessar Contas, Metas, Previsão, Comparar e Copiloto IA. O chat fica no cabeçalho.
+O rodapé tem Início, Extrato, Lançar, Bens e Mais. Abra Mais para acessar Importar extratos, Contas, Metas, Previsão, Comparar e Copiloto IA. O chat fica no cabeçalho.
 
 ## Renovação de bens
 Na aba Bens, use Adicionar bem (Novo no celular) para simular o custo mensal. Expanda Custos e rendimentos para ajustar inflação, manutenção e revenda. Em Reserva e prioridade, informe o saldo ou vincule uma conta dedicada. Confirme com Aplicar à simulação e Salvar plano. Selecione o cartão do bem para editar ou registrar a troca.

@@ -25,7 +25,7 @@ test.describe('E2E: Chatbot Flutuante IA — RAG, Gráficos Dinâmicos e Histór
 
     // 3. Iniciar nova conversa e consultar a anterior no Histórico persistido
     await chatbot.getByRole('button', { name: 'Nova conversa' }).click();
-    await expect(chatbot.getByText(/Olá! Sou seu Agente Interativo do FinMind/i)).toBeVisible();
+    await expect(chatbot.getByText(/O que você quer entender/i)).toBeVisible();
 
     await chatbot.getByRole('button', { name: 'Histórico de conversas' }).click();
     await expect(chatbot.getByText(/Histórico de Conversas/i)).toBeVisible();
@@ -47,11 +47,11 @@ test.describe('E2E: Chatbot Flutuante IA — RAG, Gráficos Dinâmicos e Histór
     await row.getByRole('button', { name: 'Confirmar' }).click();
     await expect(chatbot.getByText(uniqueMarker)).toHaveCount(0);
 
-    // 5. Fechar chatbot e validar que aba Copiloto IA exibe Conciliação em linha única sem leitor legado
+    // 5. A importação tem tela própria.
     await chatbot.getByRole('button', { name: 'Fechar assistente IA' }).click();
-    await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
-    await expect(page.getByText('1. Selecionar Extratos')).toBeVisible();
-    await expect(page.getByText('3. Revisar', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /Importar extratos/i }).click();
+    await expect(page.getByText('Adicione um ou mais extratos')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Etapas da importação' })).toBeVisible();
     await expect(page.getByText('Leitor Rápido de Extrato')).toHaveCount(0);
   });
 });

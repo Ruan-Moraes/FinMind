@@ -10,8 +10,8 @@ test.describe('E2E: Upload Simultâneo dos 3 Extratos de Teste & Detecção de D
     await page.goto('/');
     await ensureValuesVisible(page);
 
-    // 1. Abrir aba Copiloto IA & Extrato
-    await page.getByRole('button', { name: /Copiloto IA & Extrato/i }).click();
+    // 1. Abrir aba Importar extratos
+    await page.getByRole('button', { name: /Importar extratos/i }).click();
 
     // 2. Enviar os 3 extratos reais simultaneamente no input de upload
     const dir = path.resolve(process.cwd(), 'exemplos-extratos');
@@ -28,7 +28,7 @@ test.describe('E2E: Upload Simultâneo dos 3 Extratos de Teste & Detecção de D
     await expect(page.locator('main')).toContainText('extrato-mercado-pago-novembro-2026.csv');
 
     // 3. Disparar análise e conciliação multi-arquivo
-    await page.getByRole('button', { name: /Analisar com IA & Conciliar/i }).click();
+    await page.getByRole('button', { name: /Analisar extratos/i }).click();
 
     // 4. Validar resumo: 24 movimentações em 3 arquivos com 1 duplicidade detectada
     await expect(page.locator('main')).toContainText(

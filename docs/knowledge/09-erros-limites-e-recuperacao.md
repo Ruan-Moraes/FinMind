@@ -1,7 +1,7 @@
 ---
 docId: errors-limits-and-recovery
 module: system
-version: 1.2.0
+version: 1.3.0
 screens: ["overview", "transactions", "goals", "accounts", "ai", "modal:SETTINGS"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow"]
 tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "duplicado"]
@@ -16,7 +16,7 @@ tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "d
 - **Ano de meta ou feriado:** Deve estar entre `2000` e `2100`.
 
 ## Erros de Provedor de IA e Recuperação
-- **Chave ausente ou HTTP 401/403:** Orientar o usuário a ir em **Copiloto IA & Extrato** -> **Conector de Provedores**, verificar a chave de API e rodar o **Sanity Check**.
+- **Chave ausente ou HTTP 401/403:** Orientar o usuário a ir em **Copiloto IA → Conexões**, verificar a chave de API e rodar o **Sanity Check**.
 - **Erro HTTP 429 (Cota excedida) ou 504 (Timeout):** Informar claramente a causa sem inventar resultados; sugerir trocar de modelo no seletor do cabeçalho ou aguardar recarga de cota.
 - **Falha de sincronização de feriados online (BrasilAPI offline):** O serviço faz fallback automático para feriados fixos e estaduais embutidos, permitindo também cadastro manual.
 
@@ -26,4 +26,4 @@ tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "d
 - **Lote parcial:** em um lote (várias ações num único cartão), as etapas que deram certo ficam salvas mesmo que outra falhe. O resultado mostra `✓`/`✗` por etapa e o botão **Desfazer** reverte as etapas concluídas.
 - Ações concluídas do agente podem ser revertidas pelo botão **Desfazer** usando o snapshot `beforeStateJson` da auditoria. Criações são removidas; edições são restauradas; **exclusões são recriadas** (mesmos dados, novo identificador interno). Se o item já tiver sido usado depois (por exemplo, uma conta que já recebeu lançamentos), o desfazer pode ser recusado com uma explicação.
 - Se o agente não encontrar a conta, cartão, categoria, meta ou lançamento citado, ou achar mais de um candidato, ele **não prepara nada** e mostra a mensagem com as opções encontradas para você especificar.
-- **Sem chave de API (modo local):** o agente só navega, guia, captura telas, aplica filtros, altera preferências, cria metas simples e faz análises locais. Para criar ou editar lançamentos, regras, orçamentos, contas e cartões, conecte um provedor em **Copiloto IA & Extrato → Conector de Provedores**.
+- **Sem chave de API (modo local):** o agente só navega, guia, captura telas, aplica filtros, altera preferências, cria metas simples e faz análises locais. Para criar ou editar lançamentos, regras, orçamentos, contas e cartões, conecte um provedor em **Copiloto IA → Conexões → Conector de Provedores**.

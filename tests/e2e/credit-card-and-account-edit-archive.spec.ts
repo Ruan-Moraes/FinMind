@@ -43,6 +43,7 @@ test.describe('E2E: Ciclo Completo (Criar → Editar → Remover) de Contas e Ca
     await expect(page.locator('main')).not.toContainText(accEdited, { timeout: 15000 });
 
     // 4. Criar Cartão
+    await page.locator('[data-agent-id="nav.tab.cards"]').click();
     await page.getByRole('button', { name: /Novo Cartão/i }).click();
     await page.getByPlaceholder('Ex: Nubank, XP Visa Infinite...').fill(cardOriginal);
     await page.getByRole('button', { name: 'Salvar Cartão' }).click();

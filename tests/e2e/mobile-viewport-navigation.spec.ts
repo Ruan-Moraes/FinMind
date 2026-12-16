@@ -26,7 +26,7 @@ test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e aç�
     await expect(page.locator('main')).toContainText(/Contas Bancárias/i);
     await more.click();
     await menu.getByRole('button', { name: /Copiloto IA/ }).click();
-    await expect(page.locator('main')).toContainText(/Conciliação Inteligente/i);
+    await expect(page.locator('main')).toContainText(/O que você quer entender/i);
 
     // 4. Abrir modal de Novo Lançamento pelo botão central
     await page.getByRole('button', { name: 'Novo Lançamento' }).click();
@@ -51,7 +51,7 @@ test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e aç�
 
     // Todas as abas são acessíveis sem rolagem lateral
     const mobileNav = page.locator('nav');
-    for (const tabName of ['Início', 'Copiloto IA', 'Comparar', 'Metas', 'Previsão', 'Contas', 'Bens', 'Extrato']) {
+    for (const tabName of ['Início', 'Importar extratos', 'Copiloto IA', 'Comparar', 'Metas', 'Previsão', 'Contas', 'Bens', 'Extrato']) {
       const direct = ['Início', 'Extrato', 'Bens'].includes(tabName);
       if (!direct) await mobileNav.getByRole('button', { name: 'Mais' }).click();
       const area = direct ? mobileNav : page.getByRole('dialog', { name: 'Mais opções' });

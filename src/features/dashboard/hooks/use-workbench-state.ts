@@ -7,6 +7,7 @@ import type {
   CreditCardWithSummary,
   PortfolioGoalProgress,
 } from '@/features/analytics';
+import { WORKBENCH_TABS } from '@/features/dashboard/types/workbench-types';
 import type { ActiveTab, SerializedTransaction, WorkbenchProps } from '@/features/dashboard/types/workbench-types';
 
 export type ActiveWorkbenchModal =
@@ -62,7 +63,16 @@ export function useWorkbenchState(props: WorkbenchProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [activeTab, setActiveTab] = React.useState<ActiveTab>('overview');
+  const activeTab = WORKBENCH_TABS.find(id => id === searchParams.get('tela')) ?? 'overview';
+  const setActiveTab = React.useCallback((tab: ActiveTab) => {
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get('tela') ?? 'overview') !== tab) {
+      if (tab === 'overview') url.searchParams.delete('tela');
+      else url.searchParams.set('tela', tab);
+      window.history.pushState(null, '', url);
+    }
+    window.scrollTo(0, 0);
+  }, []);
   const [hideValues, setHideValues] = React.useState<boolean>(settings.hideValuesByDefault);
   const [theme, setTheme] = React.useState<'LIGHT' | 'DARK' | 'SYSTEM'>(
     (settings.theme as 'LIGHT' | 'DARK' | 'SYSTEM') || 'DARK'

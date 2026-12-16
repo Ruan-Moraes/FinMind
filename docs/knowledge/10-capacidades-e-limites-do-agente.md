@@ -1,7 +1,7 @@
 ---
 docId: agent-capabilities-and-limits
 module: system
-version: 1.1.0
+version: 1.2.0
 screens: ["overview", "ai", "comparison", "goals", "forecast", "accounts", "transactions"]
 relatedTools: ["query_financial_overview", "query_portfolio_goals", "query_expenses_and_transactions", "query_budgets", "query_static_rules", "query_credit_card_invoices", "query_categories", "query_health_reports", "compare_financial_periods", "query_forecasts_and_simulations", "search_financial_history", "generate_financial_report", "render_visual_content", "guide_feature_workflow", "capture_annotated_screen", "navigate_to_section"]
 tags: ["agente", "capacidades", "limites", "ferramentas", "o que a ia faz", "nao consigo", "limitacao", "desfazer", "confirmacao", "sem chave", "modo local"]
@@ -33,7 +33,7 @@ O agente só afirma que **fez** algo quando uma ferramenta real foi executada e 
 Na **edição**, só mudam os campos que você citar: o restante (dia da regra, cartão vinculado, bandeira, tipo da conta, prazo da meta, observações) é mantido.
 
 ## Sem chave de API (modo local)
-Sem provedor de IA conectado, o agente só: conversa de forma simples, navega entre abas, abre guias passo a passo e capturas anotadas, aplica filtros no extrato, altera preferências (tema, UF, cidade, ciclo mensal), cria metas de carteira simples ("crie uma meta de viagem de R$ 5.000 até dezembro de 2027") e faz análises locais com seus dados. **As demais alterações exigem um provedor conectado** em **Copiloto IA & Extrato → Conector de Provedores**.
+Sem provedor de IA conectado, o agente só: conversa de forma simples, navega entre abas, abre guias passo a passo e capturas anotadas, aplica filtros no extrato, altera preferências (tema, UF, cidade, ciclo mensal), cria metas de carteira simples ("crie uma meta de viagem de R$ 5.000 até dezembro de 2027") e faz análises locais com seus dados. **As demais alterações exigem um provedor conectado** em **Copiloto IA → Conexões → Conector de Provedores**.
 
 ## O que o agente NÃO faz (orientar o usuário)
 - Reset geral de dados, troca de senha e gestão de chaves de API (**bloqueado** por segurança).

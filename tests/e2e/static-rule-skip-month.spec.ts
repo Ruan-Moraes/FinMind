@@ -10,6 +10,7 @@ test.describe('E2E: Pular Mês Específico em Regras Fixas Mensais', () => {
 
     // 1. Criar um Custo Estático de teste
     await page.locator('[data-agent-id="nav.tab.goals"]').click();
+    await page.locator('[data-agent-id="nav.tab.fixed"]').click();
     await page.locator('[data-agent-id="goals.btn.createExpenseRule"]').click();
     await page.locator('#form-static-rule input[placeholder*="Aluguel"]').fill(ruleTitle);
     await page.locator('#form-static-rule input[placeholder="1500,00"]').fill('420,00');
@@ -50,6 +51,7 @@ test.describe('E2E: Pular Mês Específico em Regras Fixas Mensais', () => {
     await monthSelect.selectOption(String(nextMonthVal));
     await page.waitForLoadState('networkidle');
     await page.locator('[data-agent-id="nav.tab.goals"]').click();
+    await page.locator('[data-agent-id="nav.tab.fixed"]').click();
 
     const nextMonthRow = page.locator('table tbody tr').filter({ hasText: ruleTitle }).first();
     await expect(nextMonthRow).toBeVisible({ timeout: 10000 });

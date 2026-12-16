@@ -102,18 +102,14 @@ export function buildRichGuidePlaybook(args: GuidePlaybookArgs): AgentVisualStep
   }
 
   if (args.tab === 'ai') {
-    const tabStep: AgentVisualStep = { id: 'ai-tab', action: 'SWITCH_TAB', tab: 'ai', targetId: 'nav.tab.ai', caption: 'Abrindo Copiloto IA & Extrato' };
+    const tabStep: AgentVisualStep = { id: 'ai-tab', action: 'SWITCH_TAB', tab: 'ai', targetId: 'nav.tab.ai', caption: 'Abrindo Copiloto IA' };
     if (/(provedor|openai|gemini|claude|api key|chave|token|modelo|sanity)/.test(topicNorm)) {
       return [
         tabStep,
         { id: 'ai-prov', action: 'SCROLL_TO', targetId: 'ai.panel.providers', caption: 'Destacando Conector de Provedores IA', tooltipTitle: 'Configurar Provedores e Chaves de API', tooltipBody: 'Cole sua API Key da OpenAI, Google Gemini ou Anthropic Claude, clique em Atualizar para carregar os modelos reais e teste no Console Sanity Check.', tooltipPlacement: 'top', tone: 'indigo', persistCoachmark: true, pauseMs: 1700 },
       ];
     }
-    return [
-      tabStep,
-      { id: 'ai-rec', action: 'SCROLL_TO', targetId: 'ai.panel.reconciliation', caption: 'Destacando Conciliação de Extratos', tooltipTitle: 'Conciliação Inteligente de Extratos', tooltipBody: 'Importe arquivos CSV, OFX, XLSX, PDF ou TXT do seu banco para classificar, detectar duplicidades e conciliar lançamentos.', tooltipPlacement: 'top', tone: 'indigo', persistCoachmark: true, pauseMs: 1600 },
-      { id: 'ai-health', action: 'SCROLL_TO', targetId: 'ai.panel.healthReports', caption: 'Destacando Diagnóstico de Status Financeiro', tooltipTitle: 'Diagnóstico Financeiro com IA', tooltipBody: 'Gere relatórios completos sobre sua saúde financeira, margem livre e projeções mensais.', tooltipPlacement: 'top', tone: 'emerald', persistCoachmark: true, pauseMs: 1600 },
-    ];
+    return [tabStep];
   }
 
   const fallbackSteps: AgentVisualStep[] = [

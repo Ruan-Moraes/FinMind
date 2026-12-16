@@ -148,6 +148,12 @@ export function detectDeterministicToolCall(
     if (/\bmeta[s]? de saldo\b/.test(norm)) {
       return { name: 'guide_feature_workflow', args: { tab: 'forecast', topic: 'Definir Meta de Saldo por Data', highlightTargetId: 'forecast.btn.addTarget' } };
     }
+    if (/\b(importar|importacao|conciliar|conciliacao|enviar extrato)/.test(norm)) {
+      return { name: 'guide_feature_workflow', args: { tab: 'import', topic: 'Importar extratos', highlightTargetId: 'ai.panel.reconciliation' } };
+    }
+    if (/\b(diagnostico|status financeiro)/.test(norm)) {
+      return { name: 'guide_feature_workflow', args: { tab: 'reports', topic: 'Diagnóstico financeiro', highlightTargetId: 'ai.panel.healthReports' } };
+    }
     if (/\b(meta[s]?|patrimonio|carteira)/.test(norm)) {
       return { name: 'guide_feature_workflow', args: { tab: 'goals', topic: 'Cadastrar uma nova Meta de Carteira', highlightTargetId: 'goals.btn.create', openModalType: 'GOAL' } };
     }
@@ -170,8 +176,8 @@ export function detectDeterministicToolCall(
     if (/\b(provedor|openai|gemini|claude|api key|chave de api|modelo[s]? de ia)/.test(norm)) {
       return { name: 'guide_feature_workflow', args: { tab: 'ai', topic: 'Configurar Provedores e Chaves de API de IA', highlightTargetId: 'ai.panel.providers' } };
     }
-    if (/\b(diagnostico[s]?|conciliacao|importar|copiloto)/.test(norm)) {
-      return { name: 'guide_feature_workflow', args: { tab: 'ai', topic: 'Usar Copiloto IA, Conciliação e Diagnósticos', highlightTargetId: 'ai.panel.healthReports' } };
+    if (/\b(copiloto)/.test(norm)) {
+      return { name: 'guide_feature_workflow', args: { tab: 'ai', topic: 'Conversar com o Copiloto', highlightTargetId: 'nav.tab.ai' } };
     }
   }
 
@@ -220,6 +226,19 @@ export function detectDeterministicToolCall(
   ) {
     if (/\b(configurac|preferencia|feriado)/.test(norm)) return { name: 'open_settings', args: {} };
     if (/\b(bens|renovacao|troca de bens)\b/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'renewals' } };
+    const destinations: [RegExp, ActiveTab][] = [
+      [/\b(importa|concili)/, 'import'],
+      [/\b(cartao|cartoes|fatura)/, 'cards'],
+      [/\b(categoria)/, 'categories'],
+      [/\b(fixo|fixa|estatico|recorrente)/, 'fixed'],
+      [/\b(limite|orcamento)/, 'budgets'],
+      [/\b(metas? (por|de) data|saldo por data)/, 'targets'],
+      [/\b(diagnostico|status financeiro)/, 'reports'],
+      [/\b(conexoes|provedores)/, 'providers'],
+      [/\b(atividade do copiloto|historico de acoes)/, 'audit'],
+    ];
+    const destination = destinations.find(([pattern]) => pattern.test(norm));
+    if (destination) return { name: 'navigate_to_section', args: { tab: destination[1] } };
     if (/\b(meta|estatico)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'goals' } };
     if (/\b(previsao)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'forecast' } };
     if (/\b(conta|cartao|cartoes)/.test(norm)) return { name: 'navigate_to_section', args: { tab: 'accounts' } };

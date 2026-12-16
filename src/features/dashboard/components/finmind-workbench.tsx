@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { StatementImportPage } from '@/features/reconciliation/components/statement-import-page';
 import { AiFinancialHub } from '@/features/ai-copilot/components/ai-financial-hub';
 import { RenewalPanel } from '@/features/planning/renewals/panel';
 import { FloatingAiChatbot } from '@/features/ai-copilot/components/floating-ai-chatbot';
@@ -10,6 +11,7 @@ import { formatCentsToBRL } from '@/shared/lib/currency';
 import type { SerializedTransaction, WorkbenchProps } from '@/features/dashboard/types/workbench-types';
 import { useWorkbenchController } from '@/features/dashboard/hooks/use-workbench-controller';
 import { WorkbenchProvider } from '@/features/dashboard/context/workbench-context';
+import { SectionNavigation } from './section-navigation';
 import { WorkbenchHeader } from '@/features/dashboard/components/workbench-header-and-nav';
 import { WorkbenchMobileBottomNav } from '@/features/dashboard/components/workbench-mobile-bottom-nav';
 import { OverviewTab } from '@/features/analytics/components/overview-tab';
@@ -37,20 +39,14 @@ export function FinMindWorkbench(props: WorkbenchProps) {
   const [chatSlot, setChatSlot] = React.useState<HTMLDivElement | null>(null);
   const {
     aiReports,
-    categories,
-    creditCards,
     staticBaseline,
     monthSummary,
     momComparison,
-    recurrenceRules,
-    transactions,
-    importBatches = [],
   } = props;
   const {
     activeTab,
     setActiveTab,
     hideValues,
-    activeAccounts,
     totalConsolidatedBalanceInCents,
     primaryGoal,
   } = wb;
@@ -78,14 +74,14 @@ export function FinMindWorkbench(props: WorkbenchProps) {
                     Math.abs(staticBaseline.freeDiscretionaryIncomeInCents),
                     hideValues
                   )}
-                  . Confira os valores em Metas.
+                  . Confira as receitas e os gastos fixos.
                 </p>
               </div>
             </div>
             <Button
               variant="destructive"
               size="sm"
-              onClick={() => setActiveTab('goals')}
+              onClick={() => setActiveTab('fixed')}
               className="w-full sm:w-auto"
             >
               Revisar Custos
@@ -93,22 +89,18 @@ export function FinMindWorkbench(props: WorkbenchProps) {
           </div>
         )}
 
+        <SectionNavigation />
         {activeTab === 'overview' && <OverviewTab />}
         {activeTab === 'comparison' && <ComparisonTab />}
         {activeTab === 'renewals' && <RenewalPanel />}
-        {activeTab === 'goals' && <GoalsStaticTab />}
-        {activeTab === 'forecast' && <ValueForecastTab />}
-        {activeTab === 'accounts' && <AccountsCardsTab />}
+        {['goals', 'fixed', 'budgets', 'categories'].includes(activeTab) && <GoalsStaticTab />}
+        {['forecast', 'targets'].includes(activeTab) && <ValueForecastTab />}
+        {['accounts', 'cards'].includes(activeTab) && <AccountsCardsTab />}
         {activeTab === 'transactions' && <TransactionsTab />}
 
-        {activeTab === 'ai' && (
+        {activeTab === 'import' && <StatementImportPage />}
+        {['reports', 'providers', 'audit'].includes(activeTab) && (
           <AiFinancialHub
-            categories={categories}
-            accounts={activeAccounts}
-            creditCards={creditCards}
-            recurrenceRules={recurrenceRules}
-            existingTransactions={transactions}
-            importBatches={importBatches}
             financialContext={{
               consolidatedBalanceInCents: totalConsolidatedBalanceInCents,
               staticIncomeInCents: staticBaseline.staticIncomeInCents,
@@ -128,14 +120,13 @@ export function FinMindWorkbench(props: WorkbenchProps) {
               momVariationPercent: momComparison.expenseVariationPercent,
             }}
             savedReports={aiReports}
-            hideValues={hideValues}
           />
         )}
+        <FloatingAiChatbot chatSlot={chatSlot} />
       </main>
       </div>
 
       <WorkbenchMobileBottomNav />
-      <FloatingAiChatbot chatSlot={chatSlot} />
       <TransactionFormModal />
       <GoalAndBudgetModals />
       <StaticRuleFormModal />

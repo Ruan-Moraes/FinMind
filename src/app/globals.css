@@ -127,12 +127,12 @@ html[data-scroll-locked] body {
 
 @layer components {
   .fm-navigation {
-    @apply hidden sm:grid grid-cols-8 items-center gap-1 px-2 py-1.5 bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800;
+    @apply hidden sm:grid grid-cols-9 items-center gap-1 px-2 py-1.5 bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800;
     @apply xl:fixed xl:left-0 xl:bottom-0 xl:w-52 xl:block xl:border-b-0 xl:border-r xl:overflow-y-auto xl:px-3 xl:py-7;
     top: calc(4rem + env(safe-area-inset-top));
   }
   .fm-navigation button {
-    @apply flex w-full flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 py-2 xl:py-3 xl:px-3 xl:justify-start rounded-xl text-xs lg:text-sm font-medium text-slate-600 dark:text-zinc-300 transition-colors;
+    @apply flex w-full flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 py-2 xl:py-2.5 xl:px-3 xl:justify-start rounded-xl text-[11px] md:text-xs lg:text-sm font-medium text-slate-600 dark:text-zinc-300 transition-colors;
   }
   .fm-navigation button:hover {
     @apply bg-slate-100 dark:bg-zinc-900;
