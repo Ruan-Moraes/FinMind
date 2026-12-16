@@ -59,11 +59,11 @@ export function AccountFormModal() {
           </FormField>
 
           {/* Seletor Visual de Tipo de Conta com Ícones */}
-          <div data-agent-id="modal.account.section.type" className="space-y-1.5">
+          <div data-agent-id="modal.account.section.type" className="space-y-2">
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Tipo de Conta / Carteira
             </label>
-            <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-3">
               {[
                 { id: 'CHECKING', label: 'Conta Corrente', sub: 'Banco / Pix', icon: Landmark },
                 { id: 'SAVINGS', label: 'Reserva', sub: 'Poupança / CDI', icon: PiggyBank },
@@ -76,7 +76,7 @@ export function AccountFormModal() {
                     key={item.id}
                     type="button"
                     onClick={() => setAccType(item.id as 'CHECKING' | 'SAVINGS' | 'CASH')}
-                    className={`rounded-xl border p-3 text-left transition-all flex flex-row min-[400px]:flex-col items-center min-[400px]:items-start gap-2.5 min-[400px]:gap-1.5 touch-manipulation ${
+                    className={`rounded-xl border p-3 text-left transition-all flex flex-row min-[400px]:flex-col items-center min-[400px]:items-start gap-3 min-[400px]:gap-1.5 touch-manipulation ${
                       active
                         ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/40 text-slate-900 dark:text-zinc-50'
                         : 'border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 hover:border-slate-300'
@@ -100,7 +100,7 @@ export function AccountFormModal() {
           </div>
 
           {/* Paleta Rápida de Cores da Conta */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Cor de Identificação
             </label>
@@ -130,7 +130,7 @@ export function AccountFormModal() {
           </div>
 
           {editingAccountId ? (
-            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950 p-3.5 sm:p-4 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950 p-4 sm:p-4 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-200/70 dark:bg-zinc-900 text-xs font-semibold">
                 <button
                   type="button"

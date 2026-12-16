@@ -196,7 +196,7 @@ export function TransactionFormModal() {
                   </Select>
                 </FormField>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
                     Status do Lançamento
                   </label>

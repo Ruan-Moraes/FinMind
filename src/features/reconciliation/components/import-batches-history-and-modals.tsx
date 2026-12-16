@@ -53,7 +53,7 @@ export function ImportBatchesHistoryAndModals(props: {
         title="Confirmar Importação e Conciliação Financeira"
         subtitle="Revise o resumo consolidado antes de confirmar os lançamentos no seu extrato."
         footer={
-          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 sm:gap-3">
             <Button
               variant="secondary"
               type="button"
@@ -121,7 +121,7 @@ export function ImportBatchesHistoryAndModals(props: {
             reviewPlan?.files.some(
               (f) => f.closingBalanceInCents !== null && f.closingBalanceInCents !== undefined
             ) && (
-              <label className="flex items-start gap-2.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs cursor-pointer">
+              <label className="flex items-start gap-3 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs cursor-pointer">
                 <input
                   type="checkbox"
                   checked={calibrateBalanceFromStatement}

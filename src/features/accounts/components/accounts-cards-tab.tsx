@@ -19,7 +19,7 @@ export function AccountsCardsTab() {
   const { hideValues, setPendingDelete, handleOpenCreateAccountModal, handleOpenEditAccountModal, activeAccounts } = wb;
   const cards = wb.activeTab === 'cards';
   const summary = (
-    <div className="fm-total p-5 sm:p-6">
+    <div className="fm-total p-4 sm:p-6">
       <p className="text-indigo-100 text-sm">{cards ? 'Faturas em aberto' : 'Saldo em contas'}</p>
       <p className="fm-number text-2xl sm:text-3xl mt-1">
         {formatCentsToBRL(cards ? wb.totalOpenInvoicesInCents : wb.totalConsolidatedBalanceInCents, hideValues)}
@@ -27,7 +27,7 @@ export function AccountsCardsTab() {
     </div>
   );
   if (cards) return (
-    <div className="space-y-6">
+    <div className="fm-sections">
       <PageHeading title="Cartões">
         <Button data-agent-id="accounts.btn.createCard" onClick={wb.handleOpenCreateCardModal}>
           <Plus className="size-4" /> Novo cartão
@@ -38,7 +38,7 @@ export function AccountsCardsTab() {
     </div>
   );
   return (
-          <div className="space-y-6">
+          <div className="fm-sections">
             <PageHeading title="Contas">
               <Button data-agent-id="accounts.btn.createAccount" onClick={handleOpenCreateAccountModal}>
                 <Plus className="size-4" /> Nova conta
@@ -47,7 +47,7 @@ export function AccountsCardsTab() {
             {summary}
             <div>
               {!activeAccounts.length && <p className="fm-muted">Adicione uma conta para acompanhar o saldo.</p>}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="fm-card-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 {activeAccounts.map((acc) => (
                   <div
                     key={acc.id}

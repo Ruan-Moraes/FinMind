@@ -21,7 +21,7 @@ export function CreditCardsSection() {
   return (
             <div id="cards">
               {!creditCards.length && <p className="fm-muted">Adicione um cartão para acompanhar limites e faturas.</p>}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="fm-card-grid grid-cols-1 md:grid-cols-2">
                 {creditCards.map((card) => {
                   const usedPct =
                     card.limitInCents > 0 ? (card.usedLimitInCents / card.limitInCents) * 100 : 0;

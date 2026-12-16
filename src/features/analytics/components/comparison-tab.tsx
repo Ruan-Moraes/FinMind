@@ -13,7 +13,7 @@ export function ComparisonTab() {
   const { momComparison } = props;
   const { hideValues, cellPadding, headerCellPadding } = wb;
   return (
-    <div className="space-y-6">
+    <div className="fm-sections">
       <ComparisonSelectorsBar />
       <ComparisonSummaryCards momComparison={momComparison} hideValues={hideValues} />
 

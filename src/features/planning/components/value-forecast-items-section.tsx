@@ -101,16 +101,16 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
           <Button type="submit" form="forecast-form" isLoading={isSaving}>{type === 'INCOME' ? 'Salvar ganho' : 'Salvar gasto'}</Button>
         </>}>
         <form id="forecast-form" onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
               Tipo de previsão
             </span>
-            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 aria-pressed={type === 'INCOME'}
                 onClick={() => setType('INCOME')}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-3 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
                   type === 'INCOME'
                     ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500 shadow-sm'
                     : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-emerald-300 dark:hover:border-emerald-800'
@@ -123,7 +123,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
                 type="button"
                 aria-pressed={type === 'EXPENSE'}
                 onClick={() => setType('EXPENSE')}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
+                className={`flex items-center justify-center gap-1.5 sm:gap-3 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
                   type === 'EXPENSE'
                     ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500 shadow-sm'
                     : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-rose-300 dark:hover:border-rose-800'

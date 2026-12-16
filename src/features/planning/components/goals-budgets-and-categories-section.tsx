@@ -23,7 +23,7 @@ export function GoalsBudgetsAndCategoriesSection() {
   const { hideValues, setIsBudgetModalOpen, setPendingDelete, handleOpenEditBudgetModal, handleOpenCreateCategoryModal, handleOpenEditCategoryModal } = wb;
   return (
     wb.activeTab === 'budgets' ? (
-            <div id="limits" data-agent-id="goals.section.budgets" className="space-y-4">
+            <div id="limits" data-agent-id="goals.section.budgets" className="fm-sections">
               <PageHeading title="Limites por categoria">
                 <div className="grid grid-cols-2 w-full sm:w-auto gap-2">
                   <Button data-agent-id="goals.btn.createCategory" variant="secondary" size="sm"
@@ -38,7 +38,7 @@ export function GoalsBudgetsAndCategoriesSection() {
               </PageHeading>
               <p className="fm-muted">Você recebe alertas ao atingir 70% e 90% do limite.</p>
               {budgets.length === 0 && <p className="fm-muted fm-divider">Você ainda não definiu limites para este mês. Escolha uma categoria e informe quanto pretende gastar.</p>}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="fm-card-grid grid-cols-1 md:grid-cols-3">
                 {budgets.map((b) => {
                   const barColor =
                     b.percent > 90
@@ -117,7 +117,7 @@ export function GoalsBudgetsAndCategoriesSection() {
             </div>
 
     ) : (
-            <div id="categories" data-agent-id="goals.section.categories" className="space-y-4">
+            <div id="categories" data-agent-id="goals.section.categories" className="fm-sections">
               <PageHeading title="Categorias">
                 <PlanningActions
                   income={{ id: 'goals.btn.createIncomeCategory', label: 'Receita', name: 'Receita · Nova Categoria de Ganho', onClick: () => handleOpenCreateCategoryModal('INCOME') }}

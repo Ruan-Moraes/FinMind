@@ -77,7 +77,7 @@ export function LoginView({ defaultEmail, registrationOpen, registering }: Login
     <main className="fm-access grid min-h-dvh place-items-center bg-slate-50 px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-zinc-950">
       <div className="w-full max-w-md space-y-6 sm:rounded-3xl sm:border border-slate-200 sm:bg-white p-2 sm:p-9 sm:shadow-xl shadow-indigo-950/10 dark:border-zinc-800 dark:sm:bg-zinc-900">
         <Brand />
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <h1 className="text-3xl font-semibold tracking-tight">
             {registering ? 'Crie seu acesso' : 'Acesse sua conta'}
           </h1>

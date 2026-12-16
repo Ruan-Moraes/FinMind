@@ -25,7 +25,7 @@ export function ComparisonSelectorsBar() {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap items-stretch sm:items-center justify-end gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 lg:ml-auto">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap items-stretch sm:items-center justify-end gap-2 sm:gap-3 w-full lg:w-auto shrink-0 lg:ml-auto">
                 {/* Seletor Padronizado Mês Base A */}
                 <div className="inline-flex items-center justify-between sm:justify-start gap-1.5 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-1.5 h-11 shadow-sm w-full sm:w-auto min-w-0">
                   <span className="h-8 px-2.5 rounded-lg bg-slate-100 dark:bg-zinc-900 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 flex items-center whitespace-nowrap shrink-0">

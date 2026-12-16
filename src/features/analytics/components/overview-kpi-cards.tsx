@@ -24,8 +24,8 @@ export function OverviewKpiCards() {
     { title: 'Faturas em aberto', Icon: CreditCard, amount: totalOpenInvoicesInCents,
       caption: creditCards.length === 1 ? '1 cartão' : creditCards.length + ' cartões', tab: 'cards' },
   ] as const;
-  return <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.2fr_1.4fr_1fr_1fr]">
-    <div className="fm-total col-span-2 sm:col-span-1 p-5 flex flex-col justify-between gap-3">
+  return <div className="fm-card-grid grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_1fr_1fr]">
+    <div className="fm-total col-span-2 sm:col-span-1 p-4 sm:p-5 flex flex-col justify-between gap-3">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex gap-2 items-center text-sm font-medium"><Wallet className="size-4" />Saldo em Contas</span>
         <button type="button" className="px-3 min-h-9 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold"

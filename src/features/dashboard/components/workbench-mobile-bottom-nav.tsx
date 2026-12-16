@@ -32,7 +32,7 @@ export function WorkbenchMobileBottomNav() {
     window.scrollTo(0, 0);
   }
   return <>
-    <nav aria-label="Menu principal" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 shadow-[0_-4px_18px_rgb(0_0_0/0.05)] backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5">
+    <nav aria-label="Menu principal" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 shadow-[0_-4px_18px_rgb(0_0_0/0.05)] backdrop-blur-md px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1">
       {shortcuts.map(([id, label, Icon]) => {
         const active = id === current || (id === 'more' && (open || !!extra));
         const create = id === 'create';
@@ -42,7 +42,7 @@ export function WorkbenchMobileBottomNav() {
           aria-current={active ? 'page' : undefined}
           aria-expanded={id === 'more' ? open : undefined}
           onClick={() => create ? handleOpenCreateTxModal() : id === 'more' ? show(true) : choose(id)}
-          className={'flex flex-col items-center justify-center gap-0.5 min-h-14 text-xs font-semibold rounded-xl ' +
+          className={'flex flex-col items-center justify-center gap-1 min-h-14 text-xs font-semibold rounded-xl ' +
             (active ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-zinc-400')}>
           <span className={'grid place-items-center h-8 w-12 rounded-2xl ' + (create ?
             'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : active ? 'bg-indigo-100 dark:bg-indigo-500/20' : '')}>

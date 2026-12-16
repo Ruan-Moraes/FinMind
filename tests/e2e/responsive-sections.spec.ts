@@ -100,3 +100,33 @@ test('cancelar uma previsão descarta o rascunho e mantém o resumo', async ({ p
   await expect(dialog.locator('#forecast-title')).toHaveValue('');
   await expect(dialog.getByRole('button', { name: 'Ganho', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('o item ativo continua separado dos vizinhos no menu e nas abas', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 720 });
+  await page.goto('/?tela=import');
+  const nav = page.getByRole('navigation', { name: 'Seções do FinMind' });
+  const extrato = nav.locator('[data-agent-id="nav.tab.transactions"]');
+  await extrato.hover();
+  await expect(nav.locator('[data-agent-id="nav.tab.import"]')).toHaveAttribute('aria-current', 'page');
+  const gaps = await nav.locator('button + button').evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().top - button.previousElementSibling!.getBoundingClientRect().bottom)
+  );
+  expect(gaps).toHaveLength(6);
+  expect(gaps.every(gap => gap >= 4 && gap === gaps[0])).toBe(true);
+  await nav.locator('[data-agent-id="nav.tab.ai"]').click();
+  const subnav = page.getByRole('navigation', { name: 'Nesta seção' });
+  await expect(subnav.getByRole('button')).toHaveCount(4);
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 720 });
+    const menus = [subnav];
+    if (width < 640) menus.push(page.getByRole('navigation', { name: 'Menu principal' }));
+    for (const menu of menus) {
+      await expect(menu).toBeVisible();
+      expect(await menu.evaluate(el => {
+        const items = Array.from(el.querySelectorAll('button'), b => b.getBoundingClientRect());
+        return el.scrollWidth <= el.clientWidth && items.length > 1 &&
+          items.slice(1).every((item, i) => item.left - items[i].right >= 4);
+      }), 'espaço entre botões em ' + width + 'px').toBe(true);
+    }
+  }
+});

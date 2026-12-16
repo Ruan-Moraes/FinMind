@@ -21,14 +21,14 @@ export function GoalsStaticTab() {
     return <GoalsBudgetsAndCategoriesSection />;
   }
   if (wb.activeTab === 'fixed') return (
-    <div className="space-y-5">
+    <div className="fm-sections">
       <PageHeading title="Receitas e gastos fixos">
         <PlanningActions
           income={{ id: 'goals.btn.createIncomeRule', label: 'Receita fixa', name: 'Receita fixa · Novo Ganho Estático', onClick: () => handleOpenCreateStaticRuleModal('INCOME') }}
           expense={{ id: 'goals.btn.createExpenseRule', label: 'Gasto fixo', name: 'Gasto fixo · Novo Custo Estático', onClick: () => handleOpenCreateStaticRuleModal('EXPENSE') }}
         />
       </PageHeading>
-      <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="space-y-5">
+      <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="fm-sections">
               <div className="fm-metrics">
                 <div><span>Receitas fixas</span><strong className="text-emerald-700 dark:text-emerald-400">{formatCentsToBRL(staticBaseline.staticIncomeInCents, hideValues)}</strong></div>
                 <div><span>Gastos fixos</span><strong className="text-rose-700 dark:text-rose-400">{formatCentsToBRL(staticBaseline.staticExpenseInCents, hideValues)}</strong></div>
@@ -39,7 +39,7 @@ export function GoalsStaticTab() {
     </div>
   );
   return (
-    <div className="space-y-5">
+    <div className="fm-sections">
       <PageHeading title="Minhas metas">
         <Button data-agent-id="goals.btn.create" aria-label="Nova meta · Definir Meta de Carteira" onClick={handleOpenCreateGoalModal}>
           <Plus className="size-4" /> Nova meta
@@ -47,7 +47,7 @@ export function GoalsStaticTab() {
       </PageHeading>
       <div data-agent-id="goals.section.goals" className="space-y-4">
         {!portfolioGoals.length && <p className="fm-muted">Crie sua primeira meta para acompanhar quanto falta e quanto guardar por mês.</p>}
-              <div className={portfolioGoals.length > 1 ? "grid items-start gap-4 lg:grid-cols-2" : "space-y-4"}>
+              <div className={portfolioGoals.length > 1 ? "fm-card-grid items-start lg:grid-cols-2" : "space-y-4"}>
                 {portfolioGoals.map((goal) => (
                   <article
                     key={goal.id}

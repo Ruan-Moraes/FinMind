@@ -10,7 +10,7 @@ export function StatementImportPage() {
   const { props, wb } = useWorkbench();
   const { state } = useAiProviders();
   return (
-    <section data-agent-id="ai.panel.reconciliation" className="space-y-5">
+    <section data-agent-id="ai.panel.reconciliation" className="fm-sections">
       <PageHeading title="Importar extratos">
         <Button size="sm" variant="secondary" onClick={() => wb.setActiveTab('transactions')}>Ver extrato</Button>
       </PageHeading>

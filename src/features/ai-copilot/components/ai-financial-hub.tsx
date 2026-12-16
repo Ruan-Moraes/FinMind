@@ -66,13 +66,13 @@ export function AiFinancialHub(props: AiFinancialHubProps) {
   } = useAiFinancialHub(props);
 
   if (wb.activeTab === 'providers') return (
-    <div className="space-y-5"><PageHeading title="Conexões de IA" /><AiProviderConnectorPanel /></div>
+    <div className="fm-sections"><PageHeading title="Conexões de IA" /><AiProviderConnectorPanel /></div>
   );
   if (wb.activeTab === 'audit') return (
-    <div className="space-y-5"><PageHeading title="Atividade do Copiloto" /><AgentAuditLogPanel /></div>
+    <div className="fm-sections"><PageHeading title="Atividade do Copiloto" /><AgentAuditLogPanel /></div>
   );
   return (
-    <div className="space-y-5">
+    <div className="fm-sections">
       <PageHeading title="Diagnóstico financeiro" />
       <FinancialHealthReportsPanel
         isRunningAnalysis={isRunningAnalysis}

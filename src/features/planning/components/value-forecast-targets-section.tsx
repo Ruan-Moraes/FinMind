@@ -172,7 +172,7 @@ export function ValueForecastTargetsSection({
       {evaluatedTargets.length === 0 ? (
         <p className="fm-muted">Nenhuma meta de saldo por data cadastrada.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="fm-card-grid grid-cols-1 md:grid-cols-2">
           {evaluatedTargets.map((ev) => (
             <ValueForecastTargetCard
               key={ev.target.id}

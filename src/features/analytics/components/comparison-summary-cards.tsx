@@ -47,7 +47,7 @@ function PeriodSummaryCard({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2.5">
+      <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-3">
         <div className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
           Maior gasto em {MONTH_NAMES_PT[summary.month - 1]}
         </div>
@@ -120,7 +120,7 @@ export function ComparisonSummaryCards({
   const pctB = (momComparison.monthB.totalExpenseInCents / maxExpense) * 100;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-5">
+    <div className="fm-card-grid grid-cols-1 lg:grid-cols-3">
       <PeriodSummaryCard
         summary={momComparison.monthA}
         roleLabel="Período Base"
@@ -186,7 +186,7 @@ export function ComparisonSummaryCards({
         </div>
 
         {/* Mini comparativo visual de barras entre os 2 meses */}
-        <div className="fm-divider space-y-2.5 tabular-nums">
+        <div className="fm-divider space-y-3 tabular-nums">
           <div className="space-y-1">
             <div className="flex justify-between text-[11px]">
               <span className="text-slate-500 dark:text-zinc-400">{momComparison.monthA.label}</span>

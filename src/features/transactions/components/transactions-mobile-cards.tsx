@@ -29,10 +29,10 @@ export function TransactionsMobileCards() {
                 filteredTransactions.map((tx) => (
                   <div
                     key={`mob-tx-${tx.id}`}
-                    className="py-4 space-y-1.5"
+                    className="py-4 space-y-2"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="flex flex-1 basis-36 items-start gap-2.5 min-w-0">
+                      <div className="flex flex-1 basis-36 items-start gap-2 min-w-0">
                         <CategoryIconBadge
                           icon={tx.categoryIcon}
                           name={tx.categoryName || tx.description}
@@ -83,7 +83,7 @@ export function TransactionsMobileCards() {
                         layout="inline"
                       />
 
-                      <div className="flex shrink-0 items-center">
+                      <div className="flex shrink-0 items-center gap-1">
                         {tx.attachments.length > 0 && (
                           <Button
                             variant="ghost"

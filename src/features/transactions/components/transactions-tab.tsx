@@ -32,7 +32,7 @@ export function TransactionsTab() {
     setFilterCategoryId('ALL');
   }
   return (
-          <div className="space-y-5">
+          <div className="fm-sections">
             <PageHeading title="Extrato">
               <div className="flex items-center gap-2">
                 <a aria-label="Exportar CSV do mês" title="Exportar CSV do mês"

@@ -62,7 +62,7 @@ export function CardAndInvoiceModals() {
             />
           </FormField>
 
-          <div data-agent-id="modal.card.section.brand" className="space-y-1.5">
+          <div data-agent-id="modal.card.section.brand" className="space-y-2">
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Bandeira do Cartão
             </label>
@@ -130,7 +130,7 @@ export function CardAndInvoiceModals() {
             </FormField>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Cor do Cartão
             </label>

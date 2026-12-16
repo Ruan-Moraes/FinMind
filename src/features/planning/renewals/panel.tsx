@@ -46,7 +46,7 @@ export function RenewalPanel() {
     className="max-sm:!px-3 !bg-indigo-600 hover:!bg-indigo-500 !text-white">
     <Plus className="size-4" /><span className={first ? "hidden sm:inline" : ""}>Adicionar bem</span>{first && <span className="sm:hidden">Novo</span>}</Button>;
   return <section aria-label="Renovação patrimonial"
-    className="space-y-3 sm:space-y-5 text-sm tabular-nums">
+    className="fm-sections text-sm tabular-nums">
     <div className="flex flex-wrap gap-3 items-center justify-between">
       <h1 className="text-xl sm:text-3xl font-semibold tracking-tight">Renovação de bens</h1>
       {first && add}
@@ -60,8 +60,8 @@ export function RenewalPanel() {
         Informe o preço de um bem equivalente e quando quer fazer a troca. Veja quanto guardar por mês antes de decidir.</p>
       {add}
     </div> : <>
-      <div className="grid lg:grid-cols-[1.5fr_1fr] gap-3 sm:gap-4">
-        <div className="fm-total p-4 sm:p-7 flex flex-col justify-between gap-3 sm:gap-5">
+      <div className="fm-card-grid lg:grid-cols-[1.5fr_1fr]">
+        <div className="fm-total p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-5">
           <div>
             <p className="text-indigo-100 font-medium">Quanto guardar por mês</p>
             <p className="fm-number text-3xl sm:text-4xl mt-1">{money(monthly)}</p>
@@ -73,7 +73,7 @@ export function RenewalPanel() {
               <p className="fm-number text-base sm:text-xl">{money(gap)}</p></div>
           </div>
         </div>
-        <div className="fm-panel p-4 sm:p-5 flex flex-col justify-center gap-2 sm:gap-3">
+        <div className="fm-panel p-4 sm:p-6 flex flex-col justify-center gap-2 sm:gap-3">
           {!wb.hideValues && <>
             <label className="font-medium flex flex-wrap items-center gap-2 text-xs min-[360px]:text-sm">
               <Wallet className="size-4 text-indigo-500" />Disponível por mês (R$)

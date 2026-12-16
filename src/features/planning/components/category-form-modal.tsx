@@ -54,7 +54,7 @@ export function CategoryFormModal() {
       >
         <form id="form-category" onSubmit={handleSaveCategory} className="space-y-4">
           {/* Preview em Tempo Real do Card da Categoria */}
-          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/80 p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/80 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <CategoryIconBadge
                 icon={catIcon}
@@ -113,7 +113,7 @@ export function CategoryFormModal() {
             />
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div data-agent-id="modal.category.section.type" className="space-y-1.5">
+            <div data-agent-id="modal.category.section.type" className="space-y-2">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
                 Tipo da Categoria
               </label>
@@ -144,7 +144,7 @@ export function CategoryFormModal() {
                 </button>
               </div>
             </div>
-            <div data-agent-id="modal.category.section.nature" className="space-y-1.5">
+            <div data-agent-id="modal.category.section.nature" className="space-y-2">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
                 Natureza Padrão
               </label>
@@ -217,7 +217,7 @@ export function CategoryFormModal() {
             </div>
           </div>
           {/* Seletor Rápido de Cores */}
-          <div data-agent-id="modal.category.section.color" className="space-y-1.5">
+          <div data-agent-id="modal.category.section.color" className="space-y-2">
             <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
               Cor da Categoria
             </label>

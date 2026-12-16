@@ -80,7 +80,7 @@ export function SanityCheckConsoleModal({
           onRemoveKey={removeProviderKey}
         />
 
-        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/80 p-4 space-y-2.5">
+        <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/80 p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold flex items-center gap-1.5 text-slate-900 dark:text-zinc-100">
               <Cpu className="h-4 w-4 text-indigo-500" />
@@ -178,7 +178,7 @@ export function SanityCheckConsoleModal({
           )}
 
           {lastSanityResult?.rawResponse && (
-            <div className="rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/30 p-3 space-y-1.5 text-xs">
+            <div className="rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/30 p-3 space-y-2 text-xs">
               <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <Activity className="h-3.5 w-3.5 text-emerald-500" />

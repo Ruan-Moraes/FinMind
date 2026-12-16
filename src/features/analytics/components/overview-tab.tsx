@@ -16,7 +16,7 @@ export function OverviewTab() {
   const { selectedMonth, monthSummary, sixMonthsHistory } = props;
   const { hideValues, handleOpenCreateGoalModal, handleOpenEditGoalModal, primaryGoal } = wb;
   return (
-    <div className="space-y-6">
+    <div className="fm-sections">
       <PageHeading title="Visão geral">
         <span className="fm-muted">{MONTH_NAMES_PT[selectedMonth - 1]} de {props.selectedYear}</span>
       </PageHeading>
@@ -24,7 +24,7 @@ export function OverviewTab() {
         <OverviewKpiCards />
       </div>
             {/* Destaque: Meta de Carteira & Linha de Base Estática */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+            <div className="fm-card-grid grid-cols-1 lg:grid-cols-12">
               {/* Meta de Carteira (RF-20 & RF-21) */}
               <div className="lg:col-span-7 fm-panel p-4 sm:p-6 flex flex-col min-w-0">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
@@ -39,7 +39,7 @@ export function OverviewTab() {
                   </div>
                 </div>
                 {primaryGoal ? (
-                  <div className="mt-5 sm:mt-6 space-y-4">
+                  <div className="mt-4 sm:mt-6 space-y-4">
                     <div className="fm-metrics">
                       <div className="min-w-0">
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
@@ -119,7 +119,7 @@ export function OverviewTab() {
               <MonthHighlightsCard />
             </div>
             {/* Gráficos: Fluxo de Caixa 6 Meses & Distribuição por Categoria */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+            <div className="fm-card-grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-7 fm-panel p-4 sm:p-6 min-w-0">
                 <div className="mb-4">
                   <h3 className="text-base font-semibold">Últimos seis meses</h3>

@@ -19,7 +19,7 @@ export function ConfirmDeleteModal() {
       title={pendingDelete?.title || 'Confirmar Exclusão'}
       description="Por segurança, confirme antes de remover este item."
       footer={
-        <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 sm:gap-3">
           <Button
             variant="secondary"
             type="button"
@@ -44,7 +44,7 @@ export function ConfirmDeleteModal() {
     >
       {pendingDelete && (
         <div className="space-y-4">
-          <div className="flex items-start gap-3.5 rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/35 p-4">
+          <div className="flex items-start gap-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/35 p-4">
             <div className="h-10 w-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <AlertTriangle className="h-5 w-5" />
             </div>

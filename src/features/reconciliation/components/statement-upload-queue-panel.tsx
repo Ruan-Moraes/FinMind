@@ -55,7 +55,7 @@ export function StatementUploadQueuePanel(props: {
         </li>
       ))}
     </ol>
-    <div className="grid lg:grid-cols-[1.4fr_1fr] gap-5 lg:gap-8 items-center">
+    <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4 lg:gap-6 items-center">
       <div className="min-w-0">
         <div onDragOver={event => { event.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
@@ -67,7 +67,7 @@ export function StatementUploadQueuePanel(props: {
             input.files = event.dataTransfer.files;
             input.dispatchEvent(new Event('change', { bubbles: true }));
           }}
-          className={'flex flex-col items-center text-center border-2 border-dashed rounded-2xl px-3 py-5 sm:py-8 gap-3 ' +
+          className={'flex flex-col items-center text-center border-2 border-dashed rounded-2xl px-4 py-4 sm:py-8 gap-3 ' +
             (dragging ? 'border-indigo-500 bg-indigo-100 dark:bg-indigo-950' : 'border-indigo-200 dark:border-indigo-400/40 bg-indigo-50/50 dark:bg-indigo-400/5')}>
           <Upload className="size-10 p-2 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300" />
           <div>
@@ -120,7 +120,7 @@ export function StatementUploadQueuePanel(props: {
     </div>
       {showManualTextPanel && (
         <div className="min-w-0 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
               Cole as linhas do extrato </span>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
@@ -162,7 +162,7 @@ export function StatementUploadQueuePanel(props: {
                 <Sparkles className="h-4 w-4 shrink-0" />
                 Analisar extratos ({queuedFiles.length}) </Button>
             </div> </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {queuedFiles.map((file) => ( <div key={file.fileId}
                 className={`rounded-xl border p-3 flex items-center justify-between gap-3 ${
                   file.progressState === 'ERROR'
@@ -209,7 +209,7 @@ export function StatementUploadQueuePanel(props: {
             Analisar extrato </Button> </div>
       )}
       {reconcileBanner && ( <div role="status"
-          className={`rounded-xl p-4 text-xs font-medium border flex items-start gap-2.5 ${
+          className={`rounded-xl p-4 text-xs font-medium border flex items-start gap-3 ${
             reconcileBanner.type === 'success'
               ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
               : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'

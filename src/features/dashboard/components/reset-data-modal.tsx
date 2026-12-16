@@ -46,7 +46,7 @@ export function ResetDataModal() {
       }
       footer={
         resetStep === 1 ? (
-          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 sm:gap-3">
             <Button variant="secondary" onClick={closeModal} className="w-full sm:w-auto">
               Cancelar
             </Button>
@@ -55,7 +55,7 @@ export function ResetDataModal() {
             </Button>
           </div>
         ) : (
-          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
             <Button
               variant="secondary"
               onClick={() => setResetStep(1)}
@@ -110,7 +110,7 @@ export function ResetDataModal() {
         )}
         {resetStep === 1 ? (
           <form id="form-reset-step-1" onSubmit={handleAdvanceToResetStep2} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setResetScope('VALUES_ONLY')}

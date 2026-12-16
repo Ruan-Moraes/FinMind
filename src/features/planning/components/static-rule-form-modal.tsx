@@ -49,7 +49,7 @@ export function StaticRuleFormModal() {
       >
         <form id="form-static-rule" onSubmit={handleSaveStaticRule} className="space-y-4">
           {/* Atalhos Rápidos com Ícones */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="text-[12px] font-medium text-slate-500 dark:text-zinc-400 block">
               Preencher com um modelo
             </span>
@@ -98,7 +98,7 @@ export function StaticRuleFormModal() {
             />
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
                 Tipo do Compromisso
               </label>
@@ -129,7 +129,7 @@ export function StaticRuleFormModal() {
                 </button>
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300 block">
                 Natureza
               </label>
@@ -188,7 +188,7 @@ export function StaticRuleFormModal() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label className="text-[13px] font-medium text-slate-700 dark:text-zinc-300">
                   Categoria

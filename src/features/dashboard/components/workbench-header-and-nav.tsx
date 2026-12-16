@@ -27,7 +27,7 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
-        <div className="w-full px-3.5 sm:px-8 py-2 grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:items-center lg:justify-between gap-x-2 gap-y-2 min-h-14 sm:min-h-16">
+        <div className="w-full fm-gutter py-2 grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:items-center lg:justify-between gap-x-2 gap-y-2 min-h-14 sm:min-h-16">
           <div className="col-start-1 row-start-1 flex items-center min-w-0 lg:order-1 lg:flex-1">
             <Brand compact />
           </div>
@@ -133,7 +133,7 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
           </div>
 
           {/* Ações Rápidas (Privacidade, Tema, Configurações, Novo Lançamento) */}
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-0.5 sm:gap-2 min-w-0 shrink-0 lg:order-4">
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1 sm:gap-2 min-w-0 shrink-0 lg:order-4">
             <div ref={chatRef} />
             <Button
               variant="ghost"
@@ -198,7 +198,7 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
           { id: 'ai', label: 'Copiloto IA', icon: Sparkles, name: 'Copiloto IA' },
         ].map(({ id, label, icon: Icon, name, group }) => (
           <React.Fragment key={id}>
-            {group && <span className="hidden xl:block text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400 px-3 pb-2 mt-6 first:mt-0">{group}</span>}
+            {group && <span className="hidden xl:block text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400 shrink-0 px-3 pb-1 mt-5 first:mt-0">{group}</span>}
             <button type="button" data-agent-id={`nav.tab.${id}`} aria-label={label} title={label}
               aria-current={parentTab(activeTab) === id ? 'page' : undefined}
               onClick={() => setActiveTab(id as ActiveTab)}>

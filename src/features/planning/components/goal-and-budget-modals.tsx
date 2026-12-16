@@ -60,7 +60,7 @@ export function GoalAndBudgetModals() {
         }
       >
         <form id="form-portfolio-goal" onSubmit={handleSavePortfolioGoal} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="text-[12px] font-medium text-slate-500 dark:text-zinc-400 block">
               Sugestões de metas
             </span>
@@ -190,7 +190,7 @@ export function GoalAndBudgetModals() {
                       key={c.id}
                       type="button"
                       onClick={() => setBudgetCatId(c.id)}
-                      className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all ${
+                      className={`p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
                         selected
                           ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/40'
                           : 'border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950 hover:border-slate-300'

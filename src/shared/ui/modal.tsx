@@ -107,11 +107,11 @@ export function Modal({
         className={`w-full ${widthMap[maxWidth]} rounded-t-3xl sm:rounded-2xl border-t sm:border border-slate-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-50 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] sm:max-h-[min(90dvh,calc(100dvh-3rem))]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex sm:hidden justify-center pt-2.5 pb-1 shrink-0 touch-none">
+        <div className="flex sm:hidden justify-center pt-3 pb-1 shrink-0 touch-none">
           <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3 sm:py-5 border-b border-slate-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 shrink-0">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 shrink-0">
           <div className="space-y-1 min-w-0 break-words">
             <h2
               id={titleId}
@@ -130,16 +130,16 @@ export function Modal({
             size="icon"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl text-slate-600 hover:text-slate-700 dark:text-zinc-300 dark:hover:text-zinc-100 -mr-1.5 shrink-0"
+            className="h-10 w-10 sm:h-9 sm:w-9 rounded-xl text-slate-600 hover:text-slate-700 dark:text-zinc-300 dark:hover:text-zinc-100 -mr-1 shrink-0"
           >
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div data-agent-modal-body="true" className="px-4 sm:px-7 py-4 sm:py-5 min-h-0 overflow-y-auto overscroll-contain space-y-4 flex-auto min-w-0">{children}</div>
+        <div data-agent-modal-body="true" className="px-4 sm:px-6 py-4 sm:py-4 min-h-0 overflow-y-auto scroll-py-4 overscroll-contain space-y-4 flex-auto min-w-0">{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 px-4 sm:px-7 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/70 dark:bg-zinc-950/60 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/70 dark:bg-zinc-950/60 shrink-0">
             {footer}
           </div>
         )}

@@ -126,13 +126,23 @@ html[data-scroll-locked] body {
 }
 
 @layer components {
+  /* Page sections, card grids and gutters use the same scale across tabs. */
+  .fm-gutter {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  .fm-sections {
+    @apply flex flex-col gap-4 sm:gap-6;
+  }
+  .fm-card-grid {
+    @apply grid gap-3 sm:gap-4;
+  }
   .fm-navigation {
-    @apply hidden sm:grid grid-cols-9 items-center gap-1 px-2 py-1.5 bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800;
-    @apply xl:fixed xl:left-0 xl:bottom-0 xl:w-52 xl:block xl:border-b-0 xl:border-r xl:overflow-y-auto xl:px-3 xl:py-7;
+    @apply hidden sm:grid grid-cols-9 items-center gap-1 px-2 py-2 bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800;
+    @apply xl:fixed xl:left-0 xl:bottom-0 xl:w-52 xl:flex xl:flex-col xl:items-stretch xl:border-b-0 xl:border-r xl:overflow-y-auto xl:px-3 xl:py-6;
     top: calc(4rem + env(safe-area-inset-top));
   }
   .fm-navigation button {
-    @apply flex w-full flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 py-2 xl:py-2.5 xl:px-3 xl:justify-start rounded-xl text-[11px] md:text-xs lg:text-sm font-medium text-slate-600 dark:text-zinc-300 transition-colors;
+    @apply flex w-full shrink-0 flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 py-2 xl:min-h-11 xl:px-3 xl:justify-start rounded-xl text-[11px] md:text-xs lg:text-sm font-medium text-slate-600 dark:text-zinc-300 transition-colors;
   }
   .fm-navigation button:hover {
     @apply bg-slate-100 dark:bg-zinc-900;
@@ -152,7 +162,7 @@ html[data-scroll-locked] body {
     @apply border-t border-slate-200 dark:border-zinc-700/70 pt-4;
   }
   .fm-metrics {
-    @apply grid gap-x-5 gap-y-2 text-sm tabular-nums;
+    @apply grid gap-x-4 gap-y-2 text-sm tabular-nums;
     container-type: inline-size;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

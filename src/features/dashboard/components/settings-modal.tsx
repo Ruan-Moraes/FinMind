@@ -64,7 +64,7 @@ export function SettingsModal() {
               <LogOut className="h-4 w-4 shrink-0" />
               {logout === 'pending' ? 'Saindo…' : <><span className="sm:hidden">Sair</span><span className="hidden sm:inline">Encerrar Sessão</span></>}
             </Button>
-            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 flex-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 flex-1">
               <Button variant="secondary" size="md" onClick={closeModal} className="hidden sm:inline-flex">
                 Cancelar
               </Button>
