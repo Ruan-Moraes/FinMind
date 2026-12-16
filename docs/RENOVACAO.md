@@ -2,6 +2,10 @@
 
 Na aba **Bens**, selecione **Adicionar bem**. Informe o preço de um equivalente de hoje e o prazo restante. Para um computador modular, agrupe as peças em “Computador” e cadastre apenas custos que não se sobreponham. Use **Aplicar à simulação** para comparar cenários. **Salvar plano** confirma todas as alterações. Ao sair da aba, o rascunho é descartado.
 
+## Cadastro com valores ocultos
+
+O botão **Adicionar bem** continua disponível com o modo de privacidade ativo, inclusive no primeiro acesso. No celular, com bens já cadastrados, procure **Novo**. O formulário mostra os dados digitados e mantém as projeções ocultas. Use **Aplicar à simulação** e **Salvar plano** para concluir. Para revisar valores, alterar a verba, editar bens existentes ou registrar uma troca, selecione **Mostrar valores** no cabeçalho.
+
 ## O que entra no cálculo
 
 - A vida útil é uma referência para o ciclo seguinte. O prazo conta desde o início do planejamento daquele ciclo. O mês atual é o de São Paulo, mesmo ao consultar um extrato antigo.

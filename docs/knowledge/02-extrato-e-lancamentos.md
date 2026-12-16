@@ -1,7 +1,7 @@
 ---
 docId: transactions-and-ledger
 module: transactions
-version: 1.3.0
+version: 2.0.0
 screens: ["transactions", "modal:TX"]
 relatedTools: ["navigate_to_section", "apply_transaction_filters", "query_expenses_and_transactions", "create_transaction", "guide_feature_workflow", "capture_annotated_screen", "update_transaction", "delete_transaction", "query_categories", "categorize_transactions"]
 tags: ["extrato", "lancamento", "transacao", "despesa", "receita", "transferencia", "parcelamento", "filtro", "comprovante"]
@@ -10,8 +10,8 @@ tags: ["extrato", "lancamento", "transacao", "despesa", "receita", "transferenci
 # Extrato, Lançamentos e Comprovantes
 
 ## Onde encontrar
-- Aba **Extrato & Comprovantes** (`nav.tab.transactions`) para listar, buscar, filtrar, editar, marcar como pago/pendente, anexar comprovantes ou excluir lançamentos do mês vigente.
-- Botão global **Novo Lançamento** (`header.btn.newTx`) no cabeçalho ou dentro da aba de Extrato para abrir o modal de lançamento (`modal:TX`).
+- Aba **Extrato → Lançamentos** (`nav.tab.transactions`) para listar, buscar, filtrar, editar, marcar como pago/pendente, anexar comprovantes ou excluir lançamentos do mês vigente.
+- Botão global **Novo Lançamento** (`header.btn.newTx`) no cabeçalho ou **Lançar** no rodapé do celular para abrir o modal de lançamento (`modal:TX`).
 
 ## Filtros Disponíveis no Extrato
 - No celular, use **Filtros** ao lado da busca para escolher tipo, natureza e categoria. O número no botão indica quantos desses filtros estão ativos. **Limpar filtros** também limpa a busca.

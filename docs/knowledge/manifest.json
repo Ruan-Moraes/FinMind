@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "kbVersion": "2026.11.7",
+  "kbVersion": "2026.12.16",
   "description": "Base de conhecimento funcional modular e versionada do FinMind para o Agente IA Autônomo",
   "documents": [
     "00-sistema-e-regras-globais.md",
@@ -13,6 +13,19 @@
     "07-copiloto-ia-e-conciliacao.md",
     "08-configuracoes-feriados-backup.md",
     "09-erros-limites-e-recuperacao.md",
-    "10-capacidades-e-limites-do-agente.md"
+    "10-capacidades-e-limites-do-agente.md",
+    "11-renovacao-de-bens.md",
+    "12-importacao-e-conciliacao.md",
+    "13-conexoes-e-modelos.md",
+    "14-diagnosticos.md",
+    "15-atividade-e-desfazer.md",
+    "16-voz-e-transcricao.md",
+    "17-acesso-e-sessao.md",
+    "18-exportacao-e-restauracao.md",
+    "19-receitas-e-gastos-fixos.md",
+    "20-categorias.md",
+    "21-limites-mensais.md",
+    "22-cartoes-e-faturas.md",
+    "23-metas-por-data.md"
   ]
 }

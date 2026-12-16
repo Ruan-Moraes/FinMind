@@ -42,7 +42,7 @@ export function RenewalPanel() {
     } finally { busy(false); }
   }
   const first = rows[0];
-  const add = !wb.hideValues && <Button data-agent-id="renewals.btn.create" aria-label="Adicionar bem" disabled={pending} onClick={() => edit({ initial: blank(now) })}
+  const add = <Button data-agent-id="renewals.btn.create" aria-label="Adicionar bem" disabled={pending} onClick={() => edit({ initial: blank(now) })}
     className="max-sm:!px-3 !bg-indigo-600 hover:!bg-indigo-500 !text-white">
     <Plus className="size-4" /><span className={first ? "hidden sm:inline" : ""}>Adicionar bem</span>{first && <span className="sm:hidden">Novo</span>}</Button>;
   return <section aria-label="Renovação patrimonial"
@@ -51,7 +51,7 @@ export function RenewalPanel() {
       <h1 className="text-xl sm:text-3xl font-semibold tracking-tight">Renovação de bens</h1>
       {first && add}
     </div>
-    {wb.hideValues && <p>Exiba os valores para editar o plano.</p>}
+    {first && wb.hideValues && <p className="fm-muted">Para ajustar a verba ou editar bens existentes, use o olho no cabeçalho.</p>}
     {!first ? <div className="rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 sm:p-12 text-center">
       <div className="mx-auto size-16 rounded-2xl grid place-items-center bg-indigo-100 dark:bg-indigo-400/10">
         <Boxes className="size-8 text-indigo-600 dark:text-indigo-300" /></div>
@@ -99,9 +99,9 @@ export function RenewalPanel() {
       </div>
       {immediate > 0 && <p className="text-amber-700 dark:text-amber-300">Além do aporte mensal, faltam {money(immediate)} para trocas já vencidas ou deste mês.</p>}
     </>}
-    {editing && !wb.hideValues && <Editor editing={editing} plan={plan} now={now}
+    {editing && (!wb.hideValues || !plan.assets.some(asset => asset.id === editing.initial.id)) && <Editor editing={editing} plan={plan} now={now}
       cancel={() => edit(undefined)} apply={p => { setDraft(p); edit(undefined); window.scrollTo(0, 0); }} />}
-    {draft && !editing && !wb.hideValues && <div className="flex flex-wrap items-center gap-2 bg-indigo-50 dark:bg-indigo-400/10 p-3 rounded-2xl">
+    {draft && !editing && <div className="flex flex-wrap items-center gap-2 bg-indigo-50 dark:bg-indigo-400/10 p-3 rounded-2xl">
       <span className="text-indigo-700 dark:text-indigo-200 mr-auto">Simulação não salva</span>
       <Button onClick={save} isLoading={pending} disabled={(plan.budget ?? 0) < 0}>Salvar plano</Button>
       <Button variant="ghost" disabled={pending} onClick={() => { setDraft(undefined); setBudgetText(undefined); warn(''); }}>Descartar</Button>

@@ -1,23 +1,15 @@
 ---
 docId: goals-and-static-rules
 module: goals
-version: 1.5.0
-screens: ["goals", "fixed", "budgets", "categories", "modal:GOAL", "modal:STATIC_RULE", "modal:BUDGET", "modal:CATEGORY"]
-relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "upsert_portfolio_goal", "delete_portfolio_goal", "upsert_static_rule", "upsert_category", "categorize_transactions", "upsert_budget", "delete_budget", "delete_static_rule", "set_static_rule_month", "query_budgets", "query_static_rules", "query_categories", "query_portfolio_goals", "delete_category"]
-tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo estatico", "ganho estatico", "dia util", "orcamento", "limite de gasto", "categoria", "categorias de gastos"]
+version: 2.0.0
+screens: ["goals", "modal:GOAL"]
+relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_portfolio_goals", "upsert_portfolio_goal", "delete_portfolio_goal"]
+tags: ["meta", "objetivo", "carteira", "patrimônio", "metas juntas", "simulador"]
 ---
 
-# Metas de Carteira, Custos Estáticos, Orçamentos e Categorias
+# Metas de carteira e simulação conjunta
 
-## Onde encontrar
-- Abra Metas (`nav.tab.goals`) para acompanhar objetivos, Fixos (`nav.tab.fixed`) para gerenciar recorrências ou Limites (`nav.tab.budgets`) para definir o orçamento.
-- Use Extrato → Categorias (`nav.tab.categories`) para editar categorias.
-  1. **Metas de Carteira & Patrimônio** (`goals.section.goals`) + **Metas Juntas** (`goals.section.combined`) — botão `goals.btn.create`, modal `GOAL`.
-  2. **Custos Estáticos & Ganhos Estáticos (Linha de Base Fixa)** (`goals.section.staticRules`, tabela `goals.table.staticRules`) — botões `goals.btn.createIncomeRule` e `goals.btn.createExpenseRule`, modal `STATIC_RULE`.
-  3. **Limites de Gastos por Categoria (Orçamentos Mensais)** (`goals.section.budgets`) — botão `goals.btn.createBudget` (`Definir limite`), modal `BUDGET`.
-  4. **Categorias de Gastos & Ganhos (Editáveis)** (`goals.section.categories`) — botões `goals.btn.createExpenseCategory` (`Despesa`), `goals.btn.createIncomeCategory` (`Receita`) e `goals.btn.createCategory` (`+ Nova Categoria`), modal `CATEGORY`.
-
-## Fluxo: Cadastrar ou Alterar Meta de Carteira (`modal:GOAL`)
+## Cadastrar ou editar uma meta de carteira
 1. Navegar até `nav.tab.goals`.
 2. Clicar em **Nova meta** (`goals.btn.create`) para nova meta, ou no ícone de lápis em um card de meta existente para editar.
 3. Preencher:
@@ -27,37 +19,10 @@ tags: ["meta", "carteira", "patrimonio", "metas juntas", "simulador", "custo est
    - **Observações** (`modal.goal.input.notes`, opcional).
 4. Clicar em **Salvar Meta** (`modal.goal.btn.submit`).
 
-## Fluxo: Custos e Ganhos Estáticos com Dia Útil (`modal:STATIC_RULE`)
-- Em **Fixos**, escolha **Receita fixa** ou **Gasto fixo** para cadastrar uma regra mensal (`modal.staticRule.input.description`, `modal.staticRule.input.amount`).
-- **Custo fixo no cartão:** um custo estático pode ser vinculado a um cartão de crédito (ex.: assinaturas cobradas no cartão); enquanto não for lançado no mês, ele é somado ao limite usado daquele cartão.
-- No campo de vencimento/recebimento, suporta **Dia Fixo** (1 a 31) ou **Dia Útil** (1 a 23, ex.: 5º dia útil), com opção **Regra CLT (considerar sábado como dia útil)** e prévia em tempo real considerando os feriados configurados em Configurações.
-- **Menu contextual (`⋯`) por regra fixa:** Cada item na tabela **Regras Fixas Mensais** possui um menu `⋯` organizado em *Apenas neste mês* (**Ajustar valor neste mês**, **Pular neste mês / Reativar neste mês**) e *Regra mensal fixa* (**Editar regra fixa**, **Excluir regra**).
-- **Ajuste de valor em mês específico (`monthlyOverrides`):** Também pode ser feito clicando diretamente no valor da linha, alterando o valor apenas daquele mês sem afetar os próximos meses (com opção de restaurar ao valor base).
-- **Pular mês com Desfazer (`skippedMonths`):** Qualquer regra fixa pode ser pulada em um mês específico, exibindo um banner imediato de confirmação com botão **Desfazer** em 1 clique. A regra deixa de compor os custos/ganhos estáticos, a margem livre e o ritmo das metas apenas naquele mês e volta automaticamente a contar no mês seguinte.
-
-## Fluxo: Categorias de Gastos e Ganhos (`modal:CATEGORY`)
-1. Abra Extrato → Categorias (`nav.tab.categories`).
-2. Clicar em **Despesa** (`goals.btn.createExpenseCategory`) ou **Receita** (`goals.btn.createIncomeCategory`) — ou clicar no ícone de lápis em um card de categoria existente para editar.
-3. No modal **Nova Categoria** (`openModalType: "CATEGORY"`), preencher:
-   - **Nome da Categoria** (`modal.category.input.name`): ex. Alimentação, Transporte, Assinaturas.
-   - **Tipo da Categoria** (`modal.category.section.type`): **Despesa** ou **Receita**.
-   - **Natureza Padrão** (`modal.category.section.nature`): **Variável** ou **Fixo / Estático**.
-   - **Ícone da Categoria** (`modal.category.section.icon`) e **Cor da Categoria** (`modal.category.section.color`).
-4. Clicar em **Criar Categoria** (`modal.category.btn.submit`).
-
-## Fluxo: Limites de Gastos / Orçamentos por Categoria (`modal:BUDGET`)
-1. Abra Metas → Limites (`nav.tab.budgets`).
-2. Clicar em **Definir limite** (`goals.btn.createBudget`) para abrir o modal (`openModalType: "BUDGET"`).
-3. Selecionar a categoria de despesa (`modal.budget.section.category`), informar o **Teto Máximo no Mês (R$)** (`modal.budget.input.limit`) e clicar em **Salvar Limite** (`modal.budget.btn.submit`).
-4. O sistema exibe alertas visuais automáticos em 70% (Atenção) e 90%+ (Crítico).
-
-## Regras de Negócio
+## Simular todas as metas juntas
+Abra **Simular receitas e gastos** quando houver uma meta ou **Simular todas as metas juntas** quando houver várias. Compare o ritmo necessário com a sobra mensal. Teste mudanças nas receitas e despesas. A simulação não movimenta dinheiro.
 - O cálculo de previsão das metas prioriza o ritmo da linha de base estática (`Ganhos Estáticos - Custos Estáticos`); caso não existam regras, utiliza a média do extrato.
-- **Meta Fictícia (Com Previsão de Valor):** Quando existem itens cadastrados na aba **Previsão de Valor** (`Vou Ganhar` / `Provável Gasto`), cada meta individual e o painel **Metas Juntas** exibem automaticamente um cenário simulado mês a mês mostrando o novo tempo estimado para alcançar as metas considerando essas entradas e saídas futuras. Quando não há previsões cadastradas, o sistema exibe apenas a meta normal.
-- Orçamentos (`Budget`) têm chave única por `(categoria, mês, ano)`; salvar para a mesma categoria atualiza o teto existente.
+- Com itens em **Previsão**, a simulação também considera ganhos e gastos previstos. Para verificar um saldo em um dia específico, use **Previsão → Metas por data**. Para substituições recorrentes, use **Bens**.
 
-## O que o Agente IA pode fazer aqui
+## Alterar uma meta pelo Copiloto
 - **Metas:** criar, alterar (informando o nome da meta existente; só os campos citados mudam) e excluir. Se a meta citada não for encontrada ou houver mais de uma parecida, o agente pergunta em vez de criar ou excluir por engano.
-- **Regras fixas:** criar, **editar** (informando a descrição atual em `matchDescription`; dia, tipo de dia, conta, categoria e cartão não citados são mantidos), vincular ao cartão (`cardName`) ou desvincular (`removeCard`), excluir, e ações pontuais por mês: **pular**, **reativar**, **ajustar valor só naquele mês** e **voltar ao valor base** (`set_static_rule_month`). Criar uma regra com a mesma descrição de outra existente é recusado para evitar duplicidade. Dia útil vai de 1º a 23º.
-- **Orçamentos:** definir, alterar e remover o limite de uma categoria de despesa (`upsert_budget`, `delete_budget`); consultar consumo, saldo restante e status (OK, ATENÇÃO ≥70%, CRÍTICO ≥90%, ESTOURADO) com `query_budgets`.
-- **Categorias:** criar/editar, **excluir** (`delete_category`: os lançamentos e regras ficam sem categoria e os limites dela são removidos; o cartão mostra o impacto e o Desfazer religa tudo) e classificar lançamentos em lote (com aprendizado para próximas importações).

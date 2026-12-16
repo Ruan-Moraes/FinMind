@@ -1,28 +1,19 @@
 ---
 docId: ai-copilot-and-reconciliation
 module: ai
-version: 1.4.0
-screens: ["ai", "reports", "providers", "audit", "import", "modal:SANITY_CHECK"]
-relatedTools: ["navigate_to_section", "generate_financial_report", "query_health_reports", "guide_feature_workflow", "capture_annotated_screen"]
-tags: ["ia", "copiloto", "provedor", "openai", "gemini", "claude", "api key", "chave", "modelo", "extrato", "conciliacao", "diagnostico", "relatorio"]
+version: 2.0.0
+screens: ["ai"]
+relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "render_visual_content", "search_financial_history"]
+tags: ["copiloto", "chat", "conversa", "histórico de mensagens", "assistente", "rascunho"]
 ---
 
-# Copiloto IA, Conciliação de Extratos e Diagnósticos
+# Conversa com o Copiloto IA
 
-## Onde encontrar
-- Abra o Copiloto IA (`nav.tab.ai`) para conversar. O botão no cabeçalho (`agent.btn.toggleChat`) abre a mesma conversa nas outras telas.
-- Selecione Diagnóstico (`nav.tab.reports`), Conexões (`nav.tab.providers`) ou Atividade (`nav.tab.audit`) conforme a tarefa.
-- Para importar, abra Importar extratos (`nav.tab.import`) no menu Mais ou use Importar na tela Extrato.
+## Abrir o chat e continuar uma conversa
+Abra **Copiloto IA → Conversa** (`nav.tab.ai`) ou o assistente no cabeçalho (`agent.btn.toggleChat`). No celular, use **Mais → Copiloto IA**. A conversa pode ser retomada depois de consultar outra tela. Use **Nova conversa** para iniciar outro assunto. Em **Histórico de conversas**, selecione uma conversa para reabrir ou escolha quais deseja excluir.
 
-## Operações
-1. **Conector de Provedores IA (`ai.panel.providers`):** Autenticação exclusiva por **Chave de API (API Key)** para OpenAI, Google Gemini e Anthropic Claude, com descoberta dinâmica real dos modelos diretamente nos endpoints oficiais (**Atualizar**), seleção global de modelo (`header.model.selector`) e teste real no **Console Sanity Check**. Chaves são criptografadas com AES-256-GCM e nunca retornam em claro.
-2. **Importação & Conciliação Inteligente de Extratos (`ai.panel.reconciliation`):**
-   - Suporta upload múltiplo de **CSV, OFX, XLSX, PDF e TXT** ou colar texto.
-   - Etapas: 1) Envio -> 2) Revisão Humana & Classificação Semântica (com memória de aprendizado) -> 3) Commit Atômico no Banco -> 4) Histórico com detecção de duplicados, paginação e reversão controlada.
-3. **Diagnóstico de Status Financeiro & Plano de Ação IA (`ai.panel.healthReports`):**
-   - Botão **Gerar diagnóstico** (`ai.btn.generateHealth`) gera e salva pareceres com nota de saúde financeira (0–100), pontos fortes, riscos e plano de ação.
-   - Possui busca por texto, filtro por **data inicial e final**, faixa de nota (`Saudável`, `Atenção`, `Crítico`), provedor, ordenação e paginação (4 por página).
+## Pedir ajuda sobre uma tela
+Pergunte como executar uma tarefa ou peça uma captura anotada. Para uma consulta financeira, informe o período e, se necessário, a conta ou categoria. O chat pode exibir tabelas e gráficos com dados consultados. Revise propostas antes de confirmar alterações. Confira o resultado em **Atividade**.
 
-## Histórico de ações do Agente
-- Em **Copiloto IA → Atividade** (`ai.panel.auditLog`) há o **Histórico de ações do Agente IA** com as últimas 20 ações (planejadas, executadas, canceladas, falhas e desfeitas).
-- O agente **lê** os diagnósticos salvos do painel (`query_health_reports`: nota, faixa, riscos e plano de ação), mas **não gera nem exclui** diagnósticos salvos. Para uma análise nova no chat ele usa `generate_financial_report`, que não é salva no painel.
+## Onde fazer outras tarefas
+Use **Conexões** para configurar o provedor e **Diagnóstico** para gerar um relatório salvo. Para conciliar arquivos bancários, abra **Importar** no menu principal ou no Extrato. Para ditar uma pergunta, use o microfone no campo de mensagem.

@@ -1,7 +1,7 @@
 ---
 docId: agent-capabilities-and-limits
 module: system
-version: 1.2.0
+version: 2.0.0
 screens: ["overview", "ai", "comparison", "goals", "forecast", "accounts", "transactions"]
 relatedTools: ["query_financial_overview", "query_portfolio_goals", "query_expenses_and_transactions", "query_budgets", "query_static_rules", "query_credit_card_invoices", "query_categories", "query_health_reports", "compare_financial_periods", "query_forecasts_and_simulations", "search_financial_history", "generate_financial_report", "render_visual_content", "guide_feature_workflow", "capture_annotated_screen", "navigate_to_section"]
 tags: ["agente", "capacidades", "limites", "ferramentas", "o que a ia faz", "nao consigo", "limitacao", "desfazer", "confirmacao", "sem chave", "modo local"]
@@ -42,6 +42,7 @@ Sem provedor de IA conectado, o agente só: conversa de forma simples, navega en
 - Gerar ou excluir os diagnósticos salvos do painel de saúde financeira (ele apenas os lê).
 - Mudar os seletores de período A/B do Comparativo (ele consulta qualquer período por conta própria).
 - Anexar comprovantes a lançamentos.
+- Salvar planos de renovação, adicionar bens ou registrar trocas. Essas ações ficam em **Bens**. Projeções já sincronizadas podem aparecer na busca financeira.
 
 ## Como o agente evita erro
 - Nome de conta, cartão, categoria, meta, regra ou previsão inexistente ou ambíguo → **não prepara nada** e mostra a mensagem com as opções encontradas.

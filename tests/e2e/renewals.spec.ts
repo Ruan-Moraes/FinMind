@@ -42,3 +42,40 @@ test('simula, salva e reinicia o ciclo preservando a troca no celular', async ({
     await prisma.renewalPlan.deleteMany({ where:{ payload:{ contains:name } } });
   }
 });
+
+test('adiciona e salva um bem com valores ocultos sem revelar projeções', async ({ page }) => {
+  const name = 'Bem privado ' + crypto.randomUUID();
+  await page.goto('/?tela=renewals');
+  const panel = page.getByRole('region', { name: 'Renovação patrimonial' });
+  await expect(panel).toBeVisible();
+  test.skip(await panel.locator('article, details').count() > 0, 'Preserva plano existente');
+  const privacy = page.locator('[data-agent-id="header.btn.privacy"]');
+  const wasHidden = await privacy.getAttribute('title') === 'Mostrar valores';
+  if (!wasHidden) await privacy.click();
+  try {
+    await expect(privacy).toHaveAttribute('title', 'Mostrar valores');
+    const add = panel.getByRole('button', { name: 'Adicionar bem' });
+    await add.click();
+    await page.getByLabel('Bem ou componente').fill(name);
+    await page.getByLabel(/Preço equivalente/).fill('6000');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).not.toContainText('100,00');
+    await expect(dialog).not.toContainText('Todos os bens');
+    await dialog.getByRole('button', { name: 'Aplicar à simulação' }).click();
+    await panel.getByRole('button', { name: 'Salvar plano' }).click();
+    await expect(panel.getByText('Simulação não salva')).toHaveCount(0);
+    await page.reload();
+    await expect(panel.getByText(name).first()).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(privacy).toHaveAttribute('title', 'Mostrar valores');
+    await expect(panel).not.toContainText('100,00');
+    await panel.locator('summary').first().click();
+    await expect(panel.getByText('Editar / simular')).toHaveCount(0);
+    await add.click();
+    await expect(dialog.getByLabel('Bem ou componente')).toHaveValue('');
+    await page.keyboard.press('Escape');
+  } finally {
+    await prisma.renewalPlan.deleteMany({ where: { payload: { contains: name } } });
+    if (!wasHidden) await privacy.click();
+  }
+});

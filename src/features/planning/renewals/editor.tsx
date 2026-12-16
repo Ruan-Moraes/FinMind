@@ -11,7 +11,7 @@ export type Editing = { initial: Asset; previous?: Asset };
 export function Editor({ editing, plan, now, apply, cancel }: {
   editing: Editing; plan: Plan; now: number; apply: (p: Plan) => void; cancel: () => void;
 }) {
-  const { props: { accounts } } = useWorkbench();
+  const { props: { accounts }, wb: { hideValues } } = useWorkbench();
   const { initial, previous } = editing;
   const [a, set] = useState(initial);
   const [paid, setPaid] = useState(0);
@@ -39,12 +39,13 @@ export function Editor({ editing, plan, now, apply, cancel }: {
     footer={<div className="w-full space-y-3">
       <div aria-live="polite" className="flex justify-between items-center flex-wrap gap-1 text-sm">
         <span>Troca em {label(row.due)}</span>
-        <strong className="text-indigo-700 dark:text-indigo-300 text-lg">{brl(row.monthly)}/mês</strong>
+        <strong className="text-indigo-700 dark:text-indigo-300 text-lg">{brl(row.monthly, hideValues)}/mês</strong>
       </div>
       <Button type="submit" form="renewal-editor" className="w-full">
         {previous ? 'Incluir novo ciclo' : 'Aplicar à simulação'}
       </Button>
     </div>}>
+    {hideValues && <p className="fm-muted">Os dados que você digitar ficam visíveis neste formulário. Os saldos e as projeções continuam ocultos.</p>}
     <form id="renewal-editor" className="space-y-4 text-sm [&_label]:space-y-1 [&_label:not(.flex)]:block"
       onInvalidCapture={event => {
         const section = (event.target as HTMLElement).closest('details');
@@ -106,7 +107,7 @@ export function Editor({ editing, plan, now, apply, cancel }: {
           onChange={e => set({ ...a, group: e.target.value })} />
       </label>
     </details>
-    {a.price > 0 && <div className="rounded-xl bg-slate-50 dark:bg-zinc-800 p-3 space-y-1">
+    {!hideValues && a.price > 0 && <div className="rounded-xl bg-slate-50 dark:bg-zinc-800 p-3 space-y-1">
       <p>Preço previsto antes da revenda · {brl(row.gross)}</p>
       <p>Todos os bens · {brl(preview.monthly)}/mês</p>
       {row.short > 0 && <p>Faltarão {brl(row.short)} na troca deste bem.</p>}

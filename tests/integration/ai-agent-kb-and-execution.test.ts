@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
+import manifest from '../../docs/knowledge/manifest.json';
 import { prisma } from '@/shared/lib/prisma';
 import { syncSystemKnowledgeBase } from '@/features/ai-agent/knowledge/system-kb-sync';
 import { retrieveSystemKnowledge } from '@/features/ai-agent/knowledge/system-kb-retriever';
@@ -21,7 +22,7 @@ describe('Integração: RAG Documental do Sistema & Execução Autônoma com Ver
 
   it('sincroniza docs/knowledge incrementalmente e recupera seções relevantes via busca híbrida', async () => {
     const first = await syncSystemKnowledgeBase();
-    expect(first.totalDocs).toBeGreaterThanOrEqual(10);
+    expect(first.totalDocs).toBe(manifest.documents.length);
     expect(first.totalChunks).toBeGreaterThanOrEqual(20);
 
     // Segunda sincronização sem alterações não deve re-embedar nenhum chunk
@@ -41,6 +42,26 @@ describe('Integração: RAG Documental do Sistema & Execução Autônoma com Ver
       topK: 4,
     });
     expect(resHolidays.chunks.some((c) => c.docId === 'settings-holidays-and-backup')).toBe(true);
+  });
+
+  it.each([
+    ['Como adicionar um bem com valores ocultos?', 'asset-renewals'],
+    ['Como priorizar a troca de componentes do computador?', 'asset-renewals'],
+    ['Como reverter um lote de importação de extrato?', 'statement-import'],
+    ['Como validar uma chave de API do Gemini?', 'provider-connections'],
+    ['Onde consultar um diagnóstico de saúde financeira salvo?', 'health-reports'],
+    ['Como desfazer uma ação do Copiloto?', 'agent-activity'],
+    ['Como corrigir a transcrição de voz?', 'voice-input'],
+    ['Como restaurar um snapshot de backup?', 'backup-export'],
+    ['Como sair da sessão no celular?', 'access-session'],
+    ['Como pagar a fatura do cartão?', 'credit-cards'],
+    ['Como pular uma regra fixa neste mês?', 'monthly-rules'],
+    ['Como definir um limite mensal por categoria?', 'monthly-budgets'],
+    ['Como cadastrar uma categoria de despesa?', 'transaction-categories'],
+    ['Como criar uma meta de saldo por data?', 'balance-targets'],
+  ])('recupera o guia correto no contexto do chat para %s', async (query, docId) => {
+    const { chunks } = await retrieveSystemKnowledge({ query, activeTab: 'ai', topK: 5 });
+    expect(chunks.map(chunk => chunk.docId)).toContain(docId);
   });
 
   it('prepara preview Antes->Depois, executa e verifica meta no banco, audita e desfaz via rollback', async () => {

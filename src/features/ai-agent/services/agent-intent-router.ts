@@ -124,6 +124,10 @@ export function detectDeterministicToolCall(
     );
 
   if (isGuideQuestion) {
+    if (/\b(adicionar|adiciono|cadastrar|cadastro|incluir|incluo|criar|crio)\b/.test(norm) &&
+      /\b(bem|bens|componente|renovacao patrimonial)\b/.test(norm)) {
+      return { name: 'guide_feature_workflow', args: { tab: 'renewals', topic: 'Adicionar bem', highlightTargetId: 'renewals.btn.create' } };
+    }
     if (/\b(feriado[s]?|estado[s]?|cidade[s]?|uf\b|dia util|dias uteis|configurac|ciclo mensal|tema|backup|snapshot|privacidad)/.test(norm)) {
       const settingsTopic = /\b(backup|snapshot)/.test(norm)
         ? 'Exportar e Restaurar Backup (Snapshot)'

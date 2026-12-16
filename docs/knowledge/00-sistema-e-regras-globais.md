@@ -1,7 +1,7 @@
 ---
 docId: system-global-rules
 module: system
-version: 1.2.0
+version: 2.0.0
 screens: ["overview", "ai", "comparison", "goals", "forecast", "accounts", "transactions"]
 relatedTools: ["navigate_to_section", "update_user_preferences", "capture_annotated_screen"]
 tags: ["sistema", "arquitetura", "regras", "seguranca", "privacidade", "permissoes", "moeda"]
@@ -10,12 +10,12 @@ tags: ["sistema", "arquitetura", "regras", "seguranca", "privacidade", "permisso
 # Sistema FinMind — Conceitos e Regras Globais
 
 ## Visão Geral e Propósito
-O FinMind é um sistema de gestão financeira pessoal focado em patrimônio consolidado, metas de carteira, controle de custos e ganhos estáticos (fixos), cartões de crédito, previsão de fluxo futuro e conciliação de extratos com apoio de IA.
+O FinMind é um sistema de gestão financeira pessoal focado em patrimônio consolidado, metas de carteira, controle de custos e ganhos estáticos (fixos), cartões de crédito, previsão de fluxo futuro renovação periódica de bens e conciliação de extratos com apoio de IA.
 
 ## Regras Globais de Negócio
 - **Valores monetários:** Todos os valores são armazenados em centavos inteiros no banco (`amountInCents`) e exibidos em Reais brasileiros (`R$ 1.234,56`).
 - **Isolamento de dados:** Toda consulta, criação, edição e exclusão é restrita ao usuário autenticado (`userId`).
-- **Modo Privacidade:** Quando ativado (`header.btn.privacy` ou em Configurações), todos os saldos e faturas são mascarados visualmente como `R$ ••••••`. Capturas de tela devem respeitar o Modo Privacidade.
+- **Modo Privacidade:** Quando ativado (`header.btn.privacy` ou em Configurações), os valores financeiros nos resumos são mascarados visualmente como `R$ ••••••`. Capturas de tela devem respeitar o Modo Privacidade.
 - **Ciclo Mensal Fiscal:** Definido em Configurações (`fiscalMonthStartDay`, dia 1 a 28). É um dia fixo de calendário que recorta o mês financeiro exibido no dashboard.
 - **Tema e Densidade:** Suporta Modo Escuro (`DARK`), Modo Claro (`LIGHT`) e Sistema (`SYSTEM`), além de densidade de tabelas Confortável ou Compacta.
 

@@ -102,12 +102,24 @@ export function buildRichGuidePlaybook(args: GuidePlaybookArgs): AgentVisualStep
     return steps;
   }
 
-  if (args.tab === 'ai') {
+  if (args.tab === 'renewals' && args.highlightTargetId === 'renewals.btn.create') {
+    return [
+      { id: 'renewals-tab', action: 'SWITCH_TAB', tab: 'renewals', targetId: 'nav.tab.renewals', caption: 'Abrindo Bens' },
+      {
+        id: 'renewals-add', action: 'HIGHLIGHT', targetId: 'renewals.btn.create',
+        caption: 'Adicionar bem', tooltipTitle: 'Planejar uma troca',
+        tooltipBody: 'Informe o preço equivalente e o prazo. Use Aplicar à simulação e depois Salvar plano. O cadastro funciona com os valores ocultos.',
+        tooltipPlacement: 'bottom', tone: 'indigo', persistCoachmark: true, pauseMs: 1600,
+      },
+    ];
+  }
+
+  if (args.tab === 'ai' || args.tab === 'providers') {
     const tabStep: AgentVisualStep = { id: 'ai-tab', action: 'SWITCH_TAB', tab: 'ai', targetId: 'nav.tab.ai', caption: 'Abrindo Copiloto IA' };
-    if (/(provedor|openai|gemini|claude|api key|chave|token|modelo|sanity)/.test(topicNorm)) {
+    if (args.tab === 'providers' || /(provedor|openai|gemini|claude|api key|chave|token|modelo|sanity)/.test(topicNorm)) {
       return [
-        tabStep,
-        { id: 'ai-prov', action: 'SCROLL_TO', targetId: 'ai.panel.providers', caption: 'Destacando Conector de Provedores IA', tooltipTitle: 'Configurar Provedores e Chaves de API', tooltipBody: 'Cole sua API Key da OpenAI, Google Gemini ou Anthropic Claude, clique em Atualizar para carregar os modelos reais e teste no Console Sanity Check.', tooltipPlacement: 'top', tone: 'indigo', persistCoachmark: true, pauseMs: 1700 },
+        { id: 'providers-tab', action: 'SWITCH_TAB', tab: 'providers', targetId: 'nav.tab.providers', caption: 'Abrindo Conexões' },
+        { id: 'ai-prov', action: 'SCROLL_TO', targetId: 'ai.panel.providers', caption: 'Destacando Conector de Provedores IA', tooltipTitle: 'Configurar Provedores e Chaves de API', tooltipBody: 'Informe a chave apenas no campo do provedor, clique em Validar e use Atualizar para consultar os modelos disponíveis.', tooltipPlacement: 'top', tone: 'indigo', persistCoachmark: true, pauseMs: 1700 },
       ];
     }
     return [tabStep];

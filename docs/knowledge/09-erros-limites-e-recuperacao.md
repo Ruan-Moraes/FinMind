@@ -1,7 +1,7 @@
 ---
 docId: errors-limits-and-recovery
 module: system
-version: 1.3.0
+version: 2.0.0
 screens: ["overview", "transactions", "goals", "accounts", "ai", "modal:SETTINGS"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow"]
 tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "duplicado"]
@@ -10,8 +10,8 @@ tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "d
 # Mensagens de Erro, Validações e Estratégias de Recuperação
 
 ## Validações Comuns de Formulários
-- **Valor inválido ou zerado:** Todo valor monetário deve ser maior que `R$ 0,00`. Aceita formato brasileiro (`1.500,50` ou `1500,50`).
-- **Transferência para mesma conta:** Conta de origem e destino devem ser distintas. Caso o usuário tenha apenas uma conta ativa, oriente a criar uma segunda conta em **Contas & Cartões**.
+- **Valor inválido ou zerado:** O valor de um lançamento deve ser maior que `R$ 0,00`. Aceita formato brasileiro (`1.500,50` ou `1500,50`).
+- **Transferência para mesma conta:** Conta de origem e destino devem ser distintas. Caso o usuário tenha apenas uma conta ativa, oriente a criar uma segunda conta em **Contas**.
 - **Dia de fechamento/vencimento:** Deve estar entre `1` e `31`. **Ciclo mensal:** entre `1` e `28`. Para dias úteis em regras estáticas, o limite é `1` a `23`.
 - **Ano de meta ou feriado:** Deve estar entre `2000` e `2100`.
 
@@ -26,4 +26,4 @@ tags: ["erro", "validacao", "recuperacao", "limite", "falha", "api", "chave", "d
 - **Lote parcial:** em um lote (várias ações num único cartão), as etapas que deram certo ficam salvas mesmo que outra falhe. O resultado mostra `✓`/`✗` por etapa e o botão **Desfazer** reverte as etapas concluídas.
 - Ações concluídas do agente podem ser revertidas pelo botão **Desfazer** usando o snapshot `beforeStateJson` da auditoria. Criações são removidas; edições são restauradas; **exclusões são recriadas** (mesmos dados, novo identificador interno). Se o item já tiver sido usado depois (por exemplo, uma conta que já recebeu lançamentos), o desfazer pode ser recusado com uma explicação.
 - Se o agente não encontrar a conta, cartão, categoria, meta ou lançamento citado, ou achar mais de um candidato, ele **não prepara nada** e mostra a mensagem com as opções encontradas para você especificar.
-- **Sem chave de API (modo local):** o agente só navega, guia, captura telas, aplica filtros, altera preferências, cria metas simples e faz análises locais. Para criar ou editar lançamentos, regras, orçamentos, contas e cartões, conecte um provedor em **Copiloto IA → Conexões → Conector de Provedores**.
+- **Sem chave de API (modo local):** o agente só navega, guia, captura telas, aplica filtros, altera preferências, cria metas simples e faz análises locais. Para criar ou editar lançamentos, regras, orçamentos, contas e cartões, conecte um provedor em **Copiloto IA → Conexões**.

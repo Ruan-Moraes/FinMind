@@ -185,6 +185,11 @@ describe('Agente IA Autônomo — Core (Chunker, Política de Risco, Roteamento 
     expect(accSteps.some((s) => s.targetId === 'modal.account.input.initialBalance')).toBe(true);
 
     const aiProvSteps = buildGuideSteps({ tab: 'ai', topic: 'Configurar chave de API da OpenAI' });
+    expect(aiProvSteps[0]).toMatchObject({ action: 'SWITCH_TAB', tab: 'providers' });
+    const add = detectDeterministicToolCall('Como adicionar um bem com os valores ocultos?', SAMPLE_UI_STATE);
+    expect(add?.args).toMatchObject({ tab: 'renewals', highlightTargetId: 'renewals.btn.create' });
+    const guide = buildGuideSteps({ tab: 'renewals', topic: 'Adicionar bem', highlightTargetId: 'renewals.btn.create' });
+    expect(guide[1]).toMatchObject({ action: 'HIGHLIGHT', targetId: 'renewals.btn.create' });
     expect(aiProvSteps.some((s) => s.targetId === 'ai.panel.providers')).toBe(true);
   });
 

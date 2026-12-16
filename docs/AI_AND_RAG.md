@@ -6,13 +6,13 @@
 
 ## 1. Onde a IA Atua na Aplicação
 
-A IA atua em **5 fluxos independentes**, todos com fallback seguro caso não haja chave externa configurada:
+A IA participa de cinco fluxos. A disponibilidade sem chave depende do recurso.
 
 ```mermaid
 flowchart TD
   User["Usuário no FinMind"]
 
-  subgraph F1["1. Agente IA no Chat Flutuante (Todas as Abas)"]
+  subgraph F1["1. Copiloto IA e chat no cabeçalho"]
     ChatUI["FloatingAiChatbot + Histórico Persistido"]
     Orch["agent-orchestrator.ts → agent-react-loop.ts"]
     Tools["Ferramentas reais (leitura, UI e mutações com confirmação)"]
@@ -20,7 +20,7 @@ flowchart TD
   end
 
   subgraph F2["2. Conciliação de Extratos Bancários"]
-    Upload["Upload CSV / OFX / XLSX / PDF / TXT ou Colar Texto"]
+    Upload["Upload CSV / OFX / QFX / XLS / XLSX / PDF / TXT ou Colar Texto"]
     Parsers["Parsers Multi-Formato (src/features/reconciliation/parsers/)"]
     RecPipe["ReconciliationPipeline + Memória de Aprendizado"]
     Upload --> Parsers --> RecPipe
@@ -60,6 +60,8 @@ Em `src/features/ai-copilot/rag/knowledge-builder.ts`, o FinMind converte os reg
 - **Regras Fixas (`RECURRENCE_RULE`)** — ganhos e custos estáticos mensais ativos.
 - **Metas de Carteira (`PORTFOLIO_GOAL`)** — valor alvo, prazo e observações.
 - **Orçamentos (`BUDGET`)** — teto mensal por categoria.
+
+- **Renovação de bens (`RENEWAL`)** — `renewal-docs.ts` gera um registro por bem salvo com prazo, alvo líquido, saldo reservado, aporte com manutenção, verba e falta estimada. O total do plano se repete em cada registro. Nunca some esses totais. Rascunhos locais ficam fora da busca.
 
 ### Como os Embeddings são gerados e salvos?
 
@@ -191,10 +193,21 @@ O FinMind evoluiu o assistente para um **Agente Autônomo Interativo** integrado
    - Suporte nativo a chamadas de ferramentas em **OpenAI**, **Google Gemini** e **Anthropic Claude**, com roteamento determinístico seguro de fallback.
 4. **Interação Visual Interrompível (`AgentVisualStage`):**
    - Cursor virtual com trajetória curva Bézier (`AiVirtualCursor`), destaque luminoso contextual (`AiElementSpotlight`), rolagem suave e pílula de controle (`Pausar` / `Parar Esc` + interrupção automática ao clicar fora).
-   - 3 modos selecionáveis no cabeçalho do chat: **Visual** (padrão), **Guiado** (ensina sem salvar) e **Rápido**.
+   - A conversa escolhe a interação conforme o pedido. O cabeçalho oferece histórico e nova conversa.
 5. **Captura Real e Anotação de Telas (`modern-screenshot` + `CanvasAnnotator`):**
    - Captura o estado real renderizado da interface (tema, dados e modais atuais), oculta automaticamente elementos sensíveis (`data-agent-sensitive`) ou respeita o Modo Privacidade, e desenha caixas de destaque e etapas numeradas exibidas inline no chat com zoom.
 6. **Governança, Confirmação Prévia, Verificação e Rollback (`AgentActionAuditLog`):**
    - Matriz de risco `L0`/`L1` (imediato), `L2`/`L3` (confirmação prévia com diff *Antes → Depois*, trava contra clique duplo, verificação real no banco pós-persistência e botão **Desfazer**) e `BLOCKED` (Reset Geral e credenciais bloqueados para execução autônoma).
    - Estados: `AWAITING_CONFIRMATION → EXECUTING → SUCCEEDED | FAILED`, e `SUCCEEDED → ROLLING_BACK → ROLLED_BACK`. Um lote com etapas falhas que gravou parte das ações fica `SUCCEEDED` (com a falha anotada), para que o **Desfazer** reverta o que foi salvo.
    - Ferramenta desconhecida citada pelo modelo é ignorada (com aviso) sem derrubar as demais ações do turno.
+
+## Manutenção dos guias do Copiloto
+
+A base funcional em [docs/knowledge](knowledge/manifest.json) descreve o produto. A base financeira contém informações individuais. Para explicar onde adicionar um bem, consulte o guia de renovação. Para responder quanto o usuário precisa guardar, use os registros financeiros disponíveis e confira se a projeção se refere ao plano salvo.
+
+Cada tela de `WORKBENCH_TABS` tem pelo menos um guia com o mesmo `module` e a tela em `screens`. Há guias complementares para voz, sessão, backup, erros e permissões. No Markdown, mantenha o `docId` estável e incremente `version` ao alterar instruções ou metadados. Cada título de nível dois ou três com conteúdo forma um trecho independente. Inclua os nomes exibidos na interface e o efeito de confirmar ou cancelar.
+
+1. Atualize o documento e `kbVersion` em `manifest.json`. Inclua novos arquivos na lista. O carregador lê os arquivos Markdown diretamente.
+2. Execute `pnpm kb:validate` para checar o inventário, as telas, os alvos registrados e as ferramentas disponíveis.
+3. Em banco de testes, execute `pnpm exec vitest run tests/integration/ai-agent-kb-and-execution.test.ts`. A consulta usa os cinco primeiros resultados, como o chat. A segunda sincronização sem mudanças deve reutilizar os vetores.
+4. O servidor compara os hashes na primeira consulta de cada processo. Para uma atualização manual, `pnpm kb:sync` escreve no banco configurado e remove documentos ausentes. Confira o banco e o conjunto de arquivos antes de executar.

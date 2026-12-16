@@ -1,27 +1,19 @@
 ---
 docId: value-forecast
 module: forecast
-version: 1.4.0
-screens: ["forecast", "targets"]
-relatedTools: ["navigate_to_section", "query_forecasts_and_simulations", "upsert_value_forecast", "guide_feature_workflow", "capture_annotated_screen", "upsert_balance_target", "delete_value_forecast", "delete_balance_target"]
-tags: ["previsao", "previsao de valor", "vou ganhar", "provavel gasto", "meta de saldo", "projecao", "futuro"]
+version: 2.0.0
+screens: ["forecast"]
+relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_forecasts_and_simulations", "upsert_value_forecast", "delete_value_forecast"]
+tags: ["previsão", "ganho previsto", "gasto previsto", "fluxo futuro", "projeção"]
 ---
 
-# Previsão de Valor e Metas de Saldo por Data
+# Previsões de ganhos e gastos
 
-## Onde encontrar
-- Para cadastrar uma previsão, toque em **Ganho** ou **Gasto**, preencha a descrição, o valor e a data na janela e toque em **Salvar ganho** ou **Salvar gasto**. Em **Metas por data**, use **Nova meta** e confirme em **Salvar meta**. Cancelar descarta o rascunho.
-- Acesse Previsão (`nav.tab.forecast`) para entradas e saídas futuras. Para verificar uma meta, selecione Metas por data (`nav.tab.targets`).
+## Cadastrar uma previsão de saldo
+Em **Previsão** (`nav.tab.forecast`), use **Ganho** (`forecast.btn.addIncome`) para uma entrada esperada ou **Gasto** (`forecast.btn.addExpense`) para uma saída futura. Informe descrição, valor positivo e data prevista. A observação é opcional. Escolha **Salvar ganho** ou **Salvar gasto**. Cancelar descarta o rascunho.
 
-## Funcionalidades e Operações
-- **Ganho (`INCOME`):** Botão `forecast.btn.addIncome` — registra uma entrada futura prevista (ex.: bônus, 13º, reembolso) com título, valor em BRL, data prevista e observação opcional.
-- **Gasto (`EXPENSE`):** Botão `forecast.btn.addExpense` — registra uma despesa futura prevista (ex.: IPVA, viagem, compra planejada).
-- **Metas de Saldo por Data (`BalanceTargetCheck`):** Botão `forecast.btn.addTarget` — define quanto o usuário deseja ter acumulado em uma data específica e calcula automaticamente se o saldo projetado (patrimônio atual + eventos futuros até a data) alcança o alvo ou quanto falta.
+## Evitar dupla contagem
+O saldo projetado combina o saldo atual com os ganhos e gastos previstos. Uma previsão não cria um lançamento real. Quando o evento se concretizar, confira o Extrato e retire a previsão já realizada para não contar seu efeito duas vezes. Para conferir um alvo em um dia específico, abra **Metas por data**.
 
-## Regras de Negócio e Validações
-- Itens de previsão **não alteram** o saldo atual das contas bancárias nem o extrato real; eles alimentam exclusivamente a projeção futura.
-- Exclusões de eventos previstos ou metas de saldo sempre exigem confirmação prévia antes da remoção definitiva.
-- Datas devem estar em formato válido `YYYY-MM-DD` e valores devem ser maiores que R$ 0,00.
-
-## O que o Agente IA pode fazer aqui
-- Criar ou **editar** item de previsão (`upsert_value_forecast`; na edição, informe o título atual e só o que muda — títulos repetidos são recusados para não duplicar), **excluir** item pelo título (`delete_value_forecast`) e criar/alterar/**excluir** **Meta de Saldo por Data** (`upsert_balance_target`, `delete_balance_target`). Todas exigem confirmação e podem ser desfeitas.
+## Editar ou excluir pelo chat
+Informe o título atual e o que deseja alterar. Se o título for ambíguo, identifique o item antes de confirmar. O Copiloto pode criar, alterar e excluir previsões mediante confirmação.
