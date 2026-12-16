@@ -50,7 +50,7 @@ export function TransactionFormModal() {
           {/* Seletor de Tipo com Ícones */}
           <div className="grid grid-cols-[1fr_1fr_1.3fr] sm:grid-cols-3 gap-1 sm:gap-2 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
             {[
-              { id: 'EXPENSE', label: 'Despesa', icon: TrendingDown, colorClass: 'text-rose-500' },
+              { id: 'EXPENSE', label: 'Despesa', icon: TrendingDown, colorClass: 'text-rose-600 dark:text-rose-400' },
               { id: 'INCOME', label: 'Receita', icon: TrendingUp, colorClass: 'text-emerald-500' },
               { id: 'TRANSFER', label: 'Transferência', icon: ArrowLeftRight, colorClass: 'text-indigo-500' },
             ].map((t) => { const TypeIcon = t.icon;
@@ -63,16 +63,16 @@ export function TransactionFormModal() {
                       : 'text-slate-500 dark:text-zinc-400'
                   }`}
                 >
-                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 hidden min-[395px]:inline ${txType === t.id ? t.colorClass : ''}`} />
+                  <TypeIcon className={`h-3.5 w-3.5 shrink-0 hidden min-[410px]:inline ${txType === t.id ? t.colorClass : ''}`} />
                   <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField label="Valor" htmlFor="tx-amount" hint="Ex: 150,00">
+          <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-4">
+            <FormField label="Valor" htmlFor="tx-amount">
               <Input
-                id="tx-amount" className="!text-lg font-semibold"
+                id="tx-amount" className="!text-lg font-semibold tabular-nums"
                 data-agent-id="modal.tx.input.amount"
                 inputMode="decimal"
                 tabular

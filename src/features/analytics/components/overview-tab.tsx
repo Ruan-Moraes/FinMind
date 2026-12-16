@@ -69,7 +69,7 @@ export function OverviewTab() {
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
                           Patrimônio atual
                         </span>
-                        <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 text-emerald-600 dark:text-emerald-400 break-words">
+                        <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 text-emerald-700 dark:text-emerald-400 break-words">
                           {formatCentsToBRL(primaryGoal.currentNetWorthInCents, hideValues)}
                         </div>
                       </div>
@@ -85,7 +85,7 @@ export function OverviewTab() {
                         <span className="text-xs text-slate-600 dark:text-zinc-400 block">
                           Falta guardar
                         </span>
-                        <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 text-amber-600 dark:text-amber-400 break-words">
+                        <div className="text-lg sm:text-xl font-semibold tabular-nums mt-1 text-amber-700 dark:text-amber-400 break-words">
                           {primaryGoal.isAchieved
                             ? 'Meta Atingida!'
                             : formatCentsToBRL(primaryGoal.remainingDistanceInCents, hideValues)}

@@ -211,7 +211,7 @@ export const SearchableSelect = React.forwardRef<HTMLSelectElement, SearchableSe
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
           onClick={() => !disabled && setIsOpen((v) => !v)}
-          className={`h-11 w-full min-w-0 flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/90 pl-3.5 pr-3 text-sm font-medium text-left text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer touch-manipulation ${className}`}
+          className={`h-11 w-full min-w-0 flex items-center justify-between gap-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950/75 pl-3.5 pr-3 text-sm font-medium text-left text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer touch-manipulation ${className}`}
         >
           <span title={selectedOption?.label} className="truncate">
             {selectedOption ? selectedOption.label : options[0]?.label || 'Selecionar...'}

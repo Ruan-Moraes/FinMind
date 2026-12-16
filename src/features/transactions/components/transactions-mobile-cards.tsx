@@ -18,9 +18,9 @@ export function TransactionsMobileCards() {
   const { wb } = useWorkbench();
   const { hideValues, setPreviewAttachment, setPendingDelete, handleOpenEditTxModal, filteredTransactions } = wb;
   return (
-            <div className="lg:hidden space-y-2.5 tabular-nums">
+            <div className="lg:hidden fm-panel px-4 divide-y divide-slate-200 dark:divide-zinc-800 tabular-nums">
               {filteredTransactions.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center fm-muted">
+                <div className="py-8 text-center fm-muted">
                   {wb.searchQuery || wb.filterType !== 'ALL' || wb.filterNature !== 'ALL' || wb.filterCategoryId !== 'ALL'
                     ? 'Nenhum lançamento encontrado para os filtros selecionados.'
                     : 'Nenhum lançamento neste mês. Use Lançar para registrar uma movimentação.'}
@@ -29,10 +29,10 @@ export function TransactionsMobileCards() {
                 filteredTransactions.map((tx) => (
                   <div
                     key={`mob-tx-${tx.id}`}
-                    className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 space-y-2.5"
+                    className="py-4 space-y-1.5"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-1 basis-36 items-start gap-2.5 min-w-0">
                         <CategoryIconBadge
                           icon={tx.categoryIcon}
                           name={tx.categoryName || tx.description}
@@ -47,10 +47,10 @@ export function TransactionsMobileCards() {
                           size="sm"
                         />
                         <div className="min-w-0">
-                          <div className="font-medium text-sm text-slate-900 dark:text-zinc-100 truncate">
+                          <div className="font-semibold text-sm text-slate-900 dark:text-zinc-100 [overflow-wrap:anywhere]">
                             {tx.description}
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-zinc-400">
+                          <div className="mt-1 text-xs text-slate-600 dark:text-zinc-400 [overflow-wrap:anywhere]">
                             {new Date(tx.date).toLocaleDateString('pt-BR')} •{' '}
                             {tx.creditCardName
                               ? `Cartão ${tx.creditCardName}`
@@ -60,7 +60,7 @@ export function TransactionsMobileCards() {
                         </div>
                       </div>
                       <div
-                        className={`text-sm font-semibold shrink-0 ${
+                        className={`text-sm font-semibold ml-auto max-w-full [overflow-wrap:anywhere] ${
                           tx.type === 'INCOME'
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : tx.type === 'EXPENSE'
@@ -73,7 +73,7 @@ export function TransactionsMobileCards() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                    <div className="flex items-center justify-between gap-1">
                       <TransactionCategoryCell
                         categoryName={tx.categoryName}
                         categoryColor={tx.categoryColor}
@@ -83,13 +83,13 @@ export function TransactionsMobileCards() {
                         layout="inline"
                       />
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex shrink-0 items-center">
                         {tx.attachments.length > 0 && (
                           <Button
                             variant="ghost"
                             size="icon"
                             onClick={() => setPreviewAttachment(tx.attachments[0])}
-                            className="h-9 w-9 text-indigo-500"
+                            className="size-10 text-indigo-500"
                             aria-label="Ver comprovante"
                             title="Ver comprovante"
                           >
@@ -100,7 +100,7 @@ export function TransactionsMobileCards() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleOpenEditTxModal(tx)}
-                          className="h-9 w-9 text-slate-400 hover:text-indigo-500"
+                          className="size-10 text-slate-400 hover:text-indigo-500"
                           aria-label="Editar lançamento"
                           title="Editar lançamento"
                         >
@@ -114,7 +114,7 @@ export function TransactionsMobileCards() {
                               title: 'Excluir Lançamento Financeiro',
                               entityName: `${tx.description} (${formatCentsToBRL(
                                 tx.amountInCents,
-                                false
+                                hideValues
                               )})`,
                               description: tx.installmentGroupId
                                 ? 'Este lançamento faz parte de um parcelamento. Ao confirmar, todas as parcelas vinculadas também serão excluídas.'
@@ -124,7 +124,7 @@ export function TransactionsMobileCards() {
                                 deleteTransactionAction(tx.id, Boolean(tx.installmentGroupId)),
                             })
                           }
-                          className="h-9 w-9 text-slate-400 hover:text-rose-500"
+                          className="size-10 text-slate-400 hover:text-rose-500"
                           aria-label="Excluir lançamento"
                           title="Excluir lançamento"
                         >

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { ArrowLeftRight } from 'lucide-react';
+
 import { Select } from '@/shared/ui/input';
 
 import { MONTH_NAMES_PT } from '@/shared/lib/currency';
@@ -18,7 +18,6 @@ export function ComparisonSelectorsBar() {
             <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
               <div className="min-w-0">
                 <h1 className="text-2xl sm:text-3xl tracking-tight font-semibold flex items-center gap-2">
-                  <ArrowLeftRight className="h-5 w-5 text-indigo-500 shrink-0" />
                   <span>Comparativo mensal</span>
                 </h1>
                 <p className="fm-muted mt-1">

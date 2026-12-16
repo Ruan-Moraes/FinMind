@@ -18,7 +18,7 @@ export function MonthHighlightsCard() {
     totalSplit > 0 ? (monthSummary.variableExpenseInCents / totalSplit) * 100 : 0;
 
   return (
-    <div data-agent-id="overview.highlights" className="lg:col-span-5 fm-panel p-4 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
+    <div data-agent-id="overview.highlights" className="lg:col-span-5 fm-panel p-4 sm:p-6 flex flex-col gap-4 min-w-0">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
@@ -41,7 +41,7 @@ export function MonthHighlightsCard() {
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-col flex-1 justify-between gap-3">
         {/* Maior categoria de Gasto */}
         <div className="fm-divider space-y-2.5">
           <div className="flex items-start justify-between gap-3">

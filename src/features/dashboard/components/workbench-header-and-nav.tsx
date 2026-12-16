@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { CreditCard as CreditCardIcon, Target, Boxes, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, ChevronDown } from 'lucide-react';
+import { CreditCard as CreditCardIcon, Target, Boxes, ArrowLeftRight, Plus, Settings, Eye, EyeOff, Sun, Moon, Sparkles, Calendar, CalendarClock, BarChart3, Receipt, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Brand } from '@/shared/ui/brand';
@@ -19,14 +19,22 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
   const { props, wb } = useWorkbench();
   const { selectedMonth, selectedYear } = props;
   const { activeTab, setActiveTab, hideValues, setIsSettingsModalOpen, updatePeriodParams, handleToggleTheme, handleTogglePrivacy, handleOpenCreateTxModal } = wb;
+  function moveMonth(delta: number) {
+    const next = new Date(selectedYear, selectedMonth - 1 + delta, 1);
+    updatePeriodParams({ month: next.getMonth() + 1, year: next.getFullYear() });
+  }
   return (
+    <>
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
-        <div className="max-w-[1440px] w-full mx-auto px-3.5 sm:px-8 py-2 grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:items-center lg:justify-between gap-x-2 gap-y-2 min-h-14 sm:min-h-16">
+        <div className="w-full px-3.5 sm:px-8 py-2 grid grid-cols-[minmax(0,1fr)_auto] lg:flex lg:items-center lg:justify-between gap-x-2 gap-y-2 min-h-14 sm:min-h-16">
           <div className="col-start-1 row-start-1 flex items-center min-w-0 lg:order-1 lg:flex-1">
             <Brand compact />
           </div>
-          {/* Coluna Central Desktop: Seletor de Período Vigente Centralizado */}
-          <div className="hidden lg:flex items-center justify-center shrink-0 lg:order-2">
+          <div className="hidden lg:flex items-center justify-center shrink-0 lg:order-2 gap-1">
+            <button type="button" aria-label="Ir ao mês anterior" onClick={() => moveMonth(-1)}
+              className="grid place-items-center size-10 rounded-xl hover:bg-indigo-50 dark:hover:bg-zinc-800">
+              <ChevronLeft className="size-4" />
+            </button>
             <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/90 px-3 h-10 shadow-sm shrink-0">
               <Calendar className="h-4 w-4 text-indigo-500 shrink-0 mr-1" />
               <div className="relative flex items-center">
@@ -73,6 +81,10 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
                 <ChevronDown className="pointer-events-none absolute right-0.5 h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
               </div>
             </div>
+            <button type="button" aria-label="Ir ao mês seguinte" onClick={() => moveMonth(1)}
+              className="grid place-items-center size-10 rounded-xl hover:bg-indigo-50 dark:hover:bg-zinc-800">
+              <ChevronRight className="size-4" />
+            </button>
           </div>
 
           {/* Período Mobile/Tablet (< 1024px) — compacto na linha 2 ao lado do Seletor de IA */}
@@ -120,40 +132,40 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
           </div>
 
           {/* Ações Rápidas (Privacidade, Tema, Configurações, Novo Lançamento) */}
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 sm:gap-2 min-w-0 shrink-0 lg:order-4">
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-0.5 sm:gap-2 min-w-0 shrink-0 lg:order-4">
             <div ref={chatRef} />
             <Button
-              variant="secondary"
+              variant="ghost"
               size="icon"
               data-agent-id="header.btn.privacy"
               onClick={handleTogglePrivacy}
               title={hideValues ? 'Mostrar valores' : 'Ocultar valores (Modo Privacidade)'}
               aria-label="Alternar Modo Privacidade"
-              className="h-9 w-9 sm:h-10 sm:w-10"
+              className="size-10"
             >
               {hideValues ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="icon"
               data-agent-id="header.btn.theme"
               onClick={handleToggleTheme}
-              title="Alternar tema Claro/Escuro (Salvo no Banco)"
+              title="Alternar tema"
               aria-label="Alternar Tema"
-              className="h-9 w-9 sm:h-10 sm:w-10"
+              className="size-10"
             >
               <Sun className="hidden dark:block size-4" /><Moon className="dark:hidden size-4" />
             </Button>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="icon"
               data-agent-id="header.btn.settings"
               onClick={() => setIsSettingsModalOpen(true)}
-              title="Configurações salvas no banco"
+              title="Configurações"
               aria-label="Abrir Configurações"
-              className="h-9 w-9 sm:h-10 sm:w-10"
+              className="size-10"
             >
               <Settings className="h-4 w-4" />
             </Button>
@@ -171,41 +183,29 @@ export function WorkbenchHeader({ chatRef }: { chatRef: React.Ref<HTMLDivElement
           </div>
         </div>
 
-        {/* Barra de Abas Desktop */}
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-1 border-t border-slate-100 dark:border-zinc-900 py-2">
-          {[
-            { id: 'overview', label: 'Visão Geral', icon: BarChart3 },
-            { id: 'ai', label: 'Copiloto IA & Extrato', icon: Sparkles },
-            { id: 'comparison', label: 'Comparativo Entre Meses', icon: ArrowLeftRight },
-            { id: 'goals', label: 'Meta de Carteira & Custos Estáticos', icon: Target },
-            { id: 'renewals', label: 'Renovação patrimonial', icon: Boxes },
-            { id: 'forecast', label: 'Previsão de Valor', icon: CalendarClock },
-            { id: 'accounts', label: 'Contas & Cartões', icon: CreditCardIcon },
-            { id: 'transactions', label: 'Extrato & Comprovantes', icon: Receipt },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                data-agent-id={`nav.tab.${tab.id}`}
-                aria-label={tab.id === 'renewals' ? 'Bens · Renovação patrimonial' : tab.label}
-                aria-current={active ? 'page' : undefined}
-                title={tab.label}
-                onClick={() => { setActiveTab(tab.id as ActiveTab); window.scrollTo(0, 0); }}
-                className={`inline-flex items-center justify-center gap-1.5 h-10 px-1 rounded-xl text-[13px] xl:text-sm font-medium whitespace-nowrap leading-none shrink-0 transition-all ${
-                  active
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-200 font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{{ overview: 'Início', ai: 'Copiloto IA', comparison: 'Comparar', goals: 'Metas',
-                  renewals: 'Bens', forecast: 'Previsão', accounts: 'Contas', transactions: 'Extrato' }[tab.id]}</span>
-              </button>
-            );
-          })}
-        </div>
       </header>
+      <div role="navigation" aria-label="Seções do FinMind" className="fm-navigation">
+        {[
+          { id: 'overview', label: 'Visão Geral', icon: BarChart3, name: 'Início', group: 'Dia a dia' },
+          { id: 'transactions', label: 'Extrato & Comprovantes', icon: Receipt, name: 'Extrato' },
+          { id: 'accounts', label: 'Contas & Cartões', icon: CreditCardIcon, name: 'Contas' },
+          { id: 'goals', label: 'Meta de Carteira & Custos Estáticos', icon: Target, name: 'Metas', group: 'Planejamento' },
+          { id: 'renewals', label: 'Bens · Renovação patrimonial', icon: Boxes, name: 'Bens' },
+          { id: 'forecast', label: 'Previsão de Valor', icon: CalendarClock, name: 'Previsão' },
+          { id: 'comparison', label: 'Comparativo Entre Meses', icon: ArrowLeftRight, name: 'Comparar', group: 'Análises' },
+          { id: 'ai', label: 'Copiloto IA & Extrato', icon: Sparkles, name: 'Copiloto IA' },
+        ].map(({ id, label, icon: Icon, name, group }) => (
+          <React.Fragment key={id}>
+            {group && <span className="hidden xl:block text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400 px-3 pb-2 mt-6 first:mt-0">{group}</span>}
+            <button type="button" data-agent-id={`nav.tab.${id}`} aria-label={label} title={label}
+              aria-current={activeTab === id ? 'page' : undefined}
+              onClick={() => { setActiveTab(id as ActiveTab); window.scrollTo(0, 0); }}>
+              <Icon className="size-[18px] shrink-0" aria-hidden />
+              {name}
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+    </>
   );
 }

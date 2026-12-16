@@ -22,11 +22,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseClasses =
-      'inline-flex items-center justify-center gap-2 rounded-xl font-medium max-w-full text-center whitespace-normal leading-snug sm:leading-none transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none shrink-0 touch-manipulation';
+      'inline-flex items-center justify-center gap-2 rounded-xl font-semibold max-w-full text-center whitespace-normal leading-snug sm:leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none shrink-0 touch-manipulation';
 
     const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 shadow-sm',
+        'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 shadow-sm shadow-indigo-950/15',
       secondary:
         'border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800',
       destructive:
@@ -36,8 +36,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
-      sm: 'min-h-9 sm:min-h-9 h-auto sm:h-9 py-1.5 sm:py-0 px-3 text-xs',
-      md: 'min-h-10 h-auto sm:h-10 py-2 sm:py-0 px-4 text-sm',
+      sm: 'min-h-10 sm:min-h-9 h-auto sm:h-9 py-1.5 sm:py-0 px-3 text-xs',
+      md: 'min-h-11 sm:min-h-10 h-auto sm:h-10 py-2 sm:py-0 px-4 text-sm',
       lg: 'min-h-12 h-auto sm:h-12 py-2.5 sm:py-0 px-5 text-sm sm:text-base',
       icon: 'h-10 w-10 p-0 whitespace-nowrap leading-none',
     };

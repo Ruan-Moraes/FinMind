@@ -23,12 +23,12 @@ export function AccountsCardsTab() {
   return (
           <div className="space-y-6">
             <PageHeading title="Contas e cartões" links={[[ 'cards', 'Cartões' ], [ 'account-categories', 'Categorias' ]]} />
-            <div className="fm-total grid grid-cols-2 p-4 sm:p-6 gap-3">
+            <div className="fm-total fm-balance-pair p-4 sm:p-6">
               <div>
                 <p className="text-indigo-100 text-xs sm:text-sm">Saldo em contas</p>
                 <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalConsolidatedBalanceInCents, hideValues)}</p>
               </div>
-              <div className="border-l border-white/20 pl-4 sm:pl-6">
+              <div className="min-w-0">
                 <p className="text-indigo-100 text-xs sm:text-sm">Faturas em aberto</p>
                 <p className="fm-number text-lg sm:text-3xl mt-1">{formatCentsToBRL(wb.totalOpenInvoicesInCents, hideValues)}</p>
               </div>

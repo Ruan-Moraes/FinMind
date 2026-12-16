@@ -43,7 +43,7 @@ export function TransactionCategoryCell({
   );
 
   const metaRow = (
-    <div className="flex items-center gap-2 whitespace-nowrap">
+    <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
       <Badge
         variant={nature === 'STATIC' ? 'static' : 'variable'}
         className="px-2 py-0 text-[11px] leading-[18px]"
@@ -66,7 +66,7 @@ export function TransactionCategoryCell({
 
   if (layout === 'inline') {
     return (
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <div className="min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
         {categoryLabel}
         {metaRow}
       </div>

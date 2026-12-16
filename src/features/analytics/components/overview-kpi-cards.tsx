@@ -42,9 +42,9 @@ export function OverviewKpiCards() {
     <div className="fm-panel col-span-2 sm:col-span-1 flex flex-col justify-between gap-3 p-4 sm:p-5">
       <div className="flex flex-wrap gap-x-2 items-center justify-between">
         <span className="text-sm font-medium">Balanço de {MONTH_NAMES_PT[selectedMonth - 1].toLowerCase()}</span>
-        <strong className="text-lg fm-number">{money(monthSummary.netBalanceInCents)}</strong>
+        <strong className="text-xl fm-number">{money(monthSummary.netBalanceInCents)}</strong>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="fm-balance-pair">
         {flow.map(({label, amount, Icon, color}) => <div key={label}>
           <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300">
             <Icon className={'size-6 rounded-full p-1 ' + color} />{label}

@@ -18,7 +18,7 @@ export function ComparisonTab() {
       <ComparisonSummaryCards momComparison={momComparison} hideValues={hideValues} />
 
             {/* Tabela Comparativa por Categoria (Comida, Peças, Moradia, etc.) */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div className="fm-panel overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
                 <h3 className="text-base font-semibold">
                   Gastos por categoria

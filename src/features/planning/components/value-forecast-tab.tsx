@@ -26,21 +26,21 @@ export function ValueForecastTab() {
     <div className="space-y-6">
       <PageHeading title="Previsão de saldo" links={[[ 'predictions', 'Previsões' ], [ 'targets', 'Metas por data' ]]} />
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-        <div className="fm-total grid grid-cols-2 gap-3 items-center p-4 sm:p-6">
+        <div className="fm-total fm-balance-pair p-4 sm:p-6">
           <div>
             <div className="text-sm text-indigo-100">Saldo projetado</div>
-            <div className="fm-number text-xl sm:text-3xl mt-1">
+            <div className="fm-number text-xl sm:text-2xl 2xl:text-3xl mt-1">
               {formatCentsToBRL(summary.projectedFinalBalanceInCents, hideValues)}
             </div>
           </div>
-          <div className="pl-4 border-l border-white/20">
+          <div>
             <div className="text-sm text-indigo-100">Saldo atual</div>
             <div className="fm-number text-lg sm:text-2xl mt-1">
               {formatCentsToBRL(summary.currentBalanceInCents, hideValues)}
             </div>
           </div>
         </div>
-        <div className="fm-panel grid grid-cols-2 gap-3 items-center p-4 sm:p-6">
+        <div className="fm-panel fm-balance-pair p-4 sm:p-6">
           <div>
             <span className="flex items-center gap-1 text-xs sm:text-sm"><ArrowDownLeft className="size-4 text-emerald-500" />Ganhos previstos</span>
             <div className="fm-number text-lg sm:text-2xl text-emerald-700 dark:text-emerald-300 mt-1">

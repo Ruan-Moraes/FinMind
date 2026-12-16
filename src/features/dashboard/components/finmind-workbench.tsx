@@ -59,9 +59,10 @@ export function FinMindWorkbench(props: WorkbenchProps) {
     <WorkbenchProvider props={props} wb={wb}>
     <AiProvidersProvider initialState={props.initialAiState}>
     <AgentRuntimeProvider>
-    <div data-agent-capture-root="true" className="min-h-dvh bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-8">
+    <div data-agent-capture-root="true" className="fm-workspace min-h-dvh bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-8">
       <WorkbenchHeader chatRef={setChatSlot} />
 
+      <div className="xl:pl-52 flex-1 min-w-0">
       <main className="max-w-[1440px] w-full mx-auto px-3.5 sm:px-8 py-4 sm:py-7 space-y-5 sm:space-y-6 flex-1 min-w-0">
         {staticBaseline.isOverCommitted && (
           <div className="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
@@ -131,6 +132,7 @@ export function FinMindWorkbench(props: WorkbenchProps) {
           />
         )}
       </main>
+      </div>
 
       <WorkbenchMobileBottomNav />
       <FloatingAiChatbot chatSlot={chatSlot} />

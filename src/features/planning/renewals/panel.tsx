@@ -64,13 +64,13 @@ export function RenewalPanel() {
         <div className="fm-total p-4 sm:p-7 flex flex-col justify-between gap-3 sm:gap-5">
           <div>
             <p className="text-indigo-100 font-medium">Quanto guardar por mês</p>
-            <p className="text-3xl sm:text-4xl mt-1 font-semibold tracking-tight break-words">{money(monthly)}</p>
+            <p className="fm-number text-3xl sm:text-4xl mt-1">{money(monthly)}</p>
           </div>
-          <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-3 sm:pt-4">
+          <div className="fm-balance-pair border-t border-white/20 pt-3 sm:pt-4">
             <div><p className="text-indigo-100 text-xs">Já reservado</p>
-              <p className="font-semibold text-base sm:text-xl break-words">{money(saved)}</p></div>
+              <p className="fm-number text-base sm:text-xl">{money(saved)}</p></div>
             <div><p className="text-indigo-100 text-xs">Falta guardar</p>
-              <p className="font-semibold text-base sm:text-xl break-words">{money(gap)}</p></div>
+              <p className="fm-number text-base sm:text-xl">{money(gap)}</p></div>
           </div>
         </div>
         <div className="fm-panel p-4 sm:p-5 flex flex-col justify-center gap-2 sm:gap-3">

@@ -26,8 +26,8 @@ export function GoalsStaticTab() {
                     <Target className="h-5 w-5 text-emerald-500 shrink-0" />
                     <span>Metas de carteira</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Escolha um valor e um prazo para acompanhar seu patrimônio.
+                  <p className="fm-muted">
+                    Acompanhe quanto falta para cada objetivo.
                   </p>
                 </div>
                 <div className="flex items-center justify-end shrink-0 sm:ml-auto">
@@ -130,8 +130,8 @@ export function GoalsStaticTab() {
                     <Lock className="h-5 w-5 text-slate-600 dark:text-zinc-300 shrink-0" />
                     <span>Receitas e gastos fixos</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Veja quanto sobra depois de pagar os compromissos mensais.
+                  <p className="fm-muted">
+                    Veja quanto sobra após os gastos fixos.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">

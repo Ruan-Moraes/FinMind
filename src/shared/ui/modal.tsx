@@ -96,7 +96,7 @@ export function Modal({
   const modalNode = (
     <div
       style={{ zIndex: 100 + stackDepth * 2 }}
-      className="fixed inset-0 outline-none overscroll-none flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-md p-0 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 outline-none overscroll-none flex items-end sm:items-center justify-center bg-slate-950/55 dark:bg-black/70 backdrop-blur-sm p-0 sm:p-6 animate-in fade-in duration-150"
       onClick={onClose}
       tabIndex={-1}
       role="dialog"
@@ -111,11 +111,11 @@ export function Modal({
           <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-2 sm:py-5 border-b border-slate-200/80 dark:border-zinc-800/80 bg-slate-50/40 dark:bg-zinc-900/50 shrink-0">
+        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3 sm:py-5 border-b border-slate-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 shrink-0">
           <div className="space-y-1 min-w-0 break-words">
             <h2
               id={titleId}
-              className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-50 break-words"
+              className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-50 break-words"
             >
               {title}
             </h2>

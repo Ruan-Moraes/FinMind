@@ -38,7 +38,7 @@ export function TransactionsTab() {
               </div>
             </PageHeading>
             {/* Barra de Filtros Padronizada */}
-            <div className="fm-panel p-3.5 sm:p-4 grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2.5 sm:gap-3 items-center">
+            <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2.5 sm:gap-3 items-center">
               <div className="relative col-span-2 lg:col-span-1" data-agent-id="transactions.filter.search">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
@@ -91,7 +91,7 @@ export function TransactionsTab() {
             <div data-agent-id="transactions.table">
               <TransactionsMobileCards />
               {/* Tabela Desktop de Lançamentos */}
-              <div className="hidden lg:block rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+              <div className="hidden lg:block fm-panel overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
                   <thead className="text-xs font-medium bg-slate-50 dark:bg-zinc-950/60 text-slate-600 dark:text-zinc-300 border-b border-slate-200 dark:border-zinc-800">
