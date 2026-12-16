@@ -136,7 +136,9 @@ export async function executeReadAnalyticsTool(
       getMonthSummary(userId, month, year, fiscalDay),
       prisma.transaction.findMany({
         where: {
-          userId,
+          userId,status:'COMPLETED',
+          AND:[{OR:[{financialAction:null},{financialAction:{not:'CREDIT_CARD_BILL_PAYMENT'}}]},
+            {OR:[{purpose:null},{purpose:{not:'CREDIT_CARD_BILL'}}]}],
           date: { gte: start, lte: end },
           ...(args.type !== 'ALL' ? { type: args.type } : {}),
           ...(args.nature !== 'ALL' ? { nature: args.nature } : {}),

@@ -1,5 +1,7 @@
 'use client';
 
+import {privateAmounts} from '@/shared/lib/currency';
+import {useWorkbench} from '@/features/dashboard/context/workbench-context';
 import * as React from 'react';
 import {
   ArrowDown,
@@ -29,6 +31,7 @@ function StateDiffBlock(props: {
   after: Array<{ label: string; value: string }>;
   compact?: boolean;
 }) {
+  const {wb}=useWorkbench();
   const { before, after, compact = false } = props;
   const pad = compact ? 'p-2' : 'p-2.5';
 
@@ -45,7 +48,7 @@ function StateDiffBlock(props: {
             <div key={idx} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px]">
               <span className="text-slate-500 dark:text-zinc-400">{row.label}</span>
               <span className="font-medium text-slate-700 dark:text-zinc-200 text-right break-words">
-                {row.value}
+                {privateAmounts(row.value,wb.hideValues)}
               </span>
             </div>
           ))}
@@ -70,7 +73,7 @@ function StateDiffBlock(props: {
             <div key={idx} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px]">
               <span className="text-slate-600 dark:text-zinc-400">{row.label}</span>
               <span className="font-semibold text-indigo-700 dark:text-indigo-200 text-right break-words">
-                {row.value}
+                {privateAmounts(row.value,wb.hideValues)}
               </span>
             </div>
           ))}
@@ -114,6 +117,7 @@ export function AgentConfirmationCard(props: {
   onCancel: () => void;
   onRollback: () => void;
 }) {
+  const {wb}=useWorkbench();
   const { mutation, state, onConfirm, onCancel, onRollback } = props;
   const [showAllBatch, setShowAllBatch] = React.useState(false);
   const isDestructive = mutation.riskLevel === 'L3';
@@ -135,10 +139,10 @@ export function AgentConfirmationCard(props: {
             ) : batchItems ? (
               <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             ) : null}
-            <span>{mutation.title}</span>
+            <span>{privateAmounts(mutation.title,wb.hideValues)}</span>
           </div>
           <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
-            {mutation.summary}
+            {privateAmounts(mutation.summary,wb.hideValues)}
           </p>
         </div>
         <Badge variant={isDestructive ? 'expense' : 'transfer'} className="shrink-0">
@@ -150,7 +154,7 @@ export function AgentConfirmationCard(props: {
         <div className="space-y-2.5">
           <div className="max-h-60 sm:max-h-96 overflow-y-auto pr-0.5 space-y-2.5">
             {visibleBatchItems.map((item, idx) => (
-              <BatchItemCard key={`${item.toolName}-${idx}`} item={item} index={idx} />
+              <BatchItemCard key={`${item.toolName}-${idx}`} item={{...item,title:privateAmounts(item.title,wb.hideValues),summary:privateAmounts(item.summary,wb.hideValues)}} index={idx} />
             ))}
           </div>
           {batchItems.length > 3 && (
@@ -208,7 +212,7 @@ export function AgentConfirmationCard(props: {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-emerald-700 dark:text-emerald-300">
           <div className="flex items-center gap-1.5 text-[11px] font-medium">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            <span>{state.resultText || 'Operação concluída e verificada no banco.'}</span>
+            <span>{privateAmounts(state.resultText??'',wb.hideValues) || 'Operação concluída e verificada no banco.'}</span>
           </div>
           {mutation.reversible && (
             <Button type="button" variant="secondary" size="sm" onClick={onRollback}>
@@ -221,7 +225,7 @@ export function AgentConfirmationCard(props: {
 
       {state.status === 'ROLLED_BACK' && (
         <div className="rounded-xl bg-slate-100 dark:bg-zinc-900 px-3 py-2 text-[11px] text-slate-600 dark:text-zinc-300">
-          {state.resultText || 'Alteração desfeita e estado anterior restaurado.'}
+          {privateAmounts(state.resultText??'',wb.hideValues) || 'Alteração desfeita e estado anterior restaurado.'}
         </div>
       )}
 
@@ -234,7 +238,7 @@ export function AgentConfirmationCard(props: {
 
       {state.status === 'FAILED' && (
         <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-[11px] text-rose-700 dark:text-rose-300">
-          {state.resultText || 'Falha ao executar ou verificar a operação.'}
+          {privateAmounts(state.resultText??'',wb.hideValues) || 'Falha ao executar ou verificar a operação.'}
         </div>
       )}
     </div>

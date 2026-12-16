@@ -61,7 +61,10 @@ export async function createValueForecastItemAction(data: {
 
 export async function deleteValueForecastItemAction(id: string): Promise<{ ok: boolean }> {
   const user = await requireAuthenticatedUser();
-  await prisma.valueForecastItem.deleteMany({ where: { id, userId: user.id } });
+  await prisma.$transaction([
+    prisma.transaction.updateMany({ where: { userId: user.id, forecastId: id }, data: { forecastId: null } }),
+    prisma.valueForecastItem.deleteMany({ where: { id, userId: user.id } }),
+  ]);
   revalidatePath('/');
   return { ok: true };
 }
@@ -105,4 +108,49 @@ export async function deleteBalanceTargetCheckAction(id: string): Promise<{ ok: 
   await prisma.balanceTargetCheck.deleteMany({ where: { id, userId: user.id } });
   revalidatePath('/');
   return { ok: true };
+}
+
+export async function changeForecast(
+  id: string,
+  mode: 'link' | 'postpone' | 'cancel' | 'unlink',
+  value: string,
+) {
+  const { id: userId } = await requireAuthenticatedUser();
+  const ok = await prisma
+    .$transaction(async (tx) => {
+      const item = await tx.valueForecastItem.findFirst({ where: { id, userId } });
+      if (!item) return false;
+      if (mode === 'unlink') {
+        await tx.transaction.updateMany({ where: { userId, forecastId: id }, data: { forecastId: null } });
+      } else if (mode === 'link') {
+        const totals = await tx.transaction.aggregate({
+          where: { userId, forecastId: id },
+          _sum: { amountInCents: true },
+        });
+        const result = await tx.transaction.updateMany({
+          where: {
+            id: value,
+            userId,
+            forecastId: null,
+            status: 'COMPLETED',
+            type: item.type,
+            creditCardId: null,
+            paymentInvoiceId: null,
+            amountInCents: { lte: item.amountInCents - (totals._sum.amountInCents ?? 0) },
+          },
+          data: { forecastId: id },
+        });
+        if (item.cancelled || !result.count) throw new Error('Vínculo inválido.');
+      } else if (mode === 'cancel') {
+        await tx.valueForecastItem.update({ where: { id }, data: { cancelled: !item.cancelled } });
+      } else {
+        const expectedDate = parseIsoDateNoonUtc(value);
+        if (!expectedDate) return false;
+        await tx.valueForecastItem.update({ where: { id }, data: { expectedDate } });
+      }
+      return true;
+    })
+    .catch(() => false);
+  revalidatePath('/');
+  return ok;
 }

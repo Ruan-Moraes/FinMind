@@ -21,6 +21,10 @@ export interface CreditCardWithSummary {
   currentInvoiceInCents: number;
   currentInvoiceStatus: string;
   currentInvoiceId?: string;
+  lines?:Array<{id:string;description:string;date:string;value:number;kind:string}>;
+  future?:Array<{id:string;description:string;period:string;value:number}>;
+  dueDate?:string;paid?:number;
+  outstanding?:Array<{date:string;value:number}>;
   linkedStaticRulesInCents?: number;
 }
 

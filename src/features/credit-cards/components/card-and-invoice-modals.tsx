@@ -164,7 +164,7 @@ export function CardAndInvoiceModals() {
         isOpen={Boolean(isPayInvoiceModalOpen)}
         onClose={closeModal}
         title={`Pagar Fatura - ${isPayInvoiceModalOpen?.name || ''}`}
-        subtitle="O valor será debitado da conta bancária selecionada e o limite do cartão será restabelecido"
+        subtitle="O valor será debitado da conta bancária selecionada e liberará o limite correspondente ao pagamento"
         footer={
           <>
             <Button variant="secondary" onClick={closeModal}>
@@ -174,6 +174,7 @@ export function CardAndInvoiceModals() {
               variant="primary"
               type="submit"
               form="form-pay-invoice"
+              disabled={!payAccountSource || !activeAccounts.length}
               isLoading={isSubmitting}
             >
               Confirmar Pagamento
@@ -183,12 +184,18 @@ export function CardAndInvoiceModals() {
       >
         <form id="form-pay-invoice" onSubmit={handlePayInvoice} className="space-y-4">
           <div className="rounded-xl bg-slate-50 dark:bg-zinc-950 p-4 border border-slate-200 dark:border-zinc-800 tabular-nums">
-            <span className="text-xs text-slate-400">Valor Total da Fatura</span>
+            <span className="text-xs text-slate-400">Saldo em aberto</span>
             <div className="text-2xl font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
               {formatCentsToBRL(isPayInvoiceModalOpen?.currentInvoiceInCents || 0, hideValues)}
             </div>
           </div>
 
+          <FormField label="Pagamento parcial (em branco para pagar o total)">
+            <Input name="partial" inputMode="decimal" placeholder="Valor em reais" />
+          </FormField>
+          {!activeAccounts.length && (
+            <p role="alert">Crie ou reative uma conta em Contas antes de pagar a fatura.</p>
+          )}
           <FormField label="Debitar de qual Conta Bancária?">
             <Select
               value={payAccountSource}

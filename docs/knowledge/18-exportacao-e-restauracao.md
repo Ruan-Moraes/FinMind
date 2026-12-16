@@ -1,7 +1,7 @@
 ---
 docId: backup-export
 module: settings
-version: 1.0.0
+version: 1.2.0
 screens: ["modal:SETTINGS", "modal:RESET"]
 relatedTools: ["open_settings", "guide_feature_workflow"]
 tags: ["backup", "snapshot", "restaurar", "exportar", "csv", "json", "redefinir"]
@@ -17,3 +17,8 @@ Em **Configurações → Backup**, escolha **Exportar Snapshot** e guarde a cóp
 
 ## Quando usar Redefinir
 A seção **Redefinir** é destinada à limpeza de dados. Para desfazer um lote importado, procure o histórico em **Importar**. Para sair da conta, use o botão de encerrar sessão. O Copiloto não exporta, restaura ou apaga a base pelo chat.
+
+## Limites da restauração
+O snapshot cobre os dados financeiros. As conversas locais são preservadas e a atividade anterior fica arquivada. Arquivos sem coleções obrigatórias ou com referências inválidas são recusados antes da substituição.
+
+A restauração confere os valores pagos e os créditos das faturas antes de substituir os dados. Quando faltam referências apenas no histórico de reversão, o lote fica arquivado. Os lançamentos disponíveis permanecem no extrato, sem a opção de desfazer esse lote.

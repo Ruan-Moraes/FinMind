@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { prisma } from '@/shared/lib/prisma';
 
 test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', () => {
+  const bankName = `E2E Pagadora ${Date.now()}`;
   test.afterAll(async () => {
     const cards = await prisma.creditCard.findMany({
       where: { name: { startsWith: 'E2E Fatura Card ' } },
@@ -25,6 +26,7 @@ test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', (
       });
       await prisma.creditCard.deleteMany({ where: { id: { in: cardIds } } });
     }
+    await prisma.account.deleteMany({ where: { name: bankName } });
   });
 
   test('cria cartão, lança compra parcelada em 3x e quita a fatura do mês pela interface', async ({
@@ -35,8 +37,13 @@ test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', (
     const cardName = `E2E Fatura Card ${suffix}`;
     const purchaseDesc = `E2E Compra Parcelada ${suffix}`;
 
-    // 1. Criar cartão com fechamento dia 28 para compra do dia 10 cair no mês vigente
+    // 1. Criar cartão com fechamento dia 25 para compra do dia 10 cair no mês vigente
     await page.getByRole('button', { name: /Contas & Cartões/i }).click();
+    await page.getByRole('button', { name: /Nova Conta/i }).click();
+    await page.getByPlaceholder('Ex: Itaú, Nubank, Carteira Física...').fill(bankName);
+    await page.locator('#form-account input:not([type="color"])').last().fill('1000,00');
+    await page.getByRole('button', { name: 'Criar Conta' }).click();
+    await expect(page.locator('main')).toContainText(bankName);
     await page.locator('[data-agent-id="nav.tab.cards"]').click();
     await page.getByRole('button', { name: /Novo Cartão/i }).click();
     await page.getByPlaceholder('Ex: Nubank, XP Visa Infinite...').fill(cardName);
@@ -60,6 +67,8 @@ test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', (
       await cardSelect.selectOption(matchingOption);
     }
 
+    await page.locator('#tx-installments').click();
+    await page.getByText('3x sem juros',{exact:true}).filter({visible:true}).click();
     await page.getByRole('button', { name: 'Salvar Lançamento' }).click();
 
     // 3. Verificar botão "Pagar Fatura" no cartão e confirmar quitação
@@ -69,7 +78,19 @@ test.describe('E2E: Cartão Parcelado (RN-01) & Quitação de Fatura (RN-02)', (
     await payBtn.click();
 
     await expect(page.getByText(`Pagar Fatura - ${cardName}`)).toBeVisible();
+    const bank = page.locator('#form-pay-invoice select');
+    const bankId = await bank.locator('option', { hasText: bankName }).getAttribute('value');
+    if (!bankId) throw new Error('Conta pagadora ausente');
+    await bank.selectOption(bankId);
+    await page.locator('#form-pay-invoice input[name="partial"]').fill('10,00');
     await page.getByRole('button', { name: 'Confirmar Pagamento' }).click();
+    await expect(payBtn).toContainText('90,00');
+    await cardBox.getByText(/Extrato e ajustes/).click();
+    await expect(cardBox.getByRole('button',{name:'Estornar pagamento'})).toBeVisible();
+    await payBtn.click();
+    await bank.selectOption(bankId);
+    await page.getByRole('button', { name: 'Confirmar Pagamento' }).click();
+    await expect(payBtn).toHaveCount(0);
 
     // 4. Validar que a fatura mudou para status Paga
     await expect(cardBox).toContainText(/Paga/i, { timeout: 15000 });

@@ -9,6 +9,22 @@ const brlToCents = (val: number) => Math.round(val * 100);
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const forecastLabel = (type: string) => (type === 'INCOME' ? 'Vou Ganhar' : 'Provável Gasto');
 
+const linkError =
+  'Desvincule os lançamentos antes de alterar o tipo ou reduzir a previsão abaixo do valor realizado.';
+async function compatible(
+  db: Pick<typeof prisma, 'transaction'>,
+  userId: string,
+  forecastId: string,
+  type: string,
+  amount: number,
+) {
+  const rows = await db.transaction.findMany({
+    where: { userId, forecastId },
+    select: { type: true, amountInCents: true },
+  });
+  return rows.every((t) => t.type === type) && rows.reduce((n, t) => n + t.amountInCents, 0) <= amount;
+}
+
 const resolvedForecastSchema = z.object({
   title: z.string().trim().min(1),
   type: z.enum(['INCOME', 'EXPENSE']),
@@ -20,9 +36,20 @@ const resolvedForecastSchema = z.object({
 export const upsertValueForecastExecutor: AgentToolExecutor = {
   async preparePreview(userId, rawArgs) {
     const parsed = upsertValueForecastToolSchema.parse(rawArgs);
-    const items = await prisma.valueForecastItem.findMany({ where: { userId }, orderBy: { expectedDate: 'asc' } });
+    const items = await prisma.valueForecastItem.findMany({
+      where: { userId },
+      orderBy: { expectedDate: 'asc' },
+    });
     const existing = parsed.matchTitle
-      ? items.find((i) => i.id === resolveByName(items.map((x) => ({ ...x, name: x.title })), parsed.matchTitle!, 'previsão').id) ?? null
+      ? (items.find(
+          (i) =>
+            i.id ===
+            resolveByName(
+              items.map((x) => ({ ...x, name: x.title })),
+              parsed.matchTitle!,
+              'previsão',
+            ).id,
+        ) ?? null)
       : null;
 
     if (!existing) {
@@ -33,12 +60,14 @@ export const upsertValueForecastExecutor: AgentToolExecutor = {
         !parsed.expectedDate && 'expectedDate',
       ].filter(Boolean);
       if (missing.length > 0) {
-        throw new Error(`Para criar a previsão, faltam: ${missing.join(', ')}. Para editar uma existente, informe matchTitle.`);
+        throw new Error(
+          `Para criar a previsão, faltam: ${missing.join(', ')}. Para editar uma existente, informe matchTitle.`,
+        );
       }
       const dup = items.find((i) => normalizeName(i.title) === normalizeName(parsed.title!));
       if (dup) {
         throw new Error(
-          `Já existe a previsão "${dup.title}" (${formatCentsToBRL(dup.amountInCents)} em ${isoDay(dup.expectedDate)}). Para alterá-la, peça a edição informando o título.`
+          `Já existe a previsão "${dup.title}" (${formatCentsToBRL(dup.amountInCents)} em ${isoDay(dup.expectedDate)}). Para alterá-la, peça a edição informando o título.`,
         );
       }
     }
@@ -52,6 +81,8 @@ export const upsertValueForecastExecutor: AgentToolExecutor = {
       notes: parsed.notes ?? existing?.notes ?? undefined,
     });
     const cents = brlToCents(merged.amountBRL);
+    if (existing && !(await compatible(prisma, userId, existing.id, merged.type, cents)))
+      throw new Error(linkError);
     const label = forecastLabel(merged.type);
     return {
       title: existing ? `Editar Previsão: ${existing.title}` : `${label}: ${merged.title}`,
@@ -72,13 +103,24 @@ export const upsertValueForecastExecutor: AgentToolExecutor = {
       ],
       beforeState: existing
         ? {
-            action: 'UPDATE', id: existing.id, title: existing.title, type: existing.type,
-            amountInCents: existing.amountInCents, expectedDate: existing.expectedDate.toISOString(), notes: existing.notes,
+            action: 'UPDATE',
+            id: existing.id,
+            title: existing.title,
+            type: existing.type,
+            amountInCents: existing.amountInCents,
+            expectedDate: existing.expectedDate.toISOString(),
+            notes: existing.notes,
           }
         : { action: 'CREATE' },
       normalizedParams: { ...merged, existingId: existing?.id ?? null },
       postConfirmVisualSteps: [
-        { id: 's1', action: 'SWITCH_TAB', tab: 'forecast', targetId: 'nav.tab.forecast', caption: 'Abrindo Previsão de Valor' },
+        {
+          id: 's1',
+          action: 'SWITCH_TAB',
+          tab: 'forecast',
+          targetId: 'nav.tab.forecast',
+          caption: 'Abrindo Previsão de Valor',
+        },
         {
           id: 's2',
           action: 'HIGHLIGHT',
@@ -104,8 +146,18 @@ export const upsertValueForecastExecutor: AgentToolExecutor = {
     };
     let savedId: string;
     if (existingId) {
-      const res = await prisma.valueForecastItem.updateMany({ where: { id: existingId, userId }, data });
-      if (res.count === 0) return { ok: false, verified: false, summary: 'Previsão não encontrada.', error: 'Previsão não encontrada.' };
+      const res = await prisma.$transaction(async (db) => {
+        if (!(await compatible(db, userId, existingId, data.type, cents))) return null;
+        return db.valueForecastItem.updateMany({ where: { id: existingId, userId }, data });
+      });
+      if (!res) return { ok: false, verified: false, summary: linkError, error: linkError };
+      if (res.count === 0)
+        return {
+          ok: false,
+          verified: false,
+          summary: 'Previsão não encontrada.',
+          error: 'Previsão não encontrada.',
+        };
       savedId = existingId;
     } else {
       savedId = (await prisma.valueForecastItem.create({ data: { userId, ...data } })).id;
@@ -124,20 +176,41 @@ export const upsertValueForecastExecutor: AgentToolExecutor = {
 
   async rollback(userId, beforeState, afterState) {
     const before = beforeState as {
-      action?: string; id?: string; title?: string; type?: string; amountInCents?: number; expectedDate?: string; notes?: string | null;
+      action?: string;
+      id?: string;
+      title?: string;
+      type?: string;
+      amountInCents?: number;
+      expectedDate?: string;
+      notes?: string | null;
     } | null;
     const after = afterState as { id?: string } | null;
     if (before?.action === 'UPDATE' && before.id) {
-      await prisma.valueForecastItem.updateMany({
-        where: { id: before.id, userId },
-        data: {
-          title: before.title, type: before.type, amountInCents: before.amountInCents,
-          expectedDate: before.expectedDate ? new Date(before.expectedDate) : undefined, notes: before.notes ?? null,
-        },
+      const restored = await prisma.$transaction(async (db) => {
+        if (
+          !before.id ||
+          !before.type ||
+          !before.amountInCents ||
+          !(await compatible(db, userId, before.id, before.type, before.amountInCents))
+        )
+          return null;
+        return db.valueForecastItem.updateMany({
+          where: { id: before.id, userId },
+          data: {
+            title: before.title,
+            type: before.type,
+            amountInCents: before.amountInCents,
+            expectedDate: before.expectedDate ? new Date(before.expectedDate) : undefined,
+            notes: before.notes ?? null,
+          },
+        });
       });
+      if (!restored?.count) return { ok: false, summary: linkError };
       return { ok: true, summary: `Previsão "${before.title}" restaurada.` };
     }
     if (!after?.id) return { ok: false, summary: 'Previsão não encontrada para reversão.' };
+    if (await prisma.transaction.count({ where: { userId, forecastId: after.id } }))
+      return { ok: false, summary: 'Desvincule os lançamentos primeiro.' };
     await prisma.valueForecastItem.deleteMany({ where: { id: after.id, userId } });
     return { ok: true, summary: 'Evento de previsão removido (ação desfeita).' };
   },

@@ -1,11 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import type {
-  StatementImportReviewPlan,
-  ReconciledStatementItem,
-} from '@/features/reconciliation/engine';
-import { confirmStatementImportBatchAction, revertStatementImportBatchAction } from '@/features/reconciliation/actions/reconciliation-confirm.actions';
+import type { StatementImportReviewPlan, ReconciledStatementItem } from '@/features/reconciliation/engine';
+import {
+  confirmStatementImportBatchAction,
+  revertStatementImportBatchAction,
+} from '@/features/reconciliation/actions/reconciliation-confirm.actions';
 import type { SerializedImportBatch } from '@/features/reconciliation/components/statement-reconciliation-workbench';
 
 interface UseReconciliationCommitRevertParams {
@@ -34,10 +34,44 @@ export function useReconciliationCommitRevert(params: UseReconciliationCommitRev
   const [isConfirmModalOpen, setIsConfirmModalOpen] = React.useState(false);
   const [isCommitting, setIsCommitting] = React.useState(false);
   const [calibrateBalanceFromStatement, setCalibrateBalanceFromStatement] = React.useState(true);
-  const [pendingRevertBatch, setPendingRevertBatch] =
-    React.useState<SerializedImportBatch | null>(null);
+  const [pendingRevertBatch, setPendingRevertBatch] = React.useState<SerializedImportBatch | null>(null);
   const [isReverting, setIsReverting] = React.useState(false);
 
+  const [preview, setPreview] =
+    React.useState<Awaited<ReturnType<typeof confirmStatementImportBatchAction>>>();
+  React.useEffect(() => {
+    setPreview(undefined);
+    if (!isConfirmModalOpen || !reviewPlan || targetType !== 'ACCOUNT') return;
+    let cancelled = false;
+    confirmStatementImportBatchAction(
+      {
+        targetType,
+        sourceAccountId: selectedAccountId,
+        destinationAccountId,
+        creditCardId: selectedCardId,
+        files: reviewPlan.files,
+        items: reviewItems,
+      },
+      true,
+    )
+      .then((result) => {
+        if (!cancelled) setPreview(result);
+      })
+      .catch(() => {
+        if (!cancelled) setPreview({ ok: false, error: 'Falha ao conferir o lote.' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isConfirmModalOpen,
+    reviewPlan,
+    targetType,
+    selectedAccountId,
+    destinationAccountId,
+    selectedCardId,
+    reviewItems,
+  ]);
   const handleConfirmBatchImport = async () => {
     if (!reviewPlan) return;
     setIsCommitting(true);
@@ -82,7 +116,7 @@ export function useReconciliationCommitRevert(params: UseReconciliationCommitRev
               type: 'success',
               text: 'Lote de importação revertido com segurança! Os lançamentos criados pelo lote foram removidos e os lançamentos conciliados voltaram ao estado anterior.',
             }
-          : { type: 'error', text: res.error || 'Erro ao reverter lote de importação.' }
+          : { type: 'error', text: res.error || 'Erro ao reverter lote de importação.' },
       );
       setPendingRevertBatch(null);
     } finally {
@@ -91,6 +125,7 @@ export function useReconciliationCommitRevert(params: UseReconciliationCommitRev
   };
 
   return {
+    preview,
     isConfirmModalOpen,
     setIsConfirmModalOpen,
     isCommitting,

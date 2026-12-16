@@ -36,7 +36,7 @@ export async function resolveBatchCategoriesAndAccountsInTx(params: {
 
       // Valida ou cria automaticamente a Conta Bancária de destino quando o usuário ainda não tem conta ou quando o ID selecionado na UI é antigo
       const userAccounts = await tx.account.findMany({
-        where: { userId: user.id },
+        where: { userId: user.id,isArchived:false },
         orderBy: { createdAt: 'asc' },
       });
 
@@ -50,6 +50,7 @@ export async function resolveBatchCategoriesAndAccountsInTx(params: {
 
       if (requestedAccountId) {
         const found = userAccounts.find((a) => a.id === requestedAccountId);
+        if(!found && payload.sourceAccountId) throw new Error('Conta indisponível.');
         if (found) {
           defaultAccountId = found.id;
         }
@@ -175,7 +176,7 @@ export async function calibrateAccountBalanceInTx(params: {
                 ...(rollbackSnapshot.updatedAccountBalances || []),
                 {
                   id: targetAccount.id,
-                  previousInitialBalanceInCents: targetAccount.initialBalanceInCents,
+                  previousInitialBalanceInCents: targetAccount.initialBalanceInCents,calibrated:calibratedInitialBalanceInCents,
                 },
               ];
 

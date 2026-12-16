@@ -1,10 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type {
-  StatementImportReviewPlan,
-  ReconciledStatementItem,
-} from '@/features/reconciliation/engine';
+import type { StatementImportReviewPlan, ReconciledStatementItem } from '@/features/reconciliation/engine';
 import { processMultiStatementImportAction } from '@/features/reconciliation/actions/reconciliation-process.actions';
 import {
   type QueuedFileItem,
@@ -17,14 +14,7 @@ import { useStatementFileQueue } from '@/features/reconciliation/hooks/use-state
 import { useReconciliationCommitRevert } from '@/features/reconciliation/hooks/use-reconciliation-commit-revert';
 
 export function useStatementReconciliation(props: StatementReconciliationWorkbenchProps) {
-  const {
-    provider,
-    categories,
-    accounts,
-    creditCards,
-    recurrenceRules,
-    existingTransactions,
-  } = props;
+  const { provider, categories, accounts, creditCards, recurrenceRules, existingTransactions } = props;
 
   const [reconcileBanner, setReconcileBanner] = React.useState<{
     type: 'success' | 'error';
@@ -44,7 +34,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
   const [targetType, setTargetType] = React.useState<'ACCOUNT' | 'CREDIT_CARD'>('ACCOUNT');
   const [selectedAccountId, setSelectedAccountId] = React.useState(accounts[0]?.id || '');
   const [destinationAccountId, setDestinationAccountId] = React.useState(
-    accounts[1]?.id || accounts[0]?.id || ''
+    accounts[1]?.id || accounts[0]?.id || '',
   );
   const [selectedCardId, setSelectedCardId] = React.useState(creditCards[0]?.id || '');
 
@@ -59,6 +49,15 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
       setSelectedCardId(creditCards[0]?.id || '');
     }
   }, [accounts, creditCards, selectedAccountId, destinationAccountId, selectedCardId]);
+
+  const analysisVersion = React.useRef(0);
+  React.useEffect(() => {
+    analysisVersion.current++;
+    setReviewPlan(null);
+    setReviewItems([]);
+    // A primeira importação pode criar e selecionar uma conta durante a confirmação.
+    setReconcileBanner(current => current?.type === 'success' ? current : null);
+  }, [targetType, selectedAccountId, selectedCardId]);
 
   const commitRevert = useReconciliationCommitRevert({
     reviewPlan,
@@ -99,6 +98,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
       return;
     }
 
+    const version = ++analysisVersion.current;
     setIsAnalyzing(true);
     setReconcileBanner(null);
     queue.setQueuedFiles((prev) => prev.map((f) => ({ ...f, progressState: 'PROCESSING' })));
@@ -113,7 +113,14 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
           isBase64: f.isBase64,
         })),
         provider,
+        targetType,
+        sourceAccountId: selectedAccountId,
+        creditCardId: selectedCardId,
       });
+      if (version !== analysisVersion.current) {
+        queue.setQueuedFiles((prev) => prev.map((f) => ({ ...f, progressState: 'QUEUED' })));
+        return;
+      }
       if (!res.ok || !res.plan) {
         setReconcileBanner({
           type: 'error',
@@ -141,7 +148,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
             extractedCount: matched.extractedCount,
             errorMessage: matched.errorMessage,
           };
-        })
+        }),
       );
       if (plan.items.length === 0) {
         setReconcileBanner({
@@ -162,10 +169,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
     }
   };
 
-  const handleUpdateReviewItem = (
-    itemId: string,
-    patch: Partial<ReconciledStatementItem>
-  ) => {
+  const handleUpdateReviewItem = (itemId: string, patch: Partial<ReconciledStatementItem>) => {
     setReviewItems((prev) =>
       prev.map((item) => {
         if (item.itemId !== itemId) return item;
@@ -180,7 +184,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
           }
         }
         return updated;
-      })
+      }),
     );
   };
 
@@ -194,14 +198,14 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
               selectionValue,
               recurrenceRules,
               existingTransactions,
-            })
-      )
+            }),
+      ),
     );
   };
 
   const derived = React.useMemo(
     () => computeDerivedReconciliationStats(reviewItems, activeFilter),
-    [reviewItems, activeFilter]
+    [reviewItems, activeFilter],
   );
 
   return {
@@ -220,6 +224,7 @@ export function useStatementReconciliation(props: StatementReconciliationWorkben
     selectedAccountId,
     setSelectedAccountId,
     destinationAccountId,
+    setDestinationAccountId,
     selectedCardId,
     setSelectedCardId,
     reconcileBanner,

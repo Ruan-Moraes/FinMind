@@ -1,3 +1,4 @@
+import {validSnapshotLinks,remapHistory} from '../domain/snapshot-links';
 import { randomUUID } from 'node:crypto';
 import { prisma } from '@/shared/lib/prisma';
 import { finMindSnapshotSchema } from '@/features/dashboard/domain/snapshot-schema';
@@ -35,7 +36,7 @@ export async function importUserSnapshot(
   rawPayload: unknown
 ): Promise<{ ok: true; counts: SnapshotRestoreCounts } | { ok: false; error: string }> {
   const parsed = finMindSnapshotSchema.safeParse(rawPayload);
-  if (!parsed.success) {
+  if (!parsed.success||!validSnapshotLinks(parsed.data.data,true)) {
     return {
       ok: false,
       error: 'Arquivo de snapshot inválido ou incompatível. Exporte um snapshot válido pelo FinMind.',
@@ -52,12 +53,13 @@ export async function importUserSnapshot(
     ruleMap: buildIdMap(d.recurrenceRules),
     batchMap: buildIdMap(d.statementImportBatches),
     fileMap: buildIdMap(d.statementImportFiles),
+    forecastMap:buildIdMap(d.valueForecastItems),
     txMap: buildIdMap(d.transactions),
   };
 
   await prisma.$transaction(async (tx) => {
     await tx.financialKnowledgeChunk.deleteMany({ where: { userId } });
-    await tx.agentActionAuditLog.deleteMany({ where: { userId } });
+    await tx.agentActionAuditLog.updateMany({where:{userId},data:{status:'ARCHIVED'}});
     await tx.attachment.deleteMany({ where: { transaction: { userId } } });
     await tx.transaction.deleteMany({ where: { userId } });
     await tx.statementImportFile.deleteMany({ where: { batch: { userId } } });
@@ -81,8 +83,8 @@ export async function importUserSnapshot(
     await tx.holiday.deleteMany({ where: { userId } });
     await tx.recurrenceRule.deleteMany({ where: { userId } });
     await tx.aiAnalysisReport.deleteMany({ where: { userId } });
-    await tx.aiChatMessage.deleteMany({ where: { session: { userId } } });
-    await tx.aiChatSession.deleteMany({ where: { userId } });
+
+
     await tx.account.deleteMany({ where: { userId } });
     await tx.category.deleteMany({ where: { userId } });
 
@@ -122,7 +124,7 @@ export async function importUserSnapshot(
       await tx.category.createMany({
         data: d.categories.map((c) => ({
           id: maps.catMap.get(c.id)!, userId, name: c.name, type: c.type,
-          defaultNature: c.defaultNature, color: c.color, icon: c.icon,
+          parentId:mapRef(maps.catMap,c.parentId),defaultNature: c.defaultNature, color: c.color, icon: c.icon,
           createdAt: toDate(c.createdAt),
         })),
       });
@@ -143,7 +145,7 @@ export async function importUserSnapshot(
         data: d.recurrenceRules.map((r) => ({
           id: maps.ruleMap.get(r.id)!, userId, description: r.description,
           type: r.type, nature: r.nature, amountInCents: r.amountInCents,
-          frequency: r.frequency, dayOfMonth: r.dayOfMonth,
+          anchorDate:r.anchorDate,frequency: r.frequency, dayOfMonth: r.dayOfMonth,
           dayType: r.dayType, includeSaturday: r.includeSaturday,
           skippedMonths: r.skippedMonths, monthlyOverrides: r.monthlyOverrides,
           isActive: r.isActive,
@@ -162,7 +164,7 @@ export async function importUserSnapshot(
           totalMovements: b.totalMovements, reconciledCount: b.reconciledCount,
           createdTransactionsCount: b.createdTransactionsCount,
           skippedDuplicatesCount: b.skippedDuplicatesCount, aiProvider: b.aiProvider,
-          aiModelId: b.aiModelId, summaryJson: b.summaryJson,
+          aiModelId: b.aiModelId, summaryJson:b.status==='REVERTED'||b.status==='ARCHIVED'?b.summaryJson:remapHistory(b.summaryJson,maps),
           createdAt: toDate(b.createdAt), revertedAt: toOptDate(b.revertedAt),
         })),
       });
@@ -182,7 +184,7 @@ export async function importUserSnapshot(
     }
 
     await restoreSecondarySnapshotEntities(tx, userId, d, maps);
-  });
+  },{timeout:60000});
 
   return {
     ok: true,

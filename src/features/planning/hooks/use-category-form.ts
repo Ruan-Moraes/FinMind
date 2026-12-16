@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 import { resolveCategoryIconId } from '@/shared/ui/entity-icons';
-import { createCategoryAction, updateCategoryAction } from '@/features/planning/actions/recurrence-categories.actions';
+import {
+  createCategoryAction,
+  updateCategoryAction,
+} from '@/features/planning/actions/recurrence-categories.actions';
 import type { WorkbenchProps } from '@/features/dashboard/types/workbench-types';
 
 export function useCategoryForm(params: {
@@ -12,6 +15,7 @@ export function useCategoryForm(params: {
   onClose: () => void;
 }) {
   const { isOpen, editingCategory, presetType, onClose } = params;
+  const [parent, setParent] = React.useState('');
   const [catName, setCatName] = React.useState('');
   const [catType, setCatType] = React.useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [catNature, setCatNature] = React.useState<'STATIC' | 'VARIABLE'>('VARIABLE');
@@ -22,8 +26,9 @@ export function useCategoryForm(params: {
 
   React.useEffect(() => {
     if (!isOpen) return;
+    setParent(editingCategory?.parentId ?? '');
     if (editingCategory) {
-      setCatName(editingCategory.name);
+      setCatName(editingCategory.rawName ?? editingCategory.name);
       setCatType((editingCategory.type as 'INCOME' | 'EXPENSE') || 'EXPENSE');
       setCatNature((editingCategory.defaultNature as 'STATIC' | 'VARIABLE') || 'VARIABLE');
       setCatColor(editingCategory.color || '#6366f1');
@@ -46,6 +51,7 @@ export function useCategoryForm(params: {
     try {
       const payload = {
         name: catName,
+        parentId: parent,
         type: catType,
         defaultNature: catNature,
         color: catColor,
@@ -55,16 +61,29 @@ export function useCategoryForm(params: {
         ? await updateCategoryAction({ id: editingCategory.id, ...payload })
         : await createCategoryAction(payload);
       if (res.ok) onClose();
+      else window.alert('error' in res ? String(res.error) : 'Confira os dados.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return {
+    parent,
+    setParent,
     editingCategoryId: editingCategory?.id || null,
-    catName, setCatName, catType, setCatType, catNature, setCatNature,
-    catColor, setCatColor, catIcon, setCatIcon,
-    catIconManuallyPicked, setCatIconManuallyPicked,
-    isSubmitting, handleSaveCategory,
+    catName,
+    setCatName,
+    catType,
+    setCatType,
+    catNature,
+    setCatNature,
+    catColor,
+    setCatColor,
+    catIcon,
+    setCatIcon,
+    catIconManuallyPicked,
+    setCatIconManuallyPicked,
+    isSubmitting,
+    handleSaveCategory,
   };
 }

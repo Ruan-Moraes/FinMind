@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/shared/lib/prisma';
 import { parseInputToCents } from '@/shared/lib/currency';
 import {
@@ -13,7 +14,7 @@ export async function createAccountForUser(
     type: 'CHECKING' | 'SAVINGS' | 'CASH';
     initialBalanceRaw: string;
     color: string;
-  }
+  },
 ) {
   if (!data.name.trim()) {
     return { ok: false as const, error: 'Informe o nome da conta.' };
@@ -43,7 +44,7 @@ export async function updateAccountForUser(
     initialBalanceRaw?: string;
     targetCurrentBalanceRaw?: string;
     color: string;
-  }
+  },
 ) {
   if (!data.name.trim()) {
     return { ok: false as const, error: 'Informe o nome da conta.' };
@@ -114,11 +115,16 @@ export async function archiveOrDeleteAccountForUser(userId: string, accountId: s
     },
   });
 
-  if (txCount > 0) {
-    await prisma.account.update({
-      where: { id: existing.id },
-      data: { isArchived: true },
-    });
+  const linked = await prisma.recurrenceRule.count({ where: { userId, accountId } });
+  const plan = await prisma.renewalPlan.findUnique({ where: { userId } });
+  if (txCount > 0 || linked || plan?.payload.includes(accountId) || existing.initialBalanceInCents) {
+    await prisma.$transaction([
+      prisma.account.update({ where: { id: existing.id }, data: { isArchived: true } }),
+      prisma.userSettings.updateMany({
+        where: { userId, defaultAccountId: accountId },
+        data: { defaultAccountId: null },
+      }),
+    ]);
     return {
       ok: true as const,
       mode: 'ARCHIVED' as const,
@@ -126,9 +132,13 @@ export async function archiveOrDeleteAccountForUser(userId: string, accountId: s
     };
   }
 
-  await prisma.account.delete({
-    where: { id: existing.id },
-  });
+  await prisma.$transaction([
+    prisma.userSettings.updateMany({
+      where: { userId, defaultAccountId: accountId },
+      data: { defaultAccountId: null },
+    }),
+    prisma.account.delete({ where: { id: existing.id } }),
+  ]);
 
   return { ok: true as const, mode: 'DELETED' as const };
 }
@@ -142,7 +152,7 @@ export async function createCreditCardForUser(
     closingDay: number;
     dueDay: number;
     color: string;
-  }
+  },
 ) {
   const limitInCents = parseInputToCents(data.limitRaw);
   if (!data.name.trim() || limitInCents <= 0) {
@@ -164,6 +174,43 @@ export async function createCreditCardForUser(
   return { ok: true as const, card };
 }
 
+export async function applyPayment(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  where: Prisma.CreditCardInvoiceWhereInput,
+  accountId: string,
+  amount?: number,
+  expected?: number,
+  date = new Date(),
+) {
+  const invoice = await tx.creditCardInvoice.findFirst({
+    where: { ...where, creditCard: { userId } },
+    include: { transactions: true, creditCard: true },
+  });
+  if (!invoice || invoice.status === 'PAID') throw new Error('Fatura inexistente ou já paga.');
+  if (!accountId || !(await tx.account.count({ where: { id: accountId, userId, isArchived: false } })))
+    throw new Error('Escolha uma conta ativa.');
+  const total = invoice.transactions.reduce((n, t) => n + t.amountInCents, 0);
+  const due = total - invoice.paidAmountInCents;
+  const value = amount ?? due;
+  if (
+    !Number.isSafeInteger(value) ||
+    value <= 0 ||
+    value > due ||
+    (expected !== undefined && due !== expected)
+  )
+    throw new Error('Confira o saldo em aberto e o valor do pagamento.');
+  const result = await tx.creditCardInvoice.updateMany({
+    where: { id: invoice.id, status: invoice.status, paidAmountInCents: invoice.paidAmountInCents },
+    data: {
+      paidAmountInCents: { increment: value },
+      ...(value === due ? { status: 'PAID', paidAt: date } : {}),
+    },
+  });
+  if (!result.count) throw new Error('A fatura mudou. Atualize a página.');
+  return { invoice, value };
+}
+
 export async function payCreditCardInvoiceForUser(
   userId: string,
   data: {
@@ -171,69 +218,77 @@ export async function payCreditCardInvoiceForUser(
     month: number;
     year: number;
     sourceAccountId: string;
-  }
+    amountInCents?: number;
+    expectedInCents?: number;
+    paymentKey: string;
+  },
 ) {
-  const [invoice, sourceAccount] = await Promise.all([
-    prisma.creditCardInvoice.findUnique({
-      where: {
-        creditCardId_month_year: {
-          creditCardId: data.creditCardId,
-          month: data.month,
-          year: data.year,
-        },
-      },
-      include: {
-        creditCard: true,
-        transactions: true,
-      },
-    }),
-    prisma.account.findFirst({
-      where: { id: data.sourceAccountId, userId },
-    }),
-  ]);
-
-  if (!invoice || invoice.creditCard.userId !== userId) {
-    return { ok: false as const, error: 'Fatura não encontrada para este período.' };
-  }
-  if (!sourceAccount) {
-    return { ok: false as const, error: 'Conta bancária de origem não encontrada.' };
-  }
-  if (invoice.status === 'PAID') {
-    return { ok: false as const, error: 'Esta fatura já consta como paga.' };
-  }
-
-  const totalInvoiceCents = invoice.transactions.reduce((acc, t) => acc + t.amountInCents, 0);
-  if (totalInvoiceCents <= 0) {
-    return { ok: false as const, error: 'O valor da fatura é R$ 0,00.' };
-  }
-
-  await prisma.$transaction([
-    prisma.creditCardInvoice.update({
-      where: { id: invoice.id },
-      data: {
-        status: 'PAID',
-        paidAmountInCents: totalInvoiceCents,
-        paidAt: new Date(),
-      },
-    }),
-    prisma.transaction.create({
-      data: {
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const { creditCardId, month, year, sourceAccountId } = data;
+      if (!creditCardId || !month || !year) throw new Error('Informe o cartão e o período.');
+      const key = data.paymentKey;
+      if (!key) throw new Error('Reabra a tela para iniciar um novo pagamento.');
+      if (key) {
+        if (typeof key !== 'string' || key.length > 128 || !key.trim())
+          throw new Error('Identificador de pagamento inválido.');
+        const prior = await tx.transaction.findUnique({
+          where: { userId_paymentKey: { userId, paymentKey: key } },
+        });
+        if (prior) {
+          if (
+            prior.status !== 'COMPLETED' ||
+            !prior.paymentInvoiceId ||
+            prior.sourceAccountId !== sourceAccountId ||
+            (data.amountInCents ?? data.expectedInCents ?? prior.amountInCents) !== prior.amountInCents ||
+            !(await tx.creditCardInvoice.count({
+              where: { id: prior.paymentInvoiceId, creditCardId, month, year, creditCard: { userId } },
+            }))
+          )
+            throw new Error('Este pedido já foi usado. Confira o extrato antes de iniciar outro pagamento.');
+          return {
+            ok: true as const,
+            paidAmountInCents: prior.amountInCents,
+            paymentTransactionId: prior.id,
+          };
+        }
+      }
+      const { invoice, value } = await applyPayment(
+        tx,
         userId,
-        type: 'EXPENSE',
-        nature: 'VARIABLE',
-        amountInCents: totalInvoiceCents,
-        date: new Date(),
-        description: `Pagamento Fatura ${invoice.creditCard.name} (${String(data.month).padStart(2, '0')}/${data.year})`,
-        status: 'COMPLETED',
-        sourceAccountId: sourceAccount.id,
-        tags: 'fatura,cartao',
-        purpose: 'CREDIT_CARD_BILL',
-        financialAction: 'CREDIT_CARD_BILL_PAYMENT',
-        isUserConfirmed: true,
-      },
-    }),
-  ]);
-
-  await syncUserFinancialKnowledge(userId).catch(() => {});
-  return { ok: true as const, paidAmountInCents: totalInvoiceCents };
+        { creditCardId, month, year },
+        sourceAccountId,
+        data.amountInCents,
+        data.expectedInCents,
+      );
+      const payment = await tx.transaction.create({
+        data: {
+          userId,
+          type: 'EXPENSE',
+          nature: 'VARIABLE',
+          amountInCents: value,
+          date: new Date(),
+          description: `Pagamento Fatura ${invoice.creditCard.name} (${String(month).padStart(2, '0')}/${year})`,
+          sourceAccountId,
+          status: 'COMPLETED',
+          tags: 'fatura,cartao',
+          purpose: 'CREDIT_CARD_BILL',
+          financialAction: 'CREDIT_CARD_BILL_PAYMENT',
+          paymentInvoiceId: invoice.id,
+          paymentKey: key,
+        },
+      });
+      return { ok: true as const, paidAmountInCents: value, paymentTransactionId: payment.id };
+    });
+    await syncUserFinancialKnowledge(userId).catch(() => {});
+    return result;
+  } catch (error) {
+    return {
+      ok: false as const,
+      error:
+        error instanceof Error && error.name === 'Error'
+          ? error.message
+          : 'Não foi possível pagar a fatura. Atualize e confira o extrato.',
+    };
+  }
 }

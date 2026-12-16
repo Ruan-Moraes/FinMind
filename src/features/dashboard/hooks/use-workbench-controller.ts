@@ -43,14 +43,14 @@ export function useWorkbenchController(props: WorkbenchProps) {
     return transactions.filter((tx) => {
       if (filterType !== 'ALL' && tx.type !== filterType) return false;
       if (filterNature !== 'ALL' && tx.nature !== filterNature) return false;
-      if (filterCategoryId !== 'ALL' && tx.categoryId !== filterCategoryId) return false;
+      if (filterCategoryId !== 'ALL' && tx.categoryId !== filterCategoryId && !props.categories.some(c=>c.id===tx.categoryId&&c.parentId===filterCategoryId)) return false;
       if (q) {
         const hay = `${tx.description} ${tx.categoryName || ''} ${tx.tags} ${tx.sourceAccountName || ''} ${tx.creditCardName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [transactions, searchQuery, filterType, filterNature, filterCategoryId]);
+  }, [props.categories,transactions, searchQuery, filterType, filterNature, filterCategoryId]);
 
   const activeAccounts = React.useMemo(
     () => accounts.filter((a) => !a.isArchived),

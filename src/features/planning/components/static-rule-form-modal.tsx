@@ -16,7 +16,7 @@ export function StaticRuleFormModal() {
   const editingRule = activeModal?.type === 'STATIC_RULE' ? activeModal.editing || null : null;
   const presetType = activeModal?.type === 'STATIC_RULE' ? activeModal.presetType : undefined;
   const {
-    editingRuleId, ruleDesc, setRuleDesc, ruleType, setRuleType, ruleNature, setRuleNature,
+    frequency,setFrequency,anchor,setAnchor,editingRuleId, ruleDesc, setRuleDesc, ruleType, setRuleType, ruleNature, setRuleNature,
     ruleAmount, setRuleAmount, ruleDay, setRuleDay,
     ruleDayType, setRuleDayType, ruleIncludeSaturday, setRuleIncludeSaturday,
     ruleCatId, setRuleCatId, ruleAccId, setRuleAccId, ruleCardId, setRuleCardId, isSubmitting, handleSaveStaticRule,
@@ -162,7 +162,7 @@ export function StaticRuleFormModal() {
             </div>
           </div>
           <div className="space-y-4">
-            <FormField label="Valor Mensal (R$)">
+            <FormField label={frequency==='MONTHLY'?'Valor Mensal (R$)':'Valor por ocorrência (R$)'}>
               <Input
                 data-agent-id="modal.staticRule.input.amount"
                 tabular
@@ -174,7 +174,11 @@ export function StaticRuleFormModal() {
               />
             </FormField>
             <div data-agent-id="modal.staticRule.section.dueDate">
-              <StaticRuleDueDateField
+              <FormField label="Frequência"><Select value={frequency} onChange={e=>setFrequency(e.target.value)}>
+              <option value="MONTHLY">Mensal</option><option value="WEEKLY">Semanal</option>
+              <option value="BIWEEKLY">Quinzenal (15 dias)</option><option value="YEARLY">Anual</option>
+              </Select></FormField>
+              {frequency!=='MONTHLY'?<FormField label="Primeira ocorrência"><Input type="date" required value={anchor} onChange={e=>setAnchor(e.target.value)}/></FormField>:<StaticRuleDueDateField
                 ruleDay={ruleDay}
                 setRuleDay={setRuleDay}
                 ruleDayType={ruleDayType}
@@ -184,7 +188,7 @@ export function StaticRuleFormModal() {
                 selectedMonth={selectedMonth}
                 selectedYear={selectedYear}
                 holidays={holidays}
-              />
+              />}
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

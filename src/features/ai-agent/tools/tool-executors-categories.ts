@@ -362,6 +362,7 @@ export const deleteCategoryExecutor: AgentToolExecutor = {
   },
   async executeAndVerify(userId, params) {
     const id = String(params.categoryId || '');
+    if(await prisma.category.count({where:{userId,parentId:id}}))return {ok:false,verified:false,summary:'Reorganize as subcategorias primeiro.'};
     // A memória de conciliação não tem FK: limpa a referência para não apontar para uma categoria inexistente.
     await prisma.$transaction([
       prisma.reconciliationMemoryRule.updateMany({ where: { userId, categoryId: id }, data: { categoryId: null } }),

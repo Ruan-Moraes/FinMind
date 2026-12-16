@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const nullableString = z.string().nullable().optional().default(null);
-export const isoDateString = z.string().min(4);
+export const isoDateString = z.string().min(4).refine(v=>Number.isFinite(Date.parse(v)));
 
 export const snapshotAccountSchema = z.object({
   id: z.string(),
@@ -36,6 +36,7 @@ export const snapshotInvoiceSchema = z.object({
 });
 
 export const snapshotCategorySchema = z.object({
+  parentId:nullableString,
   id: z.string(),
   name: z.string(),
   type: z.string().default('EXPENSE'),
@@ -51,6 +52,7 @@ export const snapshotRecurrenceRuleSchema = z.object({
   type: z.string().default('EXPENSE'),
   nature: z.string().default('STATIC'),
   amountInCents: z.number().int(),
+  anchorDate:z.iso.date().nullish(),
   frequency: z.string().default('MONTHLY'),
   dayOfMonth: z.number().int().default(5),
   dayType: z.string().default('CALENDAR_DAY'),
@@ -65,6 +67,7 @@ export const snapshotRecurrenceRuleSchema = z.object({
 });
 
 export const snapshotTransactionSchema = z.object({
+  paymentKey:nullableString,paymentInvoiceId:nullableString,forecastId:nullableString,
   id: z.string(),
   type: z.string(),
   nature: z.string().default('VARIABLE'),

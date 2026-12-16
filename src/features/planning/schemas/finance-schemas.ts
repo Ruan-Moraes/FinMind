@@ -61,6 +61,8 @@ export const budgetSchema = z.object({
 });
 
 export const recurrenceRuleSchema = z.object({
+  frequency:z.enum(['MONTHLY','WEEKLY','BIWEEKLY','YEARLY']).optional(),
+  anchorDate:z.iso.date().optional(),
   id: z.string().optional(),
   description: z.string().trim().min(1, 'Preencha a descrição e o valor corretamente.'),
   type: z.enum(['INCOME', 'EXPENSE']),
@@ -75,6 +77,7 @@ export const recurrenceRuleSchema = z.object({
 });
 
 export const categorySchema = z.object({
+  parentId:z.string().optional(),
   id: z.string().optional(),
   name: z.string().trim().min(1, 'Informe o nome da categoria.'),
   type: z.enum(['INCOME', 'EXPENSE']),

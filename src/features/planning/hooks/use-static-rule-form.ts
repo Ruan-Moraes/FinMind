@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 import { formatCentsToInput } from '@/shared/lib/currency';
-import { createRecurrenceRuleAction, updateRecurrenceRuleAction } from '@/features/planning/actions/recurrence-categories.actions';
+import {
+  createRecurrenceRuleAction,
+  updateRecurrenceRuleAction,
+} from '@/features/planning/actions/recurrence-categories.actions';
 import type { WorkbenchProps } from '@/features/dashboard/types/workbench-types';
 
 export function useStaticRuleForm(params: {
@@ -18,6 +21,8 @@ export function useStaticRuleForm(params: {
   const [ruleType, setRuleType] = React.useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [ruleNature, setRuleNature] = React.useState<'STATIC' | 'VARIABLE'>('STATIC');
   const [ruleAmount, setRuleAmount] = React.useState('');
+  const [frequency, setFrequency] = React.useState('MONTHLY');
+  const [anchor, setAnchor] = React.useState('');
   const [ruleDay, setRuleDay] = React.useState(5);
   const [ruleDayType, setRuleDayType] = React.useState<'CALENDAR_DAY' | 'BUSINESS_DAY'>('CALENDAR_DAY');
   const [ruleIncludeSaturday, setRuleIncludeSaturday] = React.useState(false);
@@ -28,6 +33,8 @@ export function useStaticRuleForm(params: {
 
   React.useEffect(() => {
     if (!isOpen) return;
+    setFrequency(editingRule?.frequency ?? 'MONTHLY');
+    setAnchor(editingRule?.anchorDate ?? new Date().toLocaleDateString('sv-SE'));
     if (editingRule) {
       setRuleDesc(editingRule.description);
       setRuleType((editingRule.type as 'INCOME' | 'EXPENSE') || 'EXPENSE');
@@ -58,27 +65,56 @@ export function useStaticRuleForm(params: {
     setIsSubmitting(true);
     try {
       const payload = {
-        description: ruleDesc, type: ruleType, nature: ruleNature,
-        amountRaw: ruleAmount, dayOfMonth: ruleDay,
-        dayType: ruleDayType, includeSaturday: ruleIncludeSaturday,
-        categoryId: ruleCatId || undefined, accountId: ruleAccId || undefined,
+        frequency,
+        anchorDate: frequency === 'MONTHLY' ? undefined : anchor,
+        description: ruleDesc,
+        type: ruleType,
+        nature: ruleNature,
+        amountRaw: ruleAmount,
+        dayOfMonth: ruleDay,
+        dayType: ruleDayType,
+        includeSaturday: ruleIncludeSaturday,
+        categoryId: ruleCatId || undefined,
+        accountId: ruleAccId || undefined,
         creditCardId: ruleType === 'EXPENSE' ? ruleCardId || undefined : undefined,
       };
       const res = editingRule
         ? await updateRecurrenceRuleAction({ id: editingRule.id, ...payload })
         : await createRecurrenceRuleAction(payload);
       if (res.ok) onClose();
+      else window.alert('error' in res ? String(res.error) : 'Confira os dados.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return {
+    frequency,
+    setFrequency,
+    anchor,
+    setAnchor,
     editingRuleId: editingRule?.id || null,
-    ruleDesc, setRuleDesc, ruleType, setRuleType, ruleNature, setRuleNature,
-    ruleAmount, setRuleAmount, ruleDay, setRuleDay,
-    ruleDayType, setRuleDayType, ruleIncludeSaturday, setRuleIncludeSaturday,
-    ruleCatId, setRuleCatId, ruleAccId, setRuleAccId, ruleCardId, setRuleCardId,
-    isSubmitting, handleSaveStaticRule,
+    ruleDesc,
+    setRuleDesc,
+    ruleType,
+    setRuleType,
+    ruleNature,
+    setRuleNature,
+    ruleAmount,
+    setRuleAmount,
+    ruleDay,
+    setRuleDay,
+    ruleDayType,
+    setRuleDayType,
+    ruleIncludeSaturday,
+    setRuleIncludeSaturday,
+    ruleCatId,
+    setRuleCatId,
+    ruleAccId,
+    setRuleAccId,
+    ruleCardId,
+    setRuleCardId,
+    isSubmitting,
+    handleSaveStaticRule,
   };
 }

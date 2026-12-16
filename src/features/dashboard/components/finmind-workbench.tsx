@@ -90,7 +90,9 @@ export function FinMindWorkbench(props: WorkbenchProps) {
         )}
 
         <SectionNavigation />
-        {activeTab === 'overview' && <OverviewTab />}
+        {activeTab === 'overview' && <><OverviewTab />
+          <div className="fm-panel p-4 text-sm mt-4">Pendências do período · {formatCentsToBRL(props.transactions.filter(t=>t.status==='PENDING'&&t.type!=='TRANSFER').reduce((n,t)=>n+(t.type==='INCOME'?t.amountInCents:-t.amountInCents),0),hideValues)} · Resultado realizado {formatCentsToBRL(monthSummary.netBalanceInCents,hideValues)}</div>
+        </>}
         {activeTab === 'comparison' && <ComparisonTab />}
         {activeTab === 'renewals' && <RenewalPanel />}
         {['goals', 'fixed', 'budgets', 'categories'].includes(activeTab) && <GoalsStaticTab />}

@@ -81,6 +81,7 @@ Acesse `http://localhost:3000`.
 | `pnpm test:e2e` | Executa todos os testes End-to-End no Chromium (Playwright) |
 | `pnpm verify` | Pipeline completo: Typecheck + Lint + Vitest + Build + Playwright E2E |
 | `pnpm db:push` | Sincroniza o schema Prisma no SQLite local |
+| `pnpm db:upgrade:sqlite` | Após o backup, adiciona colunas e índices ausentes ao SQLite existente e regenera o cliente Prisma. Use antes de iniciar a nova versão. |
 | `pnpm db:push:turso` | Aplica o schema Prisma (DDL idempotente) no banco remoto Turso libSQL |
 | `pnpm db:studio` | Abre o Prisma Studio para inspeção visual do banco local |
 

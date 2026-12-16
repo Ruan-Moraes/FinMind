@@ -1,5 +1,6 @@
 'use client';
 
+import {frequencyLabel,occurrenceDays} from '../domain/recurrence-month-skip';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Badge } from '@/shared/ui/badge';
@@ -76,9 +77,10 @@ export function StaticRulesMobileList({
                       }`}
                     >
                       {rule.description}
+                      {rule.frequency&&rule.frequency!=='MONTHLY'&&<small className="block">{frequencyLabel(rule.frequency)} · {occurrenceDays(rule,selectedYear,selectedMonth).join(', ')||'Sem ocorrência'}</small>}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                      {due.isBusinessDay ? `${due.label} (${due.resolution.formattedDate})` : due.label}{' '}
+                      {rule.anchorDate?'Total do mês':due.isBusinessDay ? `${due.label} (${due.resolution.formattedDate})` : due.label}{' '}
                       • {[rule.categoryName, rule.creditCardName ? `Cartão ${rule.creditCardName}` : rule.accountName].filter(Boolean).join(' • ') || 'Padrão'}
                     </div>
                   </div>
@@ -121,7 +123,7 @@ export function StaticRulesMobileList({
                   ruleId={rule.id}
                   ruleType={rule.type}
                   baseAmountInCents={rule.amountInCents}
-                  effectiveAmountInCents={effectiveAmount}
+                  occurrences={occurrenceDays(rule,selectedYear,selectedMonth).length} effectiveAmountInCents={effectiveAmount}
                   hasOverride={hasOverride}
                   isSkipped={skipped}
                   selectedMonth={selectedMonth}

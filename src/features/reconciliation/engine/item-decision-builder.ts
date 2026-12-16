@@ -1,7 +1,12 @@
 import { formatCentsToBRL } from '@/shared/lib/currency';
 import { NormalizedRawMovement } from '@/features/reconciliation/parsers';
 import { inferPurposeFromText } from '@/features/reconciliation/engine/purpose-classifier';
-import { ExistingInvoiceCandidate, MatchPrecisionKind, ReconciledStatementItem, StatementImportReviewPlan } from '@/features/reconciliation/engine/reconciliation-types';
+import {
+  ExistingInvoiceCandidate,
+  MatchPrecisionKind,
+  ReconciledStatementItem,
+  StatementImportReviewPlan,
+} from '@/features/reconciliation/engine/reconciliation-types';
 export function buildDuplicateReconciledItem(params: {
   mov: NormalizedRawMovement;
   baseSemantics: ReturnType<typeof inferPurposeFromText>;
@@ -123,27 +128,32 @@ export function buildCreditCardPaymentReconciledItem(params: {
 }): ReconciledStatementItem {
   const { mov, existingInvoices, matchedCategory } = params;
   const unpaidInvoices = existingInvoices.filter((inv) => inv.status !== 'PAID');
-  const bestInvoice = unpaidInvoices
+  const ranked = unpaidInvoices
     .map((inv) => {
       const diff = Math.abs(inv.totalAmountInCents - mov.amountInCents);
-      const nameMatch = mov.originalDescription
-        .toLowerCase()
-        .includes(inv.creditCardName.toLowerCase());
+      const nameMatch = mov.originalDescription.toLowerCase().includes(inv.creditCardName.toLowerCase());
       const score =
-        (diff === 0 ? 50 : diff <= inv.totalAmountInCents * 0.1 ? 30 : 10) +
-        (nameMatch ? 40 : 15);
+        (diff === 0 ? 50 : diff <= inv.totalAmountInCents * 0.1 ? 30 : 10) + (nameMatch ? 40 : 15);
       return { inv, score, diff };
     })
     .sort((a, b) => b.score - a.score)[0];
+  const matches = unpaidInvoices.filter(
+    (i) =>
+      mov.originalDescription.toLowerCase().includes(i.creditCardName.toLowerCase()) &&
+      i.totalAmountInCents === mov.amountInCents &&
+      mov.date?.startsWith(i.year + '-' + String(i.month).padStart(2, '0')),
+  );
+  const exact = matches.length === 1;
+  const bestInvoice = exact ? { inv: matches[0], diff: 0 } : ranked;
   const invoiceLabel = bestInvoice
     ? `Fatura ${bestInvoice.inv.creditCardName} (${String(bestInvoice.inv.month).padStart(
         2,
-        '0'
+        '0',
       )}/${bestInvoice.inv.year})`
     : 'Fatura de Cartão de Crédito';
   const reason = bestInvoice
     ? `Pagamento de fatura conciliado com ${invoiceLabel} (${formatCentsToBRL(
-        bestInvoice.inv.totalAmountInCents
+        bestInvoice.inv.totalAmountInCents,
       )}) — evita duplicar compras já lançadas no cartão.`
     : 'Identificado como pagamento de fatura de cartão de crédito — tratado como quitação de passivo para evitar dupla contagem das compras.';
   return {
@@ -182,26 +192,31 @@ export function buildCreditCardPaymentReconciledItem(params: {
     matchedTransactionAmountInCents: null,
     matchedInvoiceId: bestInvoice?.inv.id || null,
     matchedInvoiceLabel: invoiceLabel,
-    valueDifferenceInCents: bestInvoice
-      ? mov.amountInCents - bestInvoice.inv.totalAmountInCents
-      : 0,
-    confidenceScore: bestInvoice ? 92 : 82,
-    confidenceLevel: 'HIGH',
+    valueDifferenceInCents: bestInvoice ? mov.amountInCents - bestInvoice.inv.totalAmountInCents : 0,
+    invoiceOptions: unpaidInvoices.map((i) => ({
+      id: i.id,
+      label: i.creditCardName + ' · ' + i.month + '/' + i.year,
+      due: i.totalAmountInCents,
+    })),
+    confidenceScore: exact ? 98 : 30,
+    confidenceLevel: exact ? 'HIGH' : 'LOW',
     reasons: [reason],
-    reasonSummary: reason,
+    reasonSummary: exact
+      ? reason
+      : 'Revise cartão, mês e saldo. Um pagamento parcial mantém a diferença em aberto.',
     alternativeCandidates: [],
-    selectedForImport: true,
-    requiresUserAttention: false,
+    selectedForImport: exact,
+    requiresUserAttention: !exact,
   };
 }
 export function buildReviewPlanSummary(
   parsedFiles: Array<{ status: 'PROCESSED' | 'ERROR' }>,
-  reconciledItems: ReconciledStatementItem[]
+  reconciledItems: ReconciledStatementItem[],
 ): StatementImportReviewPlan['summary'] {
   const activeItems = reconciledItems.filter((i) => i.decisionType !== 'SKIP_DUPLICATE');
   const incomeItems = activeItems.filter((i) => i.type === 'INCOME');
   const expenseItems = activeItems.filter(
-    (i) => i.type === 'EXPENSE' && i.decisionType !== 'PAY_CREDIT_CARD_INVOICE'
+    (i) => i.type === 'EXPENSE' && i.decisionType !== 'PAY_CREDIT_CARD_INVOICE',
   );
   return {
     totalFiles: parsedFiles.length,
@@ -216,19 +231,15 @@ export function buildReviewPlanSummary(
       (i) =>
         i.decisionType === 'RECONCILE_RULE' ||
         i.decisionType === 'RECONCILE_TRANSACTION' ||
-        i.decisionType === 'PAY_CREDIT_CARD_INVOICE'
+        i.decisionType === 'PAY_CREDIT_CARD_INVOICE',
     ).length,
     newEntriesCount: reconciledItems.filter((i) => i.decisionType === 'CREATE_NEW').length,
     selfTransfersAndInvoicesCount: reconciledItems.filter(
-      (i) =>
-        i.decisionType === 'RECORD_SELF_TRANSFER' ||
-        i.decisionType === 'PAY_CREDIT_CARD_INVOICE'
+      (i) => i.decisionType === 'RECORD_SELF_TRANSFER' || i.decisionType === 'PAY_CREDIT_CARD_INVOICE',
     ).length,
     duplicatesCount: reconciledItems.filter((i) => i.decisionType === 'SKIP_DUPLICATE').length,
     needsReviewCount: reconciledItems.filter(
-      (i) =>
-        i.decisionType !== 'SKIP_DUPLICATE' &&
-        (i.requiresUserAttention || i.confidenceLevel !== 'HIGH')
+      (i) => i.decisionType !== 'SKIP_DUPLICATE' && (i.requiresUserAttention || i.confidenceLevel !== 'HIGH'),
     ).length,
     highConfidenceCount: reconciledItems.filter((i) => i.confidenceLevel === 'HIGH').length,
     mediumConfidenceCount: reconciledItems.filter((i) => i.confidenceLevel === 'MEDIUM').length,

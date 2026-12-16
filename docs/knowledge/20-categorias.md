@@ -1,7 +1,7 @@
 ---
 docId: transaction-categories
 module: categories
-version: 1.0.0
+version: 1.1.0
 screens: ["categories", "modal:CATEGORY"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_categories", "upsert_category", "delete_category", "categorize_transactions"]
 tags: ["categorias", "ícone", "cor", "natureza", "classificação"]
@@ -22,3 +22,6 @@ tags: ["categorias", "ícone", "cor", "natureza", "classificação"]
 ## Classificar lançamentos ou excluir uma categoria
 Para corrigir uma movimentação, altere sua classificação no Extrato. Para alterar o nome e o ícone em toda a aplicação, edite a categoria. Confira o impacto antes de excluir.
 - **Categorias:** criar/editar, **excluir** (`delete_category`: os lançamentos e regras ficam sem categoria e os limites dela são removidos; o cartão mostra o impacto e o Desfazer religa tudo) e classificar lançamentos em lote (com aprendizado para próximas importações).
+
+## Organizar subcategorias
+Selecione uma categoria principal do mesmo tipo. Há um nível de subcategorias. O filtro e o limite da categoria principal incluem os lançamentos das subcategorias.

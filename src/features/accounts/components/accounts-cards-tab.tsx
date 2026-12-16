@@ -10,12 +10,12 @@ import { Button } from '@/shared/ui/button';
 
 import { formatCentsToBRL } from '@/shared/lib/currency';
 import { AccountIconBadge } from '@/shared/ui/entity-icons';
-import { archiveOrDeleteAccountAction } from '@/features/accounts/actions/accounts.actions';
+import { restoreAccount,archiveOrDeleteAccountAction } from '@/features/accounts/actions/accounts.actions';
 
 import { CreditCardsSection } from '@/features/credit-cards/components/credit-cards-section';
 
 export function AccountsCardsTab() {
-  const { wb } = useWorkbench();
+  const { props,wb } = useWorkbench();
   const { hideValues, setPendingDelete, handleOpenCreateAccountModal, handleOpenEditAccountModal, activeAccounts } = wb;
   const cards = wb.activeTab === 'cards';
   const summary = (
@@ -46,6 +46,12 @@ export function AccountsCardsTab() {
             </PageHeading>
             {summary}
             <div>
+              {props.accounts.some(a=>a.isArchived)&&<details className="fm-panel p-4 text-sm"><summary className="cursor-pointer">Contas arquivadas</summary>
+              {props.accounts.filter(a=>a.isArchived).map(a=><div key={a.id} className="flex flex-wrap justify-between gap-2 pt-3">
+                <div>{a.name} · {formatCentsToBRL(a.currentBalanceInCents,hideValues)}
+                  <p>Regras e bens vinculados · {[...props.recurrenceRules.filter(r=>r.accountId===a.id).map(r=>r.description),...(props.renewals?.plan.assets.filter(b=>b.account===a.id).map(b=>b.name)??[])].join(', ')||'Nenhum'}</p>
+                </div><Button size="sm" onClick={()=>restoreAccount(a.id)}>Reativar conta</Button>
+              </div>)}</details>}
               {!activeAccounts.length && <p className="fm-muted">Adicione uma conta para acompanhar o saldo.</p>}
               <div className="fm-card-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 {activeAccounts.map((acc) => (

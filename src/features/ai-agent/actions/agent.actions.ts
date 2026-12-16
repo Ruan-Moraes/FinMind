@@ -1,5 +1,6 @@
 'use server';
 
+import type { BatchItemResult, BatchMutationItemParam } from '../tools/tool-executors-batch';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/shared/lib/prisma';
 import { requireAuthenticatedUser } from '@/features/auth';
@@ -93,9 +94,10 @@ export async function planAgentTurnAction(params: {
   }
 }
 
-export async function confirmAndExecuteAgentAction(auditLogId: string): Promise<
-  | { ok: true; verified: boolean; summary: string; reversible: boolean }
-  | { ok: false; error: string }
+export async function confirmAndExecuteAgentAction(
+  auditLogId: string,
+): Promise<
+  { ok: true; verified: boolean; summary: string; reversible: boolean } | { ok: false; error: string }
 > {
   try {
     const user = await requireAuthenticatedUser();
@@ -108,8 +110,10 @@ export async function confirmAndExecuteAgentAction(auditLogId: string): Promise<
     if (log.status === 'SUCCEEDED') {
       return {
         ok: true,
-        verified: true,
-        summary: 'Esta operação já foi executada e verificada anteriormente (proteção contra duplicidade).',
+        verified: !log.errorMessage,
+        summary:
+          log.errorMessage ||
+          'Esta operação já foi executada e verificada anteriormente (proteção contra duplicidade).',
         reversible: Boolean(executor?.rollback),
       };
     }
@@ -200,7 +204,7 @@ export async function cancelAgentPlanAction(auditLogId: string): Promise<{ ok: b
 }
 
 export async function rollbackAgentExecutionAction(
-  auditLogId: string
+  auditLogId: string,
 ): Promise<{ ok: boolean; summary: string }> {
   try {
     const user = await requireAuthenticatedUser();
@@ -238,7 +242,12 @@ export async function rollbackAgentExecutionAction(
 
     await prisma.agentActionAuditLog.updateMany({
       where: { id: log.id, userId: user.id, status: 'ROLLING_BACK' },
-      data: { status: res.ok ? 'ROLLED_BACK' : 'SUCCEEDED' },
+      data: {
+        status: res.ok ? 'ROLLED_BACK' : 'SUCCEEDED',
+        ...(log.toolName === 'batch_mutations'
+          ? { afterStateJson: JSON.stringify(afterState), errorMessage: res.ok ? null : res.summary }
+          : {}),
+      },
     });
     if (res.ok) {
       await syncUserFinancialKnowledge(user.id).catch(() => undefined);
@@ -260,6 +269,15 @@ export async function listAgentAuditLogsAction() {
     return {
       ok: true as const,
       logs: logs.map((l) => ({
+        steps:
+          l.toolName === 'batch_mutations'
+            ? batchRows(l.afterStateJson).map((r) => ({
+                title: r.title,
+                ok: r.ok,
+                reverted: r.reverted,
+                retryable: r.retryable,
+              }))
+            : [],
         id: l.id,
         runId: l.runId,
         modality: l.modality,
@@ -274,4 +292,49 @@ export async function listAgentAuditLogsAction() {
   } catch {
     return { ok: false as const, logs: [] };
   }
+}
+
+function batchRows(json: string | null) {
+  const rows = (safeJsonParse(json) as { results?: BatchItemResult[] } | null)?.results;
+  return Array.isArray(rows) ? rows : [];
+}
+
+export async function retryBatchAction(id: string) {
+  const { id: userId } = await requireAuthenticatedUser();
+  const log = await getUserAuditLog(userId, id);
+  if (!log || log.toolName !== 'batch_mutations' || !['FAILED', 'SUCCEEDED'].includes(log.status))
+    return false;
+  const rows = batchRows(log.afterStateJson);
+  const items = (safeJsonParse(log.paramsJson) as { items?: BatchMutationItemParam[] })?.items;
+  const executor = getMutationToolExecutor('batch_mutations');
+  if (!executor || !items || items.length !== rows.length || rows.some((r) => r.reverted)) return false;
+  const indexes = rows.flatMap((r, i) => (!r.ok && r.retryable && !r.afterState ? [i] : []));
+  if (!indexes.length) return false;
+  const claimed = await prisma.agentActionAuditLog.updateMany({
+    where: { id, userId, status: log.status, afterStateJson: log.afterStateJson },
+    data: { status: 'EXECUTING' },
+  });
+  if (!claimed.count) return false;
+  for (const i of indexes) {
+    const result = await executor.executeAndVerify(userId, { items: [items[i]] });
+    const row = (result.afterState as { results: BatchItemResult[] }).results[0];
+    rows[i] = row;
+    await prisma.agentActionAuditLog.update({
+      where: { id, userId, status: 'EXECUTING' },
+      data: { afterStateJson: JSON.stringify({ results: rows }) },
+    });
+  }
+  const succeeded = rows.filter((r) => r.ok).length;
+  const failed = rows.length - succeeded;
+  await prisma.agentActionAuditLog.update({
+    where: { id, userId, status: 'EXECUTING' },
+    data: {
+      status: succeeded ? 'SUCCEEDED' : 'FAILED',
+      verificationResultJson: JSON.stringify({ total: rows.length, succeeded, failed }),
+      errorMessage: failed ? 'Algumas etapas precisam de revisão.' : null,
+    },
+  });
+  await syncUserFinancialKnowledge(userId).catch(() => undefined);
+  revalidatePath('/');
+  return true;
 }

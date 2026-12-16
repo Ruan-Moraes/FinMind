@@ -35,7 +35,7 @@ export function ImportBatchesHistoryList({
   const activeSignatureCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
     for (const batch of importBatches) {
-      if (batch.status === 'REVERTED') continue;
+      if (batch.status !== 'COMMITTED') continue;
       const sig = getBatchFileSignature(batch);
       if (!sig) continue;
       counts.set(sig, (counts.get(sig) || 0) + 1);
@@ -45,7 +45,7 @@ export function ImportBatchesHistoryList({
 
   const isDuplicateBatch = React.useCallback(
     (batch: SerializedImportBatch) => {
-      if (batch.status === 'REVERTED') return false;
+      if (batch.status !== 'COMMITTED') return false;
       const sig = getBatchFileSignature(batch);
       return Boolean(sig && (activeSignatureCounts.get(sig) || 0) > 1);
     },
@@ -128,7 +128,7 @@ export function ImportBatchesHistoryList({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {pageBatches.map((batch) => {
-            const isReverted = batch.status === 'REVERTED';
+            const isReverted = batch.status !== 'COMMITTED';
             const sig = getBatchFileSignature(batch);
             const repeatCount = !isReverted && sig ? activeSignatureCounts.get(sig) || 0 : 0;
             const duplicate = repeatCount > 1;
@@ -150,7 +150,7 @@ export function ImportBatchesHistoryList({
                       {batch.files.map((f) => f.fileName).join(', ') || `Lote #${batch.id.slice(-6)}`}
                     </span>
                     <Badge variant={isReverted ? 'neutral' : 'income'}>
-                      {isReverted ? 'Revertido' : 'Confirmado'}
+                      {batch.status==='ARCHIVED'?'Arquivado · histórico incompleto':isReverted ? 'Revertido' : 'Confirmado'}
                     </Badge>
                     {duplicate && (
                       <Badge variant="warning">Duplicado ({repeatCount}×)</Badge>

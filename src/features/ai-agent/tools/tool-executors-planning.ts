@@ -454,6 +454,7 @@ export const deleteValueForecastExecutor: AgentToolExecutor = {
   },
   async executeAndVerify(userId, params) {
     const id = String(params.itemId || '');
+    if(await prisma.transaction.count({where:{userId,forecastId:id}}))return {ok:false,verified:false,summary:'Desvincule os lançamentos primeiro.'};
     await prisma.valueForecastItem.deleteMany({ where: { id, userId } });
     const gone = !(await prisma.valueForecastItem.findFirst({ where: { id, userId } }));
     await syncRag(userId);
@@ -510,7 +511,7 @@ export const upsertBalanceTargetExecutor: AgentToolExecutor = {
         { label: 'Saldo desejado', value: formatCentsToBRL(cents) },
         { label: 'Data', value: merged.targetDate },
       ],
-      beforeState: existing ? { action: 'UPDATE', id: existing.id, title: existing.title, plannedBalanceInCents: existing.plannedBalanceInCents, targetDate: existing.targetDate.toISOString(), notes: existing.notes } : { action: 'CREATE' },
+      beforeState: existing ? { action: 'UPDATE', id: existing.id, title: existing.title, actualBalanceInCents:existing.actualBalanceInCents,plannedBalanceInCents: existing.plannedBalanceInCents, targetDate: existing.targetDate.toISOString(), notes: existing.notes } : { action: 'CREATE' },
       normalizedParams: { ...merged, existingId: existing?.id ?? null },
       postConfirmVisualSteps: [
         { id: 't1', action: 'SWITCH_TAB', tab: 'forecast', targetId: 'nav.tab.forecast', caption: 'Abrindo Previsão de Valor' },
@@ -527,7 +528,9 @@ export const upsertBalanceTargetExecutor: AgentToolExecutor = {
     const data = { title: parsed.title, plannedBalanceInCents: cents, targetDate, notes: parsed.notes ?? null };
     let savedId: string;
     if (existingId) {
-      const res = await prisma.balanceTargetCheck.updateMany({ where: { id: existingId, userId }, data });
+      const current=await prisma.balanceTargetCheck.findFirst({where:{id:existingId,userId}});
+      const changed=current?.targetDate.toISOString().slice(0,10)!==parsed.targetDate;
+      const res = await prisma.balanceTargetCheck.updateMany({ where: { id: existingId, userId,targetDate:current?.targetDate }, data:{...data,...(changed?{actualBalanceInCents:null}:{})} });
       if (res.count === 0) return { ok: false, verified: false, summary: 'Meta de saldo não encontrada.', error: 'Não encontrada.' };
       savedId = existingId;
     } else {
@@ -538,10 +541,10 @@ export const upsertBalanceTargetExecutor: AgentToolExecutor = {
     return { ok: verified, verified, summary: verified ? `Meta de saldo "${parsed.title}" salva e verificada.` : 'Não foi possível verificar a meta de saldo.', afterState: row };
   },
   async rollback(userId, beforeState, afterState) {
-    const b = beforeState as { action?: string; id?: string; title?: string; plannedBalanceInCents?: number; targetDate?: string; notes?: string | null } | null;
+    const b = beforeState as { action?: string; id?: string; title?: string; actualBalanceInCents?:number|null; plannedBalanceInCents?: number; targetDate?: string; notes?: string | null } | null;
     const a = afterState as { id?: string } | null;
     if (b?.action === 'UPDATE' && b.id) {
-      await prisma.balanceTargetCheck.updateMany({ where: { id: b.id, userId }, data: { title: b.title, plannedBalanceInCents: b.plannedBalanceInCents, targetDate: new Date(String(b.targetDate)), notes: b.notes ?? null } });
+      await prisma.balanceTargetCheck.updateMany({ where: { id: b.id, userId }, data: { title: b.title, plannedBalanceInCents: b.plannedBalanceInCents, targetDate: new Date(String(b.targetDate)),actualBalanceInCents:b.actualBalanceInCents, notes: b.notes ?? null } });
       return { ok: true, summary: 'Meta de saldo restaurada.' };
     }
     if (!a?.id) return { ok: false, summary: 'Meta de saldo não encontrada.' };
@@ -562,7 +565,7 @@ export const deleteBalanceTargetExecutor: AgentToolExecutor = {
       summary: `Remover a meta de saldo "${t.title}" (${formatCentsToBRL(t.plannedBalanceInCents)} em ${day}).`,
       beforePreview: [{ label: 'Meta de saldo', value: `${t.title} • ${formatCentsToBRL(t.plannedBalanceInCents)} em ${day}` }],
       afterPreview: [{ label: 'Resultado', value: 'Meta de saldo excluída' }],
-      beforeState: { title: t.title, plannedBalanceInCents: t.plannedBalanceInCents, targetDate: t.targetDate.toISOString(), notes: t.notes },
+      beforeState: { title: t.title, actualBalanceInCents:t.actualBalanceInCents,plannedBalanceInCents: t.plannedBalanceInCents, targetDate: t.targetDate.toISOString(), notes: t.notes },
       normalizedParams: { targetId: t.id },
       postConfirmVisualSteps: [{ id: 'bt1', action: 'SWITCH_TAB', tab: 'forecast', targetId: 'nav.tab.forecast', caption: 'Abrindo Previsão de Valor' }],
       reversible: true,
@@ -575,10 +578,10 @@ export const deleteBalanceTargetExecutor: AgentToolExecutor = {
     return { ok: gone, verified: gone, summary: gone ? 'Meta de saldo excluída e ausência confirmada.' : 'Falha ao confirmar exclusão.', afterState: { deletedId: id } };
   },
   async rollback(userId, beforeState) {
-    const b = beforeState as { title?: string; plannedBalanceInCents?: number; targetDate?: string; notes?: string | null } | null;
+    const b = beforeState as { title?: string; actualBalanceInCents?:number|null; plannedBalanceInCents?: number; targetDate?: string; notes?: string | null } | null;
     if (!b?.title) return { ok: false, summary: 'Não foi possível restaurar a meta de saldo.' };
     await prisma.balanceTargetCheck.create({
-      data: { userId, title: b.title, plannedBalanceInCents: Number(b.plannedBalanceInCents), targetDate: new Date(String(b.targetDate)), notes: b.notes ?? null },
+      data: { userId, title: b.title, plannedBalanceInCents: Number(b.plannedBalanceInCents), targetDate: new Date(String(b.targetDate)),actualBalanceInCents:b.actualBalanceInCents, notes: b.notes ?? null },
     });
     return { ok: true, summary: `Meta de saldo "${b.title}" restaurada.` };
   },

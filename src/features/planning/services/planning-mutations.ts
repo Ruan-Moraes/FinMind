@@ -148,7 +148,8 @@ export async function saveRecurrenceRuleForUser(userId: string, raw: unknown) {
     type: data.type,
     nature: data.nature,
     amountInCents,
-    dayOfMonth: data.dayOfMonth,
+    frequency:data.frequency,anchorDate:data.frequency==='MONTHLY'?null:data.anchorDate,
+    dayOfMonth: data.anchorDate?Number(data.anchorDate.slice(-2)):data.dayOfMonth,
     dayType: data.dayType,
     includeSaturday: data.includeSaturday,
     categoryId: data.categoryId || null,
@@ -180,13 +181,17 @@ export async function saveCategoryForUser(userId: string, raw: unknown) {
   if (!parsed.success) return { ok: false as const, error: extractFirstZodError(parsed.error) };
 
   const data = parsed.data;
+  if(data.parentId && (data.parentId===data.id || !await prisma.category.count({where:{id:data.parentId,userId,type:data.type,parentId:null}})))
+    return {ok:false as const,error:'Escolha uma categoria principal do mesmo tipo.'};
+  if(data.id && await prisma.category.count({where:{userId,parentId:data.id,...(!data.parentId?{type:{not:data.type}}:{})}}))
+    return {ok:false as const,error:'Reorganize as subcategorias primeiro.'};
   if (data.id) {
     const res = await prisma.category.updateMany({
       where: { id: data.id, userId },
       data: {
         name: data.name,
         type: data.type,
-        defaultNature: data.defaultNature,
+        parentId:data.parentId===undefined?undefined:data.parentId||null,defaultNature: data.defaultNature,
         color: data.color || '#6366f1',
         ...(data.icon ? { icon: data.icon } : {}),
       },
@@ -200,7 +205,7 @@ export async function saveCategoryForUser(userId: string, raw: unknown) {
         userId,
         name: data.name,
         type: data.type,
-        defaultNature: data.defaultNature,
+        parentId:data.parentId===undefined?undefined:data.parentId||null,defaultNature: data.defaultNature,
         color: data.color || '#6366f1',
         icon: data.icon || 'Tag',
       },
@@ -212,7 +217,11 @@ export async function saveCategoryForUser(userId: string, raw: unknown) {
 }
 
 export async function deleteCategoryForUser(userId: string, id: string) {
-  await prisma.category.deleteMany({ where: { id, userId } });
+  await prisma.$transaction([
+    prisma.reconciliationMemoryRule.updateMany({where:{userId,categoryId:id},data:{categoryId:null}}),
+    prisma.category.updateMany({where:{userId,parentId:id},data:{parentId:null}}),
+    prisma.category.deleteMany({where:{id,userId}})
+  ]);
   await syncKnowledgeSafe(userId);
   return { ok: true as const };
 }

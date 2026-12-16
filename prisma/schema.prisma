@@ -150,6 +150,7 @@ model CreditCardInvoice {
 }
 
 model Category {
+  parentId String?
   id            String   @id @default(cuid())
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -180,6 +181,7 @@ model InstallmentGroup {
 }
 
 model RecurrenceRule {
+  anchorDate String?
   id               String      @id @default(cuid())
   userId           String
   user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -206,6 +208,12 @@ model RecurrenceRule {
 }
 
 model Transaction {
+  paymentInvoiceId String?
+  paymentKey String?
+  @@unique([userId, paymentKey])
+  forecastId String?
+  @@index([paymentInvoiceId])
+  @@index([forecastId])
   id                      String                @id @default(cuid())
   userId                  String
   user                    User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -380,6 +388,7 @@ model FinancialKnowledgeChunk {
 }
 
 model ValueForecastItem {
+  cancelled Boolean @default(false)
   id            String   @id @default(cuid())
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -395,6 +404,7 @@ model ValueForecastItem {
 }
 
 model BalanceTargetCheck {
+  actualBalanceInCents Int?
   id                    String   @id @default(cuid())
   userId                String
   user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -76,7 +76,7 @@ export function StatementReconciliationWorkbench(props: StatementReconciliationW
     isAnalyzing, reviewPlan, setReviewPlan, reviewItems, setReviewItems,
     activeFilter, setActiveFilter, targetType, setTargetType,
     selectedAccountId, setSelectedAccountId, selectedCardId, setSelectedCardId,
-    isConfirmModalOpen, setIsConfirmModalOpen, isCommitting,
+    preview,destinationAccountId,setDestinationAccountId,isConfirmModalOpen, setIsConfirmModalOpen, isCommitting,
     calibrateBalanceFromStatement, setCalibrateBalanceFromStatement,
     reconcileBanner, setReconcileBanner, pendingRevertBatch, setPendingRevertBatch, isReverting,
     handleFilesSelected, handleAddManualSnippetToQueue, handleRemoveQueuedFile,
@@ -141,7 +141,14 @@ export function StatementReconciliationWorkbench(props: StatementReconciliationW
           handleChangeReconciliationLink={handleChangeReconciliationLink}
         />
       )}
-      <ImportBatchesHistoryAndModals
+      {selectedItemsForConfirm.some(i=>i.type==='TRANSFER'||i.decisionType==='RECORD_SELF_TRANSFER')&&
+        <label className="block text-sm">Outra conta da transferência
+          <select className="block bg-transparent p-2 border rounded-lg" value={destinationAccountId} onChange={e=>setDestinationAccountId(e.target.value)}>
+            <option value="">Escolha a outra conta</option>
+            {accounts.filter(a=>a.id!==selectedAccountId).map(a=><option value={a.id} key={a.id}>{a.name}</option>)}
+          </select>
+        </label>}
+      <ImportBatchesHistoryAndModals preview={preview}
         importBatches={importBatches}
         isConfirmModalOpen={isConfirmModalOpen}
         setIsConfirmModalOpen={setIsConfirmModalOpen}

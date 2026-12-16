@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Building2 } from 'lucide-react';
 import { Input, Select } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';
-import { formatCentsToBRL } from '@/shared/lib/currency';
+import { privateAmounts,formatCentsToBRL } from '@/shared/lib/currency';
 import type { ReconciledStatementItem } from '@/features/reconciliation/engine';
 import { getConfidenceBadge, getCurrentSelectLinkValue, getDecisionBadge } from '@/features/reconciliation/components/reconciliation-ui-helpers';
 
@@ -32,6 +32,16 @@ export function ReconciledMovementCard(props: {
                       : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm'
                   }`}
                 >
+                  {item.decisionType==='PAY_CREDIT_CARD_INVOICE' && <label className="block text-sm">Confirmar fatura do pagamento
+                  <Select value={item.requiresUserAttention&&!item.invoiceReviewed?'':item.matchedInvoiceId??''}
+                    onChange={e=>{const choice=item.invoiceOptions?.find(i=>i.id===e.target.value);
+                      handleUpdateReviewItem(item.itemId,{matchedInvoiceId:choice?.id??null,matchedInvoiceLabel:choice?.label??null,
+                        invoiceReviewed:!!choice,selectedForImport:!!choice,normalizedDescription:'Pagamento '+(choice?.label??''),
+                        valueDifferenceInCents:item.amountInCents-(choice?.due??0)});}}>
+                    <option value="">Escolha a fatura para confirmar</option>
+                    {item.invoiceOptions?.map(i=><option key={i.id} value={i.id}>{i.label} · {formatCentsToBRL(i.due,hideValues)}</option>)}
+                  </Select>
+                  {item.requiresUserAttention && 'Confira o mês e o cartão. Pagamentos menores deixam saldo em aberto.'}</label>}
                   {/* Topo do Card: Checkbox, Descrição Bancária Original, Arquivo, Badges de Decisão e Confiança, Valor */}
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
@@ -107,7 +117,7 @@ export function ReconciledMovementCard(props: {
                       <span className="font-semibold text-slate-800 dark:text-zinc-200">
                         Motivo da decisão:{' '}
                       </span>
-                      <span>{item.reasonSummary}</span>
+                      <span>{privateAmounts(item.reasonSummary,hideValues)}</span>
                     </div>
                   </div>
 
@@ -168,7 +178,7 @@ export function ReconciledMovementCard(props: {
                             <optgroup label="Conciliar com Lançamento Fixo / Recorrente">
                               {recurrenceRules.map((r) => (
                                 <option key={r.id} value={`RULE:${r.id}`}>
-                                  Fixo: {r.description} — {formatCentsToBRL(r.amountInCents)}
+                                  Fixo: {r.description} — {formatCentsToBRL(r.amountInCents,hideValues)}
                                 </option>
                               ))}
                             </optgroup>
@@ -178,7 +188,7 @@ export function ReconciledMovementCard(props: {
                               {existingTransactions.slice(0, 30).map((t) => (
                                 <option key={t.id} value={`TX:${t.id}`}>
                                   {t.status === 'PENDING' ? '[Previsto] ' : ''}
-                                  {t.description} — {formatCentsToBRL(t.amountInCents)} (
+                                  {t.description} — {formatCentsToBRL(t.amountInCents,hideValues)} (
                                   {t.date.slice(0, 10).split('-').reverse().join('/')})
                                 </option>
                               ))}

@@ -22,6 +22,9 @@ test.describe('E2E: Aba Previsão de Valor e Verificação de Meta por Data', ()
     await page.locator('#forecast-amount').fill('1500,00');
     await page.getByRole('button', { name: 'Salvar ganho' }).click();
     await expect(page.getByText(gainTitle)).toBeVisible();
+    await page.getByText('Ver calendário diário e compromissos').click();
+    await expect(page.locator('section').getByText(gainTitle).first()).toBeVisible();
+    await page.getByText('Ver calendário diário e compromissos').click();
 
     await page.locator('[data-agent-id="nav.tab.targets"]').click();
     await expect(page.getByRole('heading', { name: 'Metas de saldo por data' })).toBeVisible();

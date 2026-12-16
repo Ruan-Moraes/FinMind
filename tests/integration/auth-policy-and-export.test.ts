@@ -107,8 +107,7 @@ describe('Integração SQLite: Política de Acesso Público & Exportação CSV/J
     expect(escapeCsvCell('=SUM(A1:A2)')).toBe("'=SUM(A1:A2)");
     expect(escapeCsvCell('a;b "c"')).toBe('"a;b ""c"""');
 
-    const csv = buildTransactionsCsv([
-      {
+    const expense = {
         date: new Date(Date.UTC(2026, 10, 15, 12, 0, 0)),
         description: '=CMD|calc',
         type: 'EXPENSE',
@@ -121,12 +120,16 @@ describe('Integração SQLite: Política de Acesso Público & Exportação CSV/J
         installmentNumber: 1,
         totalInstallments: 3,
         tags: '#teste',
-      },
+      };
+    const csv = buildTransactionsCsv([
+      expense,
+      { ...expense, description: 'Crédito na fatura', amountInCents: -2500 },
     ]);
 
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain("'=CMD|calc");
     expect(csv).toContain('-123,45');
+    expect(csv).toContain(';25,00;');
     expect(csv).toContain('1/3');
   });
 

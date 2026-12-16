@@ -10,6 +10,7 @@ interface Props {
   ruleType: string;
   baseAmountInCents: number;
   effectiveAmountInCents: number;
+  occurrences?:number;
   hasOverride: boolean;
   isSkipped: boolean;
   selectedMonth: number;
@@ -27,6 +28,7 @@ export function StaticRuleMonthAmountCell({
   ruleType,
   baseAmountInCents,
   effectiveAmountInCents,
+  occurrences=1,
   hasOverride,
   isSkipped,
   selectedMonth,
@@ -48,14 +50,14 @@ export function StaticRuleMonthAmountCell({
 
   React.useEffect(() => {
     if (editing && !wasEditingRef.current) {
-      setDraft((effectiveAmountInCents / 100).toFixed(2).replace('.', ','));
+      setDraft((effectiveAmountInCents / Math.max(1,occurrences) / 100).toFixed(2).replace('.', ','));
       setErrorMsg(null);
     }
     wasEditingRef.current = editing;
-  }, [editing, effectiveAmountInCents]);
+  }, [editing, effectiveAmountInCents,occurrences]);
 
   const openEditor = () => {
-    setDraft((effectiveAmountInCents / 100).toFixed(2).replace('.', ','));
+    setDraft((effectiveAmountInCents / Math.max(1,occurrences) / 100).toFixed(2).replace('.', ','));
     setErrorMsg(null);
     if (onStartEdit) onStartEdit();
     else setInternalEditing(true);
@@ -128,12 +130,13 @@ export function StaticRuleMonthAmountCell({
         >
           <input
             type="text"
+            aria-label={occurrences>1?'Valor por ocorrência':'Valor ajustado para este mês'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') closeEditor();
             }}
-            aria-label="Valor ajustado para este mês"
+
             placeholder="0,00"
             autoFocus
             className="w-24 h-7 px-2 rounded-lg border border-indigo-400 dark:border-indigo-600 bg-white dark:bg-zinc-900 text-xs font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"

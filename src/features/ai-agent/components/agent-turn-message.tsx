@@ -15,6 +15,7 @@ import {
   type MutationUiState,
 } from '@/features/ai-agent/components/agent-confirmation-card';
 import { AgentScreenshotCard } from '@/features/ai-agent/components/agent-screenshot-card';
+import {privateAmounts} from '@/shared/lib/currency';
 import { SafeMarkdownText } from '@/features/ai-agent/components/safe-markdown-text';
 
 const MODALITY_LABELS: Record<AgentTurnPayload['modality'], string> = {
@@ -66,9 +67,9 @@ export function AgentTurnMessage(props: {
         </div>
       )}
 
-      <SafeMarkdownText content={payload.narrative} />
+      <SafeMarkdownText content={privateAmounts(payload.narrative,hideValues)} />
 
-      {capturedImage && <AgentScreenshotCard image={capturedImage} />}
+      {!hideValues&&capturedImage && <AgentScreenshotCard image={capturedImage} />}
 
       {payload.pendingMutation && mutationState && onConfirmMutation && onCancelMutation && onRollbackMutation && (
         <AgentConfirmationCard
@@ -123,13 +124,13 @@ export function AgentTurnMessage(props: {
           <div className="mt-2 space-y-2 pt-2 border-t border-slate-200 dark:border-zinc-800 text-[11px]">
             <ul className="space-y-0.5 text-slate-600 dark:text-zinc-300">
               {payload.historicalFacts.map((f, i) => (
-                <li key={i}>• {f}</li>
+                <li key={i}>• {privateAmounts(f,hideValues)}</li>
               ))}
             </ul>
             {payload.calculatedResults && payload.calculatedResults.length > 0 && (
               <ul className="space-y-0.5 text-emerald-700 dark:text-emerald-300 tabular-nums">
                 {payload.calculatedResults.map((c, i) => (
-                  <li key={i}>• {c}</li>
+                  <li key={i}>• {privateAmounts(c,hideValues)}</li>
                 ))}
               </ul>
             )}

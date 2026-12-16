@@ -1,3 +1,4 @@
+import { invoicePeriod } from '@/features/credit-cards/domain/invoice-period';
 import { prisma } from '@/shared/lib/prisma';
 import {
   AccountWithBalance,
@@ -8,6 +9,13 @@ import {
   computeCurrentNetWorthAndPace,
   computeSingleGoalProjection,
 } from '@/features/planning/domain/goal-calculator';
+import { resolveRecurrenceRuleDueDate } from '@/features/planning/domain/business-days';
+import {
+  isRuleSkippedInMonth,
+  occurrenceDays,
+  parseMonthlyOverrides,
+  formatMonthKey,
+} from '@/features/planning/domain/recurrence-month-skip';
 import { resolveEffectiveRulesForMonth } from '@/features/planning/domain/recurrence-month-skip';
 
 /**
@@ -34,24 +42,16 @@ export async function getAccountsWithBalances(userId: string): Promise<AccountWi
     }),
   ]);
 
+  const net = new Map<string, number>();
+  function add(id: string | null, value: number) {
+    if (id) net.set(id, (net.get(id) ?? 0) + value);
+  }
+  for (const t of transactions) {
+    add(t.sourceAccountId, t.type === 'INCOME' ? t.amountInCents : -t.amountInCents);
+    if (t.type === 'TRANSFER') add(t.destinationAccountId, t.amountInCents);
+  }
   return accounts.map((acc) => {
-    let balance = acc.initialBalanceInCents;
-
-    for (const tx of transactions) {
-      if (tx.type === 'INCOME' && tx.sourceAccountId === acc.id) {
-        balance += tx.amountInCents;
-      } else if (tx.type === 'EXPENSE' && tx.sourceAccountId === acc.id) {
-        balance -= tx.amountInCents;
-      } else if (tx.type === 'TRANSFER') {
-        if (tx.sourceAccountId === acc.id) {
-          balance -= tx.amountInCents;
-        }
-        if (tx.destinationAccountId === acc.id) {
-          balance += tx.amountInCents;
-        }
-      }
-    }
-
+    const balance = acc.initialBalanceInCents + (net.get(acc.id) ?? 0);
     return {
       id: acc.id,
       name: acc.name,
@@ -70,14 +70,23 @@ export async function getAccountsWithBalances(userId: string): Promise<AccountWi
 export async function getCreditCardsWithSummary(
   userId: string,
   month: number,
-  year: number
+  year: number,
 ): Promise<CreditCardWithSummary[]> {
   const cards = await prisma.creditCard.findMany({
     where: { userId },
     include: {
       invoices: {
         include: {
-          transactions: true,
+          transactions: {
+            select: {
+              id: true,
+              date: true,
+              description: true,
+              amountInCents: true,
+              recurrenceRuleId: true,
+              installmentGroupId: true,
+            },
+          },
         },
       },
       recurrenceRules: {
@@ -87,35 +96,117 @@ export async function getCreditCardsWithSummary(
     orderBy: { createdAt: 'asc' },
   });
 
+  const holidays = cards.some((c) => c.recurrenceRules.some((r) => r.dayType === 'BUSINESS_DAY'))
+    ? await prisma.holiday.findMany({ where: { userId, isActive: true } })
+    : [];
+  const selectedIds = cards.flatMap((c) =>
+    c.invoices.filter((i) => i.month === month && i.year === year).map((i) => i.id),
+  );
+  const payments = await prisma.transaction.findMany({
+    where: { userId, paymentInvoiceId: { in: selectedIds } },
+    select: {
+      id: true,
+      paymentInvoiceId: true,
+      amountInCents: true,
+      status: true,
+      description: true,
+      date: true,
+      importBatchId: true,
+    },
+  });
   return cards.map((card) => {
+    const period = invoicePeriod(year, month, card.closingDay, card.dueDay);
+    const selected = card.invoices.find((i) => i.month === month && i.year === year);
+    const lines = (selected?.transactions ?? []).map((t) => ({
+      id: t.id,
+      description: t.description,
+      date: t.date.toISOString().slice(0, 10),
+      value: t.amountInCents,
+      kind: 'purchase',
+    }));
+    for (const t of payments.filter((t) => t.paymentInvoiceId === selected?.id)) {
+      lines.push({
+        id: t.id,
+        description: t.status === 'REVERSED' ? 'Pagamento estornado' : t.description,
+        date: t.date.toISOString().slice(0, 10),
+        value: t.status === 'REVERSED' ? 0 : -t.amountInCents,
+        kind: t.status === 'COMPLETED' && !t.importBatchId ? 'payment' : 'history',
+      });
+    }
+    const future = card.invoices
+      .filter((i) => i.year * 12 + i.month > year * 12 + month && i.status !== 'PAID' && !i.paidAmountInCents)
+      .flatMap((i) =>
+        i.transactions
+          .filter((t) => t.installmentGroupId)
+          .map((t) => ({
+            id: t.id,
+            description: t.description,
+            value: t.amountInCents,
+            period: i.month + '/' + i.year,
+          })),
+      );
     let usedLimitInCents = 0;
     let currentInvoiceInCents = 0;
     let currentInvoiceStatus = 'OPEN';
     let currentInvoiceId: string | undefined;
-    const materializedRuleIds = new Set<string>();
+    const materialized = new Map<string, number[]>();
 
     for (const inv of card.invoices) {
       const invSum = inv.transactions.reduce((acc, t) => acc + t.amountInCents, 0);
       if (inv.status !== 'PAID') {
-        usedLimitInCents += invSum;
+        usedLimitInCents += Math.max(0, invSum - inv.paidAmountInCents);
       }
       if (inv.month === month && inv.year === year) {
-        currentInvoiceInCents = invSum;
-        currentInvoiceStatus = inv.status;
+        currentInvoiceInCents = inv.status === 'PAID' ? invSum : Math.max(0, invSum - inv.paidAmountInCents);
+        currentInvoiceStatus =
+          inv.status === 'PAID'
+            ? 'PAID'
+            : inv.status === 'CLOSED' && period.status === 'OPEN'
+              ? 'CLOSED'
+              : period.status;
         currentInvoiceId = inv.id;
         for (const t of inv.transactions) {
-          if (t.recurrenceRuleId) materializedRuleIds.add(t.recurrenceRuleId);
+          if (t.recurrenceRuleId) {
+            const posted = materialized.get(t.recurrenceRuleId) ?? [];
+            posted.push(t.date.getTime());
+            materialized.set(t.recurrenceRuleId, posted);
+          }
         }
       }
     }
 
-    const effectiveCardRules = resolveEffectiveRulesForMonth(card.recurrenceRules, year, month);
-    const linkedStaticRulesInCents =
-      currentInvoiceStatus !== 'PAID'
-        ? effectiveCardRules
-            .filter((r) => !materializedRuleIds.has(r.id))
-            .reduce((acc, r) => acc + r.amountInCents, 0)
-        : 0;
+    // Uma fatura abrange o fim do mês anterior e o início do mês selecionado.
+    let linkedStaticRulesInCents = 0;
+    if (currentInvoiceStatus !== 'PAID')
+      for (const rule of card.recurrenceRules) {
+        const expected: { date: number; value: number }[] = [];
+        const overrides = parseMonthlyOverrides(rule.monthlyOverrides);
+        for (const offset of [-1, 0]) {
+          const start = new Date(year, month - 1 + offset, 1, 12);
+          const y = start.getFullYear(),
+            m = start.getMonth() + 1;
+          if (isRuleSkippedInMonth(rule, y, m)) continue;
+          const dates = rule.anchorDate
+            ? occurrenceDays(rule, y, m)
+            : [resolveRecurrenceRuleDueDate({ ...rule, year: y, month: m, holidays }).resolution.day];
+          for (const day of dates) {
+            const afterClosing = day >= card.closingDay;
+            if (afterClosing !== (offset === -1)) continue;
+            expected.push({
+              date: new Date(y, m - 1, day, 12).getTime(),
+              value: overrides[formatMonthKey(y, m)] ?? rule.amountInCents,
+            });
+          }
+        }
+        for (const posted of materialized.get(rule.id) ?? []) {
+          if (!expected.length) break;
+          const nearest = expected.reduce((a, b) =>
+            Math.abs(b.date - posted) < Math.abs(a.date - posted) ? b : a,
+          );
+          expected.splice(expected.indexOf(nearest), 1);
+        }
+        linkedStaticRulesInCents += expected.reduce((sum, e) => sum + e.value, 0);
+      }
     usedLimitInCents += linkedStaticRulesInCents;
 
     return {
@@ -123,6 +214,16 @@ export async function getCreditCardsWithSummary(
       name: card.name,
       brand: card.brand,
       limitInCents: card.limitInCents,
+      lines,
+      future,
+      dueDate: period.dueDate,
+      paid: selected?.paidAmountInCents ?? 0,
+      outstanding: card.invoices
+        .filter((i) => i.status !== 'PAID')
+        .map((i) => ({
+          date: invoicePeriod(i.year, i.month, card.closingDay, card.dueDay).dueDate,
+          value: i.transactions.reduce((n, t) => n + t.amountInCents, 0) - i.paidAmountInCents,
+        })),
       usedLimitInCents,
       availableLimitInCents: Math.max(0, card.limitInCents - usedLimitInCents),
       closingDay: card.closingDay,
@@ -144,7 +245,7 @@ export async function getPortfolioGoalsProgress(
   accounts: AccountWithBalance[],
   cards: CreditCardWithSummary[],
   refMonth?: number,
-  refYear?: number
+  refYear?: number,
 ): Promise<PortfolioGoalProgress[]> {
   const [goals, allTransactions, staticRules] = await Promise.all([
     prisma.portfolioGoal.findMany({
@@ -186,6 +287,6 @@ export async function getPortfolioGoalsProgress(
       currentMonthlyPaceInCents,
       currentMonth,
       currentYear,
-    })
+    }),
   );
 }

@@ -16,6 +16,8 @@ import type {
 } from '@/features/analytics';
 
 export interface SerializedTransaction {
+  forecastId?:string|null;
+  recurrenceRuleId?:string|null;
   id: string;
   type: string;
   nature: string;
@@ -82,6 +84,7 @@ export interface WorkbenchProps {
   accounts: AccountWithBalance[];
   creditCards: CreditCardWithSummary[];
   categories: Array<{
+    parentId?:string|null;rawName?:string;
     id: string;
     name: string;
     type: string;
@@ -114,6 +117,7 @@ export interface WorkbenchProps {
     percent: number;
   }>;
   recurrenceRules: Array<{
+    frequency?:string;anchorDate?:string|null;
     id: string;
     description: string;
     type: string;
@@ -133,6 +137,7 @@ export interface WorkbenchProps {
     creditCardId?: string | null;
     creditCardName?: string | null;
   }>;
+  commitments?:Array<{date:string;description:string;value:number;ruleId:string|null;pending:boolean}>;
   transactions: SerializedTransaction[];
   importBatches?: SerializedImportBatch[];
   renewals?: import('@/features/planning/renewals/model').Version;

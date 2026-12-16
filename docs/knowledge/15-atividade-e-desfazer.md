@@ -1,7 +1,7 @@
 ---
 docId: agent-activity
 module: audit
-version: 1.0.0
+version: 1.1.0
 screens: ["audit"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen"]
 tags: ["atividade", "auditoria", "desfazer", "confirmação", "lote", "ação", "cancelar"]
@@ -17,3 +17,6 @@ Confira o registro, a conta, o período e os valores antes de escolher **Confirm
 
 ## Desfazer uma alteração ou um lote parcial
 Use **Desfazer** no resultado da execução quando disponível. Em um lote parcial, confira o resultado de cada etapa. As concluídas podem continuar gravadas mesmo com falhas nas demais. O desfazer tenta reverter o que foi gravado. Vínculos criados depois podem impedir a reversão. Para extratos importados, use **Reverter** no histórico da tela Importar.
+
+## Retomar um lote
+Em **Atividade**, use **Repetir etapas com falha** quando disponível. As etapas já concluídas ficam de fora. Se o resultado de uma etapa for incerto, confira os registros antes de fazer outra operação.

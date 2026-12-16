@@ -1,7 +1,7 @@
 ---
 docId: credit-cards
 module: cards
-version: 1.0.0
+version: 1.2.0
 screens: ["cards", "modal:CARD", "modal:PAY_INVOICE"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_credit_card_invoices", "pay_credit_card_invoice", "upsert_credit_card"]
 tags: ["cartão", "fatura", "limite disponível", "parcelas", "fechamento", "vencimento", "pagamento"]
@@ -20,3 +20,8 @@ Abra **Contas → Cartões e faturas** (`nav.tab.cards`). No celular, comece em 
 Confira a fatura do período selecionado e escolha **Pagar Fatura**. Verifique a conta de débito e o valor antes de confirmar. Confira o Extrato para evitar registrar a mesma saída novamente.
 - **Faturas:** consultar (`query_credit_card_invoices`: mês, status, total, vencimento) e **pagar** (`pay_credit_card_invoice`) escolhendo a conta pagadora. O pagamento gera um lançamento de despesa na conta e marca a fatura como paga; ao desfazer, a fatura reabre e o lançamento é removido.
 O Copiloto pode preparar criação ou edição de cartão. A exclusão depende do usuário na tela.
+
+## Pagamentos parciais e ajustes
+Na tela de pagamento, informe o valor parcial ou deixe o campo vazio para quitar o saldo. Por exemplo, ao pagar R$ 10 de uma fatura de R$ 100, ficam R$ 90 em aberto. Em **Extrato e ajustes**, confira compras e pagamentos, aplique créditos ou simule a antecipação de uma parcela. Um ajuste de débito pode reabrir a fatura paga. Use **Estornar pagamento** para pagamentos manuais vinculados e a reversão do lote para pagamentos importados.
+
+O crédito na fatura reduz o valor devido no cartão. O calendário só registra uma entrada bancária quando o dinheiro chega à conta. Uma antecipação, edição ou exclusão que deixaria a fatura negativa será bloqueada.

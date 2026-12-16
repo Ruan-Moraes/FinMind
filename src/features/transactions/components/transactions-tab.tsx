@@ -155,6 +155,7 @@ export function TransactionsTab() {
                               <div>
                                 <div className="font-medium text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                                   {tx.description}
+                            {tx.status!=='COMPLETED'&&<small className="block">{tx.status==='REVERSED'?'Estornado':'Pendente'}</small>}
                                   {tx.attachments.length > 0 && (
                                     <button
                                       type="button"
@@ -214,15 +215,15 @@ export function TransactionsTab() {
                           </td>
                           <td
                             className={`${cellPadding} align-middle text-right font-semibold whitespace-nowrap ${
-                              tx.type === 'INCOME'
+                              tx.type === 'INCOME' || (tx.type === 'EXPENSE' && tx.amountInCents < 0)
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : tx.type === 'EXPENSE'
                                 ? 'text-rose-600 dark:text-rose-400'
                                 : 'text-indigo-500'
                             }`}
                           >
-                            {tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
-                            {formatCentsToBRL(tx.amountInCents, hideValues)}
+                            {tx.type === 'INCOME' || (tx.type === 'EXPENSE' && tx.amountInCents < 0) ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
+                            {formatCentsToBRL(Math.abs(tx.amountInCents), hideValues)}
                           </td>
                           <td className={`${cellPadding} align-middle text-center w-[1%] whitespace-nowrap`}>
                             <div className="inline-flex items-center justify-center gap-1">
@@ -243,7 +244,7 @@ export function TransactionsTab() {
                                     title: 'Excluir Lançamento Financeiro',
                                     entityName: `${tx.description} (${formatCentsToBRL(
                                       tx.amountInCents,
-                                      false
+                                      hideValues
                                     )})`,
                                     description: tx.installmentGroupId
                                       ? 'Este lançamento faz parte de um parcelamento. Ao confirmar, todas as parcelas vinculadas também serão excluídas e o saldo/limite será recalculado.'

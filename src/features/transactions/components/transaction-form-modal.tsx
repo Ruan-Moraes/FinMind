@@ -188,7 +188,7 @@ export function TransactionFormModal() {
                   <Select value={txDestAccount}
                     onChange={(e) => setTxDestAccount(e.target.value)}
                   >
-                    {activeAccounts.map((a) => (
+                    {activeAccounts.filter(a=>a.id!==txSourceAccount).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
                       </option>

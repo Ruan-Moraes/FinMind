@@ -10,12 +10,14 @@ import {
   Upload,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { FINMIND_SNAPSHOT_FORMAT, FINMIND_SNAPSHOT_VERSION } from '@/features/dashboard/domain/snapshot-schema';
+import { validSnapshotLinks } from '../domain/snapshot-links';
+import { finMindSnapshotSchema } from '@/features/dashboard/domain/snapshot-schema';
 
 interface PendingSnapshotPreview {
   fileName: string;
   exportedAt: string;
   rawPayload: unknown;
+  archived:number;
   summary: {
     accounts: number;
     creditCards: number;
@@ -48,9 +50,8 @@ export function SnapshotBackupCard() {
       const parsed = JSON.parse(text) as Record<string, unknown>;
       const data = parsed?.data as Record<string, unknown> | undefined;
 
-      if (
-        parsed?.format !== FINMIND_SNAPSHOT_FORMAT ||
-        parsed?.version !== FINMIND_SNAPSHOT_VERSION ||
+      const check=finMindSnapshotSchema.safeParse(parsed);
+      if (!check.success||!validSnapshotLinks(check.data.data,true)||
         !data ||
         typeof data !== 'object'
       ) {
@@ -62,7 +63,8 @@ export function SnapshotBackupCard() {
       setPending({
         fileName: file.name,
         exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '',
-        rawPayload: parsed,
+        rawPayload: check.data,
+        archived:check.data.data.statementImportBatches.filter(b=>b.status==='ARCHIVED').length,
         summary: {
           accounts: arrLen('accounts'),
           creditCards: arrLen('creditCards'),
@@ -187,7 +189,8 @@ export function SnapshotBackupCard() {
                 Confirmar restauração de {pending.fileName}
               </div>
               <p className="text-[11px] leading-relaxed">
-                Todos os dados atuais serão substituídos e pareados com este snapshot:{' '}
+                {pending.archived>0&&<strong className="block">Lotes com histórico incompleto ({pending.archived}) ficarão arquivados. Os lançamentos disponíveis serão preservados sem opção de reverter esses lotes.</strong>}
+                <a className="underline" download href="/api/snapshot">Salvar cópia antes de substituir</a>. Conversas locais serão preservadas e ações antigas arquivadas. O arquivo não inclui conversas, auditoria nem credenciais. O backup financeiro substituirá{' '}
                 <strong>{pending.summary.accounts}</strong> contas,{' '}
                 <strong>{pending.summary.creditCards}</strong> cartões,{' '}
                 <strong>{pending.summary.categories}</strong> categorias,{' '}

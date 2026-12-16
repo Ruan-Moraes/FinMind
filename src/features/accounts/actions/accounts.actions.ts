@@ -52,3 +52,10 @@ export async function archiveOrDeleteAccountAction(accountId: string) {
   revalidatePath('/');
   return result;
 }
+
+import {prisma} from '@/shared/lib/prisma';
+export async function restoreAccount(id:string){
+  const user=await requireAuthenticatedUser();
+  await prisma.account.updateMany({where:{id,userId:user.id,isArchived:true},data:{isArchived:false}});
+  revalidatePath('/');
+}

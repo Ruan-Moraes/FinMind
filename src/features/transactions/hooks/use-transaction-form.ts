@@ -42,9 +42,10 @@ function buildInitialFormValues(
     creditCardId?: string;
   }
 ): TransactionFormValues {
-  const { settings, accounts, creditCards, categories } = props;
-  const defaultSource = settings.defaultAccountId || accounts[0]?.id || '';
-  const defaultDest = accounts[1]?.id || accounts[0]?.id || '';
+  const { settings, creditCards, categories } = props;
+  const accounts=props.accounts.filter(a=>!a.isArchived);
+  const defaultSource = accounts.find(a=>a.id===settings.defaultAccountId)?.id || accounts[0]?.id || '';
+  const defaultDest = accounts.find(a=>a.id!==defaultSource)?.id || '';
 
   if (editingTx) {
     return {
@@ -203,7 +204,10 @@ export function useTransactionForm(params: {
     txStatus: form.status,
     setTxStatus: (v: TransactionFormValues['status']) => patchForm('status', v),
     txSourceAccount: form.sourceAccount,
-    setTxSourceAccount: (v: string) => patchForm('sourceAccount', v),
+    setTxSourceAccount: (v: string) => {
+      patchForm('sourceAccount',v);
+      if(form.destAccount===v)patchForm('destAccount',props.accounts.find(a=>a.id!==v&&!a.isArchived)?.id??'');
+    },
     txDestAccount: form.destAccount,
     setTxDestAccount: (v: string) => patchForm('destAccount', v),
     txCardId: form.cardId,

@@ -10,6 +10,7 @@ export interface SnapshotIdMaps {
   ruleMap: Map<string, string>;
   batchMap: Map<string, string>;
   fileMap: Map<string, string>;
+  forecastMap:Map<string,string>;
   txMap: Map<string, string>;
 }
 
@@ -33,7 +34,7 @@ export async function restoreSecondarySnapshotEntities(
         sourceAccountId: mapRef(accMap, t.sourceAccountId),
         destinationAccountId: mapRef(accMap, t.destinationAccountId),
         creditCardId: mapRef(cardMap, t.creditCardId),
-        invoiceId: mapRef(invMap, t.invoiceId),
+        forecastId:mapRef(maps.forecastMap,t.forecastId),paymentKey:t.paymentKey,paymentInvoiceId:mapRef(invMap,t.paymentInvoiceId),invoiceId: mapRef(invMap, t.invoiceId),
         categoryId: mapRef(catMap, t.categoryId),
         installmentGroupId: mapRef(instMap, t.installmentGroupId),
         recurrenceRuleId: mapRef(ruleMap, t.recurrenceRuleId),
@@ -107,7 +108,7 @@ export async function restoreSecondarySnapshotEntities(
   if (d.valueForecastItems.length > 0) {
     await tx.valueForecastItem.createMany({
       data: d.valueForecastItems.map((i) => ({
-        userId, title: i.title, type: i.type, amountInCents: i.amountInCents,
+        id:maps.forecastMap.get(i.id),cancelled:i.cancelled,userId, title: i.title, type: i.type, amountInCents: i.amountInCents,
         expectedDate: toDate(i.expectedDate), notes: i.notes, createdAt: toDate(i.createdAt),
       })),
     });
@@ -116,7 +117,7 @@ export async function restoreSecondarySnapshotEntities(
   if (d.balanceTargetChecks.length > 0) {
     await tx.balanceTargetCheck.createMany({
       data: d.balanceTargetChecks.map((t) => ({
-        userId, title: t.title, plannedBalanceInCents: t.plannedBalanceInCents,
+        actualBalanceInCents:t.actualBalanceInCents,userId, title: t.title, plannedBalanceInCents: t.plannedBalanceInCents,
         targetDate: toDate(t.targetDate), notes: t.notes, createdAt: toDate(t.createdAt),
       })),
     });

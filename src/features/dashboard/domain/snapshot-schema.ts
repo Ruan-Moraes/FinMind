@@ -39,10 +39,10 @@ export const finMindSnapshotSchema = z.object({
   exportedAt: isoDateString,
   data: z.object({
     settings: snapshotSettingsSchema,
-    accounts: z.array(snapshotAccountSchema).default([]),
-    creditCards: z.array(snapshotCreditCardSchema).default([]),
-    creditCardInvoices: z.array(snapshotInvoiceSchema).default([]),
-    categories: z.array(snapshotCategorySchema).default([]),
+    accounts: z.array(snapshotAccountSchema),
+    creditCards: z.array(snapshotCreditCardSchema),
+    creditCardInvoices: z.array(snapshotInvoiceSchema),
+    categories: z.array(snapshotCategorySchema),
     installmentGroups: z
       .array(
         z.object({
@@ -53,8 +53,8 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
-    recurrenceRules: z.array(snapshotRecurrenceRuleSchema).default([]),
+      ,
+    recurrenceRules: z.array(snapshotRecurrenceRuleSchema),
     statementImportBatches: z
       .array(
         z.object({
@@ -72,7 +72,7 @@ export const finMindSnapshotSchema = z.object({
           revertedAt: nullableString,
         })
       )
-      .default([]),
+      ,
     statementImportFiles: z
       .array(
         z.object({
@@ -89,8 +89,8 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
-    transactions: z.array(snapshotTransactionSchema).default([]),
+      ,
+    transactions: z.array(snapshotTransactionSchema),
     attachments: z
       .array(
         z.object({
@@ -103,7 +103,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     budgets: z
       .array(
         z.object({
@@ -115,7 +115,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     portfolioGoals: z
       .array(
         z.object({
@@ -129,7 +129,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     reconciliationMemoryRules: z
       .array(
         z.object({
@@ -147,7 +147,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     aiReports: z
       .array(
         z.object({
@@ -162,7 +162,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     renewals: planSchema.optional(),
     valueForecastItems: z
       .array(
@@ -171,24 +171,26 @@ export const finMindSnapshotSchema = z.object({
           title: z.string(),
           type: z.string(),
           amountInCents: z.number().int(),
+          cancelled:z.boolean().default(false),
           expectedDate: isoDateString,
           notes: nullableString,
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     balanceTargetChecks: z
       .array(
         z.object({
           id: z.string(),
           title: z.string(),
+          actualBalanceInCents:z.number().int().nullish(),
           plannedBalanceInCents: z.number().int(),
           targetDate: isoDateString,
           notes: nullableString,
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
     holidays: z
       .array(
         z.object({
@@ -204,7 +206,7 @@ export const finMindSnapshotSchema = z.object({
           createdAt: isoDateString.optional(),
         })
       )
-      .default([]),
+      ,
   }),
 });
 

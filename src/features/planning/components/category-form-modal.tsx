@@ -4,18 +4,18 @@ import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { TrendingUp, TrendingDown, ArrowLeftRight, Lock } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
-import { FormField, Input } from '@/shared/ui/input';
+import { FormField, Input,Select } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';
 import { CATEGORY_ICON_OPTIONS, COLOR_SWATCH_OPTIONS, CategoryIconBadge, resolveCategoryIconId } from '@/shared/ui/entity-icons';
 import { useCategoryForm } from '@/features/planning/hooks/use-category-form';
 
 export function CategoryFormModal() {
-  const { wb } = useWorkbench();
+  const { props,wb } = useWorkbench();
   const isCategoryModalOpen = wb.activeModal?.type === 'CATEGORY';
   const editingCategory = wb.activeModal?.type === 'CATEGORY' ? wb.activeModal.editing || null : null;
   const presetType = wb.activeModal?.type === 'CATEGORY' ? wb.activeModal.presetType : undefined;
   const {
-    editingCategoryId, catName, setCatName, catType, setCatType, catNature, setCatNature,
+    parent,setParent,editingCategoryId, catName, setCatName, catType, setCatType, catNature, setCatNature,
     catColor, setCatColor, catIcon, setCatIcon, catIconManuallyPicked, setCatIconManuallyPicked,
     isSubmitting, handleSaveCategory,
   } = useCategoryForm({
@@ -97,6 +97,12 @@ export function CategoryFormModal() {
               Preview ao vivo
             </span>
           </div>
+          <FormField label="Categoria superior">
+            <Select value={parent} onChange={e=>setParent(e.target.value)}>
+              <option value="">Categoria principal</option>
+              {props.categories.filter(c=>c.id!==editingCategoryId&&!c.parentId&&c.type===catType).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+          </FormField>
           <FormField label="Nome da Categoria">
             <Input
               data-agent-id="modal.category.input.name"

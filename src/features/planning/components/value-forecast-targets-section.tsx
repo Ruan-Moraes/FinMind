@@ -70,7 +70,7 @@ export function ValueForecastTargetsSection({
     setPendingDelete({
       title: 'Excluir Meta de Saldo por Data',
       entityName: found
-        ? `${found.target.title} (${formatCentsToBRL(found.target.plannedBalanceInCents, false)})`
+        ? `${found.target.title} (${formatCentsToBRL(found.target.plannedBalanceInCents, hideValues)})`
         : 'Meta de Saldo',
       description:
         'Tem certeza que deseja excluir esta meta de saldo por data? O acompanhamento desta data será removido.',

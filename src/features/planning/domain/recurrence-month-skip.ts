@@ -19,7 +19,7 @@ export function parseSkippedMonths(raw: string | string[] | null | undefined): s
 }
 
 export function parseMonthlyOverrides(
-  raw: string | Record<string, number> | null | undefined
+  raw: string | Record<string, number> | null | undefined,
 ): Record<string, number> {
   if (!raw) return {};
   if (typeof raw === 'object' && !Array.isArray(raw)) {
@@ -51,7 +51,7 @@ export function parseMonthlyOverrides(
 export function isRuleSkippedInMonth(
   rule: { skippedMonths?: string | string[] | null },
   year: number,
-  month: number
+  month: number,
 ): boolean {
   const key = formatMonthKey(year, month);
   return parseSkippedMonths(rule.skippedMonths).includes(key);
@@ -60,25 +60,50 @@ export function isRuleSkippedInMonth(
 export function hasRuleMonthOverride(
   rule: { monthlyOverrides?: string | Record<string, number> | null },
   year: number,
-  month: number
+  month: number,
 ): boolean {
   const key = formatMonthKey(year, month);
   return Object.prototype.hasOwnProperty.call(parseMonthlyOverrides(rule.monthlyOverrides), key);
 }
 
-export function getRuleEffectiveAmountForMonth(
-  rule: { amountInCents: number; monthlyOverrides?: string | Record<string, number> | null },
+export function occurrenceDays(
+  rule: { frequency?: string; anchorDate?: string | null; dayOfMonth?: number },
   year: number,
-  month: number
+  month: number,
+) {
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (!rule.anchorDate || rule.frequency === 'MONTHLY') return [Math.min(rule.dayOfMonth ?? 1, last)];
+  const [y, m, d] = rule.anchorDate.split('-').map(Number);
+  if (rule.frequency === 'YEARLY') return year >= y && month === m ? [Math.min(d, last)] : [];
+  const step = rule.frequency === 'WEEKLY' ? 7 : 15;
+  return Array.from({ length: last }, (_, i) => i + 1).filter((day) => {
+    const diff = (Date.UTC(year, month - 1, day) - Date.UTC(y, m - 1, d)) / 86400000;
+    return diff >= 0 && diff % step === 0;
+  });
+}
+export function frequencyLabel(f?: string) {
+  return f === 'WEEKLY' ? 'Semanal' : f === 'BIWEEKLY' ? 'Quinzenal' : f === 'YEARLY' ? 'Anual' : 'Mensal';
+}
+export function getRuleEffectiveAmountForMonth(
+  rule: {
+    frequency?: string;
+    anchorDate?: string | null;
+    amountInCents: number;
+    monthlyOverrides?: string | Record<string, number> | null;
+  },
+  year: number,
+  month: number,
 ): number {
   const key = formatMonthKey(year, month);
   const overrides = parseMonthlyOverrides(rule.monthlyOverrides);
-  return overrides[key] ?? rule.amountInCents;
+  return (overrides[key] ?? rule.amountInCents) * occurrenceDays(rule, year, month).length;
 }
 
-export function filterActiveRulesForMonth<
-  T extends { skippedMonths?: string | string[] | null }
->(rules: T[], year: number, month: number): T[] {
+export function filterActiveRulesForMonth<T extends { skippedMonths?: string | string[] | null }>(
+  rules: T[],
+  year: number,
+  month: number,
+): T[] {
   return rules.filter((r) => !isRuleSkippedInMonth(r, year, month));
 }
 
@@ -91,18 +116,20 @@ export function resolveEffectiveRulesForMonth<
     amountInCents: number;
     skippedMonths?: string | string[] | null;
     monthlyOverrides?: string | Record<string, number> | null;
-  }
+  },
 >(rules: T[], year: number, month: number): T[] {
-  return filterActiveRulesForMonth(rules, year, month).map((r) => ({
-    ...r,
-    amountInCents: getRuleEffectiveAmountForMonth(r, year, month),
-  }));
+  return filterActiveRulesForMonth(rules, year, month)
+    .map((r) => ({
+      ...r,
+      amountInCents: getRuleEffectiveAmountForMonth(r, year, month),
+    }))
+    .filter((r) => r.amountInCents > 0);
 }
 
 export function toggleSkippedMonthList(
   currentRaw: string | string[] | null | undefined,
   year: number,
-  month: number
+  month: number,
 ): { nextList: string[]; nextJson: string; isSkipped: boolean } {
   const key = formatMonthKey(year, month);
   const current = parseSkippedMonths(currentRaw);
@@ -119,7 +146,7 @@ export function setMonthlyOverrideValue(
   currentRaw: string | Record<string, number> | null | undefined,
   year: number,
   month: number,
-  amountInCents: number | null
+  amountInCents: number | null,
 ): { nextMap: Record<string, number>; nextJson: string } {
   const key = formatMonthKey(year, month);
   const nextMap = { ...parseMonthlyOverrides(currentRaw) };

@@ -1,3 +1,4 @@
+import {invoicePeriod} from '@/features/credit-cards/domain/invoice-period';
 import { prisma } from '@/shared/lib/prisma';
 import { MONTH_NAMES_PT } from '@/shared/lib/currency';
 import { getMonthSummary } from '@/features/analytics';
@@ -34,16 +35,16 @@ export async function executeExtendedReadTool(
     const args = queryBudgetsToolSchema.parse(rawArgs);
     const month = args.month || selectedMonth;
     const year = args.year || selectedYear;
-    const [budgets, summary] = await Promise.all([
+    const [budgets, summary,children] = await Promise.all([
       prisma.budget.findMany({ where: { userId, month, year }, include: { category: true } }),
-      getMonthSummary(userId, month, year, fiscalDay),
+      getMonthSummary(userId, month, year, fiscalDay),prisma.category.findMany({where:{userId,parentId:{not:null}}}),
     ]);
     const spentByCategory = new Map(summary.categoryBreakdown.map((c) => [c.categoryId, c.amountInCents]));
     return {
       period: `${MONTH_NAMES_PT[month - 1]}/${year}`,
       budgetsCount: budgets.length,
       budgets: budgets.map((b) => {
-        const spent = spentByCategory.get(b.categoryId) ?? 0;
+        const spent = children.filter(c=>c.parentId===b.categoryId).reduce((n,c)=>n+(spentByCategory.get(c.id)??0),spentByCategory.get(b.categoryId)??0);
         const percent = b.maxAmountInCents > 0 ? Number(((spent / b.maxAmountInCents) * 100).toFixed(1)) : 0;
         return {
           category: b.category.name,
@@ -97,9 +98,9 @@ export async function executeExtendedReadTool(
           .map((i) => ({
             month: i.month,
             year: i.year,
-            status: i.status,
+            status:i.status==='PAID'?'PAID':invoicePeriod(i.year,i.month,c.closingDay,c.dueDay).status,
             totalInCents: i.transactions.reduce((s, t) => s + t.amountInCents, 0),
-            paidAmountInCents: i.paidAmountInCents,
+            remainingInCents:i.transactions.reduce((n,t)=>n+t.amountInCents,0)-i.paidAmountInCents,paidAmountInCents: i.paidAmountInCents,
             paidAt: i.paidAt ? i.paidAt.toISOString().slice(0, 10) : null,
             dueDate: `${year4(i.year, i.month, c.dueDay, c.closingDay)}`,
           }))

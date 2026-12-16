@@ -84,8 +84,16 @@ async function main() {
     process.exit(0);
   }
 
-  const url = process.env.TURSO_DATABASE_URL?.trim();
-  const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+  const sqlite = process.argv.includes('--sqlite');
+  let url = process.env.TURSO_DATABASE_URL?.trim();
+  const authToken = sqlite ? undefined : process.env.TURSO_AUTH_TOKEN?.trim();
+  if (sqlite) {
+    const local = process.env.DATABASE_URL?.trim();
+    if (!local?.startsWith('file:')) throw new Error('Configure DATABASE_URL para o arquivo SQLite.');
+    const file = resolve(process.cwd(), 'prisma', local.slice(5).split('?')[0]);
+    if (!existsSync(file)) throw new Error('Arquivo SQLite não encontrado. Use db:push para uma base nova.');
+    url = 'file:' + file;
+  }
   if (!url) {
     console.error('Erro: defina TURSO_DATABASE_URL e TURSO_AUTH_TOKEN antes de executar.');
     process.exit(1);
@@ -94,6 +102,10 @@ async function main() {
   const client = createClient({ url, authToken: authToken || undefined });
   let addedColumns = 0;
   try {
+    if (sqlite) {
+      const table = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='Transaction'");
+      if (!table.rows.length) throw new Error('Banco do FinMind não encontrado.');
+    }
     for (const sql of statements) {
       await client.execute(sql);
       const tableMatch = /^CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+["`]?([A-Za-z0-9_]+)["`]?/i.exec(sql);

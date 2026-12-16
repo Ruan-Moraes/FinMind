@@ -1,4 +1,5 @@
 export interface SerializedValueForecastItem {
+  cancelled?:boolean; realized?:number;
   id: string;
   title: string;
   type: 'INCOME' | 'EXPENSE';
@@ -8,6 +9,7 @@ export interface SerializedValueForecastItem {
 }
 
 export interface SerializedBalanceTargetCheck {
+  actualBalanceInCents?:number|null;
   id: string;
   title: string;
   plannedBalanceInCents: number;
@@ -72,7 +74,7 @@ export function evaluateBalanceTarget(params: {
   let includedDelta = 0;
   let includedItemsCount = 0;
   for (const item of params.items) {
-    if (toCalendarDayUtcMs(item.expectedDate) <= targetMs) {
+    if (item.amountInCents>0 && toCalendarDayUtcMs(item.expectedDate) <= targetMs) {
       includedItemsCount += 1;
       includedDelta += item.type === 'INCOME' ? item.amountInCents : -item.amountInCents;
     }
@@ -82,7 +84,7 @@ export function evaluateBalanceTarget(params: {
   const projectedDiffVsPlannedInCents =
     projectedBalanceAtTargetInCents - params.target.plannedBalanceInCents;
 
-  const actualBalanceInCents = params.currentBalanceInCents;
+  const actualBalanceInCents = params.target.actualBalanceInCents ?? params.currentBalanceInCents;
   const actualDiffInCents = actualBalanceInCents - params.target.plannedBalanceInCents;
 
   let verificationStatus: BalanceVerificationStatus = 'PENDING';

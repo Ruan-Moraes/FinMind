@@ -1,4 +1,5 @@
 'use client';
+import {CashCalendar} from './cash-calendar';
 import { PageHeading } from '@/shared/ui/page-heading';
 
 
@@ -56,6 +57,7 @@ export function ValueForecastTab() {
         </div>
       </div>
 
+      {wb.activeTab==='forecast'&&<CashCalendar/>}
       {wb.activeTab === 'forecast' ? <div id="predictions">
         <ValueForecastItemsSection items={items} hideValues={hideValues} />
       </div> : <div id="targets">

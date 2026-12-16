@@ -198,7 +198,7 @@ export const payCreditCardInvoiceExecutor: AgentToolExecutor = {
     const label = `${MONTH_NAMES_PT[parsed.month - 1]}/${parsed.year}`;
     if (!invoice) throw new Error(`Não há fatura de ${card.name} em ${label}.`);
     if (invoice.status === 'PAID') throw new Error(`A fatura de ${card.name} em ${label} já está paga.`);
-    const total = invoice.transactions.reduce((s, t) => s + t.amountInCents, 0);
+    const total = invoice.transactions.reduce((s, t) => s + t.amountInCents, 0) - invoice.paidAmountInCents;
     if (total <= 0) throw new Error(`A fatura de ${card.name} em ${label} está zerada.`);
     return {
       title: `Pagar Fatura: ${card.name} (${label})`,
@@ -206,7 +206,7 @@ export const payCreditCardInvoiceExecutor: AgentToolExecutor = {
       beforePreview: [{ label: 'Fatura', value: `${formatCentsToBRL(total)} • ${invoice.status === 'CLOSED' ? 'Fechada' : 'Aberta'}` }, { label: 'Saldo da conta', value: 'Será debitado do saldo atual' }],
       afterPreview: [{ label: 'Fatura', value: 'Paga' }, { label: 'Débito', value: `${formatCentsToBRL(total)} em ${account.name}` }],
       beforeState: { invoiceId: invoice.id, status: invoice.status, paidAmountInCents: invoice.paidAmountInCents },
-      normalizedParams: { cardId: card.id, accountId: account.id, month: parsed.month, year: parsed.year, expectedInCents: total },
+      normalizedParams: { paymentKey:crypto.randomUUID(),cardId: card.id, accountId: account.id, month: parsed.month, year: parsed.year, expectedInCents: total },
       postConfirmVisualSteps: [{ id: 'p1', action: 'SWITCH_TAB', tab: 'accounts', targetId: 'nav.tab.accounts', caption: 'Abrindo Contas & Cartões' }],
       reversible: true,
     };
@@ -215,11 +215,11 @@ export const payCreditCardInvoiceExecutor: AgentToolExecutor = {
     const month = Number(params.month);
     const year = Number(params.year);
     const cardId = String(params.cardId || '');
-    const res = await payCreditCardInvoiceForUser(userId, { creditCardId: cardId, month, year, sourceAccountId: String(params.accountId || '') });
+    const res = await payCreditCardInvoiceForUser(userId, { creditCardId: cardId,paymentKey:String(params.paymentKey||''), month, year, expectedInCents:Number(params.expectedInCents), sourceAccountId: String(params.accountId || '') });
     if (!res.ok) return { ok: false, verified: false, summary: res.error, error: res.error };
     const invoice = await prisma.creditCardInvoice.findUnique({ where: { creditCardId_month_year: { creditCardId: cardId, month, year } } });
     const payment = await prisma.transaction.findFirst({
-      where: { userId, financialAction: 'CREDIT_CARD_BILL_PAYMENT', sourceAccountId: String(params.accountId), amountInCents: res.paidAmountInCents },
+      where: { id: res.paymentTransactionId, userId, financialAction: 'CREDIT_CARD_BILL_PAYMENT', sourceAccountId: String(params.accountId), amountInCents: res.paidAmountInCents },
       orderBy: { createdAt: 'desc' },
     });
     const verified = invoice?.status === 'PAID' && Boolean(payment);
@@ -228,11 +228,13 @@ export const payCreditCardInvoiceExecutor: AgentToolExecutor = {
   async rollback(userId, beforeState, afterState) {
     const b = beforeState as { invoiceId?: string; status?: string; paidAmountInCents?: number } | null;
     const a = afterState as { paymentTransactionId?: string } | null;
-    if (!b?.invoiceId) return { ok: false, summary: 'Estado anterior da fatura indisponível.' };
+    if (!b?.invoiceId || !a?.paymentTransactionId) return { ok: false, summary: 'Estado anterior da fatura indisponível.' };
+    const debit=await prisma.transaction.findFirst({where:{id:a.paymentTransactionId,userId,paymentInvoiceId:b.invoiceId,status:'COMPLETED'}});
+    if(!debit)return {ok:false,summary:'Pagamento já estornado ou indisponível.'};
     await prisma.$transaction([
-      prisma.creditCardInvoice.update({ where: { id: b.invoiceId }, data: { status: b.status || 'OPEN', paidAmountInCents: b.paidAmountInCents ?? 0, paidAt: null } }),
-      ...(a?.paymentTransactionId ? [prisma.transaction.deleteMany({ where: { id: a.paymentTransactionId, userId } })] : []),
+      prisma.creditCardInvoice.update({ where: { id: b.invoiceId,creditCard:{userId},status:'PAID',paidAmountInCents:(b.paidAmountInCents??0)+debit.amountInCents }, data: { status: b.status || 'OPEN', paidAmountInCents: b.paidAmountInCents ?? 0, paidAt: null } }),
+      prisma.transaction.update({where:{id:debit.id,userId,status:'COMPLETED'},data:{status:'REVERSED'}})
     ]);
-    return { ok: true, summary: 'Pagamento desfeito: fatura reaberta e débito removido.' };
+    return { ok: true, summary: 'Pagamento desfeito: fatura reaberta e débito estornado.' };
   },
 };

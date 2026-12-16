@@ -1,7 +1,7 @@
 ---
 docId: accounts-and-cards
 module: accounts
-version: 2.0.0
+version: 2.1.0
 screens: ["accounts", "modal:ACCOUNT"]
 relatedTools: ["navigate_to_section", "guide_feature_workflow", "capture_annotated_screen", "query_financial_overview", "upsert_account"]
 tags: ["conta", "carteira", "banco", "saldo inicial", "ajustar saldo", "arquivar"]
@@ -21,3 +21,6 @@ tags: ["conta", "carteira", "banco", "saldo inicial", "ajustar saldo", "arquivar
 
 ## Alterar dados pelo Copiloto
 - **Contas e cartões:** criar ou editar (informando o nome atual em `matchName`). Na edição, só os campos citados mudam (tipo da conta, bandeira, limite, dias e cor são mantidos). Nomes duplicados são recusados. Arquivar/excluir contas e cartões **não** é feito pelo agente — use a tela.
+
+## Recuperar uma conta
+Abra as contas arquivadas, confira os vínculos e escolha **Reativar**. O saldo volta a compor o total das contas ativas.

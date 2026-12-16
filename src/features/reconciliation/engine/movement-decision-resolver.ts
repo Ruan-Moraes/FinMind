@@ -84,7 +84,7 @@ export function resolveMovementDecision(params: {
       ) { const matchedRule = bestRule.rule;
         const evalRes = bestRule.evalResult;
         if (evalRes.precision !== 'PARTIAL_PAYMENT') {
-          claimedRuleMonthKeys.add(`${monthKey}::${matchedRule.id}`);
+          claimedRuleMonthKeys.add(`${monthKey}::${matchedRule.id}::${matchedRule.dayOfMonth}`);
         }
         if (matchedRule.categoryId) {
           const foundCat = categories.find((c) => c.id === matchedRule.categoryId);

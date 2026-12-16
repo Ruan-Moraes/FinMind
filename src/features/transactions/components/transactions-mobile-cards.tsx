@@ -49,6 +49,7 @@ export function TransactionsMobileCards() {
                         <div className="min-w-0">
                           <div className="font-semibold text-sm text-slate-900 dark:text-zinc-100 [overflow-wrap:anywhere]">
                             {tx.description}
+                            {tx.status!=='COMPLETED'&&<small className="block">{tx.status==='REVERSED'?'Estornado':'Pendente'}</small>}
                           </div>
                           <div className="mt-1 text-xs text-slate-600 dark:text-zinc-400 [overflow-wrap:anywhere]">
                             {new Date(tx.date).toLocaleDateString('pt-BR')} •{' '}
@@ -61,15 +62,15 @@ export function TransactionsMobileCards() {
                       </div>
                       <div
                         className={`text-sm font-semibold ml-auto max-w-full [overflow-wrap:anywhere] ${
-                          tx.type === 'INCOME'
+                          tx.type === 'INCOME' || (tx.type === 'EXPENSE' && tx.amountInCents < 0)
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : tx.type === 'EXPENSE'
                             ? 'text-rose-600 dark:text-rose-400'
                             : 'text-indigo-500'
                         }`}
                       >
-                        {tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
-                        {formatCentsToBRL(tx.amountInCents, hideValues)}
+                        {tx.type === 'INCOME' || (tx.type === 'EXPENSE' && tx.amountInCents < 0) ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
+                        {formatCentsToBRL(Math.abs(tx.amountInCents), hideValues)}
                       </div>
                     </div>
 

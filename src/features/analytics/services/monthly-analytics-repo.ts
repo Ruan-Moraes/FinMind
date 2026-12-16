@@ -31,7 +31,7 @@ export async function getMonthSummary(
 
   const transactions = await prisma.transaction.findMany({
     where: {
-      userId,
+      userId,status:'COMPLETED',
       date: {
         gte: start,
         lte: end,
@@ -185,7 +185,7 @@ export async function getSixMonthsHistory(
 
   const transactions = await prisma.transaction.findMany({
     where: {
-      userId,
+      userId,status:'COMPLETED',
       date: {
         gte: overallStart,
         lte: overallEnd,

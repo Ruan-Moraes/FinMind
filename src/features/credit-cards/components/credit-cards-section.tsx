@@ -10,6 +10,8 @@ import { Badge } from '@/shared/ui/badge';
 
 import { formatCentsToBRL, formatPercent, MONTH_NAMES_PT } from '@/shared/lib/currency';
 
+import {invoiceLabels} from '../domain/invoice-period';
+import {InvoiceStatement} from './invoice-statement';
 import { deleteCreditCardAction } from '@/features/credit-cards/actions/credit-cards.actions';
 
 
@@ -59,7 +61,7 @@ export function CreditCardsSection() {
                             className="hidden sm:inline-flex"
                           >
                             Fatura {MONTH_NAMES_PT[selectedMonth - 1]}:{' '}
-                            {card.currentInvoiceStatus === 'PAID' ? 'Paga' : 'Aberta'}
+                            {invoiceLabels[card.currentInvoiceStatus]}
                           </Badge>
                           <button
                             type="button"
@@ -96,7 +98,7 @@ export function CreditCardsSection() {
                           variant={card.currentInvoiceStatus === 'PAID' ? 'income' : 'warning'}
                         >
                           Fatura {MONTH_NAMES_PT[selectedMonth - 1]}:{' '}
-                          {card.currentInvoiceStatus === 'PAID' ? 'Paga' : 'Aberta'}
+                          {invoiceLabels[card.currentInvoiceStatus]}
                         </Badge>
                       </div>
 
@@ -139,6 +141,7 @@ export function CreditCardsSection() {
                         )}
                       </div>
 
+                      <InvoiceStatement card={card}/>
                       <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
                         <Button
                           variant="secondary"

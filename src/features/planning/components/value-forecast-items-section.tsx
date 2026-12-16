@@ -8,7 +8,7 @@ import { PlanningActions } from './planning-actions';
 import { Modal } from '@/shared/ui/modal';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
-import { Input } from '@/shared/ui/input';
+import { Input, Select } from '@/shared/ui/input';
 import { formatCentsToBRL } from '@/shared/lib/currency';
 import {
   formatIsoDatePtBR,
@@ -31,9 +31,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
   const [type, setType] = React.useState<'INCOME' | 'EXPENSE'>('INCOME');
   const [title, setTitle] = React.useState('');
   const [amountRaw, setAmountRaw] = React.useState('');
-  const [expectedDate, setExpectedDate] = React.useState(() =>
-    new Date().toISOString().slice(0, 10)
-  );
+  const [expectedDate, setExpectedDate] = React.useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -73,7 +71,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
       title: 'Excluir Previsão de Valor',
       entityName: `${item.title} (${item.type === 'INCOME' ? '+' : '-'}${formatCentsToBRL(
         item.amountInCents,
-        false
+        hideValues,
       )})`,
       description:
         'Tem certeza que deseja excluir esta previsão? O saldo projetado será recalculado imediatamente.',
@@ -91,15 +89,43 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Movimentações previstas</h2>
         <PlanningActions
-          income={{ id: 'forecast.btn.addIncome', label: 'Ganho', name: 'Ganho previsto', onClick: () => { setType('INCOME'); setOpen(true); } }}
-          expense={{ id: 'forecast.btn.addExpense', label: 'Gasto', name: 'Gasto previsto', onClick: () => { setType('EXPENSE'); setOpen(true); } }}
+          income={{
+            id: 'forecast.btn.addIncome',
+            label: 'Ganho',
+            name: 'Ganho previsto',
+            onClick: () => {
+              setType('INCOME');
+              setOpen(true);
+            },
+          }}
+          expense={{
+            id: 'forecast.btn.addExpense',
+            label: 'Gasto',
+            name: 'Gasto previsto',
+            onClick: () => {
+              setType('EXPENSE');
+              setOpen(true);
+            },
+          }}
         />
       </div>
-      <Modal isOpen={open} onClose={() => { if (!isSaving) resetForm(); }} title="Nova previsão"
-        footer={<>
-          <Button variant="ghost" disabled={isSaving} onClick={resetForm}>Cancelar</Button>
-          <Button type="submit" form="forecast-form" isLoading={isSaving}>{type === 'INCOME' ? 'Salvar ganho' : 'Salvar gasto'}</Button>
-        </>}>
+      <Modal
+        isOpen={open}
+        onClose={() => {
+          if (!isSaving) resetForm();
+        }}
+        title="Nova previsão"
+        footer={
+          <>
+            <Button variant="ghost" disabled={isSaving} onClick={resetForm}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="forecast-form" isLoading={isSaving}>
+              {type === 'INCOME' ? 'Salvar ganho' : 'Salvar gasto'}
+            </Button>
+          </>
+        }
+      >
         <form id="forecast-form" onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
@@ -136,14 +162,20 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+            <div
+              role="alert"
+              className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+            >
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="forecast-title" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+              <label
+                htmlFor="forecast-title"
+                className="text-xs font-medium text-slate-600 dark:text-zinc-300"
+              >
                 Descrição
               </label>
               <Input
@@ -155,7 +187,10 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="forecast-amount" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+              <label
+                htmlFor="forecast-amount"
+                className="text-xs font-medium text-slate-600 dark:text-zinc-300"
+              >
                 Valor previsto (R$)
               </label>
               <Input
@@ -168,7 +203,10 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="forecast-date" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+              <label
+                htmlFor="forecast-date"
+                className="text-xs font-medium text-slate-600 dark:text-zinc-300"
+              >
                 Data prevista
               </label>
               <Input
@@ -180,7 +218,10 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="forecast-notes" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+              <label
+                htmlFor="forecast-notes"
+                className="text-xs font-medium text-slate-600 dark:text-zinc-300"
+              >
                 Observação (opcional)
               </label>
               <Input
@@ -191,7 +232,6 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
               />
             </div>
           </div>
-
         </form>
       </Modal>
 
@@ -218,6 +258,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
                     Previsto para {formatIsoDatePtBR(item.expectedDate)}
                     {item.notes ? ` • ${item.notes}` : ''}
                   </div>
+                  <ForecastLinks item={item} />
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 w-full sm:w-auto min-w-0">
@@ -246,5 +287,66 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+import { changeForecast } from '../actions/value-forecast.actions';
+function ForecastLinks({ item }: { item: SerializedValueForecastItem }) {
+  const { props, wb } = useWorkbench();
+  const [date, setDate] = React.useState(item.expectedDate.slice(0, 10));
+  async function run(mode: Parameters<typeof changeForecast>[1], value = '') {
+    if (!(await changeForecast(item.id, mode, value))) window.alert('Confira o saldo pendente e a data.');
+  }
+  return (
+    <details className="mt-2 text-xs space-y-2">
+      <summary className="cursor-pointer">
+        {item.cancelled ? 'Cancelada' : item.amountInCents ? 'Gerenciar previsão' : 'Realizada'} · Realizado{' '}
+        {formatCentsToBRL(item.realized ?? 0, wb.hideValues)}
+      </summary>
+      {!!item.amountInCents && (
+        <>
+          <label className="block">
+            Vincular lançamento do período
+            <Select value="" onChange={(e) => void run('link', e.target.value)}>
+              <option value="">Selecione um valor integral ou parcial</option>
+              {props.transactions
+                .filter(
+                  (t) =>
+                    !t.forecastId &&
+                    !t.creditCardId &&
+                    t.type === item.type &&
+                    t.status === 'COMPLETED' &&
+                    t.amountInCents <= item.amountInCents &&
+                    t.financialAction !== 'CREDIT_CARD_BILL_PAYMENT',
+                )
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.date.slice(0, 10)} · {t.description} ·{' '}
+                    {formatCentsToBRL(t.amountInCents, wb.hideValues)}
+                  </option>
+                ))}
+            </Select>
+          </label>
+          <input
+            className="bg-transparent"
+            type="date"
+            aria-label="Nova data"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+          <button className="mx-2 underline" onClick={() => run('postpone', date)}>
+            Reagendar
+          </button>
+        </>
+      )}
+      {!!item.realized && (
+        <button className="mr-2 underline" onClick={() => run('unlink')}>
+          Desvincular lançamentos
+        </button>
+      )}
+      <button className="underline" onClick={() => run('cancel')}>
+        {item.cancelled ? 'Reabrir' : 'Cancelar previsão'}
+      </button>
+    </details>
   );
 }

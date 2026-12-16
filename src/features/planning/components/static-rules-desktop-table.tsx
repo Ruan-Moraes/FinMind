@@ -1,5 +1,6 @@
 'use client';
 
+import {frequencyLabel,occurrenceDays} from '../domain/recurrence-month-skip';
 import * as React from 'react';
 import { CalendarClock } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
@@ -30,7 +31,7 @@ export function StaticRulesDesktopTable({ togglingId, onToggleSkip }: StaticRule
   const { router, hideValues, setPendingDelete, handleOpenEditStaticRuleModal } = wb;
   const [editingAmountId, setEditingAmountId] = React.useState<string | null>(null);
 
-  const staticTxs = transactions.filter((t) => t.nature === 'STATIC' && t.status !== 'PENDING');
+  const staticTxs = transactions.filter((t) => t.nature === 'STATIC' && t.status === 'COMPLETED');
   const nextMonthLabel = getNextMonthLabelPt(selectedYear, selectedMonth);
 
   const activeRules = recurrenceRules.filter((r) => !isRuleSkippedInMonth(r, selectedYear, selectedMonth));
@@ -120,12 +121,14 @@ export function StaticRulesDesktopTable({ togglingId, onToggleSkip }: StaticRule
                   dayOfMonth: rule.dayOfMonth, dayType: rule.dayType,
                   includeSaturday: rule.includeSaturday, year: selectedYear, month: selectedMonth, holidays,
                 });
-                const dueDay = due.isBusinessDay
+                const dates=occurrenceDays(rule,selectedYear,selectedMonth);
+                const done=staticTxs.filter(t=>t.recurrenceRuleId===rule.id).length;
+                const dueDay = rule.anchorDate?dates[Math.min(done,dates.length-1)]??1:due.isBusinessDay
                   ? due.resolution.day
                   : Math.min(rule.dayOfMonth, new Date(selectedYear, selectedMonth, 0).getDate());
                 const execStatus = resolveMonthlyRuleExecutionStatus({
                   isSkipped: skipped,
-                  hasMatchingTx: !skipped && hasMatchingTxInMonth(rule, effectiveAmount),
+                  hasMatchingTx: !skipped && (rule.anchorDate?done>=dates.length:hasMatchingTxInMonth(rule, effectiveAmount)),
                   dueYear: selectedYear, dueMonth: selectedMonth, dueDay,
                 });
                 const shortDueDate = `${String(dueDay).padStart(2, '0')}/${String(selectedMonth).padStart(2, '0')}`;
@@ -160,6 +163,7 @@ export function StaticRulesDesktopTable({ togglingId, onToggleSkip }: StaticRule
                             }`}
                           >
                             {rule.description}
+                      {rule.frequency&&rule.frequency!=='MONTHLY'&&<small className="block">{frequencyLabel(rule.frequency)} · {occurrenceDays(rule,selectedYear,selectedMonth).join(', ')||'Sem ocorrência'}</small>}
                           </div>
                           {subtitle && (
                             <div className="text-xs text-slate-400 dark:text-zinc-500 truncate mt-0.5">
@@ -170,24 +174,24 @@ export function StaticRulesDesktopTable({ togglingId, onToggleSkip }: StaticRule
                       </div>
                     </td>
                     <td className="py-3.5 px-4 align-middle whitespace-nowrap">
-                      <div className="text-xs font-medium text-slate-700 dark:text-zinc-200">{due.label}</div>
-                      {due.isBusinessDay && (
+                      <div className="text-xs font-medium text-slate-700 dark:text-zinc-200">{rule.anchorDate?frequencyLabel(rule.frequency):due.label}</div>
+                      {!rule.anchorDate&&due.isBusinessDay && (
                         <div className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5">
                           Cai em {due.resolution.formattedDate} ({due.resolution.weekdayShort})
                         </div>
                       )}
                     </td>
                     <td className="py-3.5 px-4 align-middle whitespace-nowrap">
-                      <StaticRuleStatusCell
+                      {!dates.length?"Sem ocorrência":<StaticRuleStatusCell
                         execStatus={execStatus}
                         shortDueDate={shortDueDate}
                         nextMonthLabel={nextMonthLabel}
-                      />
+                      />}
                     </td>
                     <td className="py-3.5 px-4 align-middle text-right whitespace-nowrap">
                       <StaticRuleMonthAmountCell
                         ruleId={rule.id} ruleType={rule.type} baseAmountInCents={rule.amountInCents}
-                        effectiveAmountInCents={effectiveAmount} hasOverride={hasOverride} isSkipped={skipped}
+                        occurrences={occurrenceDays(rule,selectedYear,selectedMonth).length} effectiveAmountInCents={effectiveAmount} hasOverride={hasOverride} isSkipped={skipped}
                         selectedMonth={selectedMonth} selectedYear={selectedYear}
                         hideValues={hideValues} onSaved={() => router.refresh()} align="right"
                         isEditing={editingAmountId === rule.id}

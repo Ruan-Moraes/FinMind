@@ -1,3 +1,5 @@
+import {validSnapshotLinks} from '../domain/snapshot-links';
+import {finMindSnapshotSchema} from '../domain/snapshot-schema';
 import { loadPlan } from '@/features/planning/renewals/store';
 import { prisma } from '@/shared/lib/prisma';
 import {
@@ -73,7 +75,7 @@ export async function exportUserSnapshot(userId: string): Promise<{
         paidAt: optIso(i.paidAt), createdAt: iso(i.createdAt),
       })),
       categories: categories.map((c) => ({
-        id: c.id, name: c.name, type: c.type, defaultNature: c.defaultNature,
+        id: c.id, name: c.name, type: c.type, parentId:c.parentId,defaultNature: c.defaultNature,
         color: c.color, icon: c.icon, createdAt: iso(c.createdAt),
       })),
       installmentGroups: installmentGroups.map((g) => ({
@@ -82,7 +84,7 @@ export async function exportUserSnapshot(userId: string): Promise<{
       })),
       recurrenceRules: recurrenceRules.map((r) => ({
         id: r.id, description: r.description, type: r.type, nature: r.nature,
-        amountInCents: r.amountInCents, frequency: r.frequency, dayOfMonth: r.dayOfMonth,
+        amountInCents: r.amountInCents, anchorDate:r.anchorDate,frequency: r.frequency, dayOfMonth: r.dayOfMonth,
         dayType: r.dayType, includeSaturday: r.includeSaturday,
         skippedMonths: r.skippedMonths, monthlyOverrides: r.monthlyOverrides,
         isActive: r.isActive, categoryId: r.categoryId, accountId: r.accountId,
@@ -104,7 +106,7 @@ export async function exportUserSnapshot(userId: string): Promise<{
         id: t.id, type: t.type, nature: t.nature, amountInCents: t.amountInCents,
         date: iso(t.date), description: t.description, status: t.status, tags: t.tags,
         sourceAccountId: t.sourceAccountId, destinationAccountId: t.destinationAccountId,
-        creditCardId: t.creditCardId, invoiceId: t.invoiceId, categoryId: t.categoryId,
+        creditCardId: t.creditCardId, paymentKey:t.paymentKey,paymentInvoiceId:t.paymentInvoiceId,forecastId:t.forecastId,invoiceId: t.invoiceId, categoryId: t.categoryId,
         installmentGroupId: t.installmentGroupId,
         recurrenceRuleId: t.recurrenceRuleId, installmentNumber: t.installmentNumber,
         totalInstallments: t.totalInstallments, importBatchId: t.importBatchId,
@@ -142,10 +144,10 @@ export async function exportUserSnapshot(userId: string): Promise<{
       renewals: (await loadPlan(userId)).plan,
       valueForecastItems: valueForecastItems.map((i) => ({
         id: i.id, title: i.title, type: i.type, amountInCents: i.amountInCents,
-        expectedDate: iso(i.expectedDate), notes: i.notes, createdAt: iso(i.createdAt),
+        cancelled:i.cancelled,expectedDate: iso(i.expectedDate), notes: i.notes, createdAt: iso(i.createdAt),
       })),
       balanceTargetChecks: balanceTargetChecks.map((t) => ({
-        id: t.id, title: t.title, plannedBalanceInCents: t.plannedBalanceInCents,
+        id: t.id, title: t.title, actualBalanceInCents:t.actualBalanceInCents,plannedBalanceInCents: t.plannedBalanceInCents,
         targetDate: iso(t.targetDate), notes: t.notes, createdAt: iso(t.createdAt),
       })),
       holidays: holidays.map((h) => ({
@@ -156,6 +158,8 @@ export async function exportUserSnapshot(userId: string): Promise<{
     },
   };
 
+  if(!finMindSnapshotSchema.safeParse(snapshot).success || !validSnapshotLinks(snapshot.data,true))
+    throw new Error('Não foi possível validar a cópia. Confira os vínculos e os saldos das faturas.');
   return {
     snapshot,
     json: JSON.stringify(snapshot, null, 2),

@@ -43,7 +43,7 @@ function formatDatePtBr(input: Date | string): string {
 }
 
 function formatCentsPtBrPlain(cents: number, type: string): string {
-  const signed = type === 'EXPENSE' ? -Math.abs(cents) : Math.abs(cents);
+  const signed = type === 'EXPENSE' ? -cents : Math.abs(cents);
   return (signed / 100).toFixed(2).replace('.', ',');
 }
 

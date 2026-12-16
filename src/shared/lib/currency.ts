@@ -79,3 +79,8 @@ export const MONTH_SHORT_PT = [
   'Nov',
   'Dez',
 ];
+
+/** Oculta valores monetários em mensagens já formatadas em português. */
+export function privateAmounts(text:string,hidden:boolean){
+  return hidden?text.replace(/R\$\s*[-+]?\s*[\d.]+(?:,\d+)?/gi,'R$ ••••••'):text;
+}

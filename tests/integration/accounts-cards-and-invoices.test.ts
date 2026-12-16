@@ -177,6 +177,7 @@ describe('Integração SQLite: Contas, Recalibração, Arquivamento RN-03, Cart�
 
     // 6. Pagar a fatura de 03/2026 debitando da conta principal (RN-02)
     const payRes = await payCreditCardInvoiceForUser(user.id, {
+      paymentKey: crypto.randomUUID(),
       creditCardId: cardRes.card.id,
       month: 3,
       year: 2026,

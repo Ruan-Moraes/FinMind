@@ -137,8 +137,8 @@ export const createTransactionExecutor: AgentToolExecutor = {
   async rollback(userId, _before, afterState) {
     const after = afterState as { ids?: string[]; installmentGroupId?: string | null } | null;
     if (!after?.ids?.length) return { ok: false, summary: 'Lançamento não encontrado para reversão.' };
-    await prisma.transaction.deleteMany({ where: { id: { in: after.ids }, userId } });
-    if (after.installmentGroupId) await prisma.installmentGroup.deleteMany({ where: { id: after.installmentGroupId, userId } });
+    const removed=await deleteTransactionForUser(userId,after.ids[0],Boolean(after.installmentGroupId));
+    if(!removed.ok)return {ok:false,summary:removed.error};
     return { ok: true, summary: 'Lançamento recém-criado removido (ação desfeita).' };
   },
 };

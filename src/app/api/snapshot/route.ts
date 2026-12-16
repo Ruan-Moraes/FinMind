@@ -16,7 +16,9 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: message }, { status: 401 });
   }
 
-  const { json, filename } = await exportUserSnapshot(user.id);
+  const result = await exportUserSnapshot(user.id).catch(()=>null);
+  if(!result)return NextResponse.json({ok:false,error:'Falha ao validar a cópia. Confira os vínculos e os saldos das faturas.'},{status:409});
+  const {json,filename}=result;
   return new NextResponse(json, {
     status: 200,
     headers: {

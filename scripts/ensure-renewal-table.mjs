@@ -1,3 +1,4 @@
+import { ensureFinancialSchema } from './ensure-financial-schema.mjs';
 import { createClient } from '@libsql/client';
 
 // Run only after Next builds successfully, before Vercel promotes production.
@@ -21,7 +22,8 @@ if (process.env.VERCEL_ENV === 'production') {
   const db = createClient({ url, authToken });
   try {
     await ensureRenewalTable(db);
-    console.log('Tabela RenewalPlan verificada.');
+    await ensureFinancialSchema(db);
+    console.log('Tabela RenewalPlan e esquema financeiro verificados.');
   } finally {
     db.close();
   }

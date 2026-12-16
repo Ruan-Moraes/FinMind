@@ -8,6 +8,7 @@ import type { ReconciledStatementItem, StatementImportReviewPlan } from '@/featu
 import type { SerializedImportBatch } from '@/features/reconciliation/components/statement-reconciliation-workbench';
 import { ImportBatchesHistoryList } from '@/features/reconciliation/components/import-batches-history-list';
 export function ImportBatchesHistoryAndModals(props: {
+  preview?:Awaited<ReturnType<typeof import('../actions/reconciliation-confirm.actions').confirmStatementImportBatchAction>>;
   importBatches: SerializedImportBatch[];
   isConfirmModalOpen: boolean;
   setIsConfirmModalOpen: (open: boolean) => void;
@@ -29,6 +30,7 @@ export function ImportBatchesHistoryAndModals(props: {
   handleConfirmRevertBatch: () => void;
   hideValues: boolean;
 }) {
+  const check=props.preview?.preview;
   const {
     importBatches, isConfirmModalOpen, setIsConfirmModalOpen, isCommitting,
     handleConfirmBatchImport, selectedIncomesCents, selectedExpensesCents,
@@ -66,6 +68,7 @@ export function ImportBatchesHistoryAndModals(props: {
             <Button
               variant="primary"
               type="button"
+              disabled={targetType==='ACCOUNT'&&!check}
               isLoading={isCommitting}
               onClick={handleConfirmBatchImport}
               className="w-full sm:w-auto"
@@ -117,6 +120,14 @@ export function ImportBatchesHistoryAndModals(props: {
               </span>
             </div>
           </div>
+          {targetType==='ACCOUNT'&&<div className="rounded-xl border p-3 text-sm space-y-1" role="status">
+            {check?<><strong>Conferência antes da calibração</strong>
+              <p>Saldo anterior {formatCentsToBRL(check.before,hideValues)} · Efeito do lote {formatCentsToBRL(check.after-check.before,hideValues)}</p>
+              <p>Saldo calculado {formatCentsToBRL(check.after,hideValues)}</p>
+              {check.bank!==null?<p>Banco {formatCentsToBRL(check.bank,hideValues)} · Diferença {formatCentsToBRL(check.bank-check.after,hideValues)}</p>:<p>Sem saldo final informado pelo banco.</p>}
+              <p>Ao desfazer, serão removidos {check.created} lançamentos novos e restaurados {check.changed} registros anteriores.</p>
+            </>:props.preview?.error||'Conferindo movimentações…'}
+          </div>}
           {targetType === 'ACCOUNT' &&
             reviewPlan?.files.some(
               (f) => f.closingBalanceInCents !== null && f.closingBalanceInCents !== undefined

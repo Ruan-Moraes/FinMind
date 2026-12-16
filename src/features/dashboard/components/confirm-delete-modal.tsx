@@ -1,5 +1,6 @@
 'use client';
 
+import {privateAmounts} from '@/shared/lib/currency';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 import { Trash2, AlertTriangle } from 'lucide-react';
@@ -53,10 +54,10 @@ export function ConfirmDeleteModal() {
                 Item selecionado para exclusão
               </p>
               <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 break-words">
-                {pendingDelete.entityName}
+                {privateAmounts(pendingDelete.entityName,wb.hideValues)}
               </p>
               <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed pt-0.5">
-                {pendingDelete.description}
+                {privateAmounts(pendingDelete.description,wb.hideValues)}
               </p>
             </div>
           </div>

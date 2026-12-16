@@ -1,3 +1,4 @@
+import {remainingForecasts} from '@/features/planning/services/forecast-balances';
 import { prisma } from '@/shared/lib/prisma';
 import { MONTH_NAMES_PT } from '@/shared/lib/currency';
 import {
@@ -24,7 +25,7 @@ export async function executeForecastsTool(
   const { userId, selectedMonth, selectedYear, fiscalDay } = ctx;
   const args = queryForecastsToolSchema.parse(rawArgs);
   const [items, targets, accounts, creditCards, monthSummary] = await Promise.all([
-    prisma.valueForecastItem.findMany({ where: { userId }, orderBy: { expectedDate: 'asc' }, take: 30 }),
+    remainingForecasts(userId),
     prisma.balanceTargetCheck.findMany({ where: { userId }, orderBy: { targetDate: 'asc' }, take: 15 }),
     getAccountsWithBalances(userId),
     getCreditCardsWithSummary(userId, selectedMonth, selectedYear),
@@ -38,7 +39,7 @@ export async function executeForecastsTool(
     isProjectionDisclaimer: 'Projeções condicionadas ao ritmo atual e eventos cadastrados, sem garantia.',
     currentNetWorthInCents: netWorthInCents,
     monthlyStaticFreeIncomeInCents: staticBaseline.freeDiscretionaryIncomeInCents,
-    forecastItems: items.map((i) => ({
+    forecastItems: items.filter(i=>i.amountInCents>0).map((i) => ({
       title: i.title,
       type: i.type,
       amountInCents: i.amountInCents,
@@ -46,7 +47,7 @@ export async function executeForecastsTool(
     })),
     balanceTargets: targets.map((t) => ({
       title: t.title,
-      plannedBalanceInCents: t.plannedBalanceInCents,
+      actualBalanceInCents:t.actualBalanceInCents,plannedBalanceInCents: t.plannedBalanceInCents,
       targetDate: t.targetDate.toISOString().slice(0, 10),
     })),
     simulatedMonthlyTrajectory: Array.from({ length: args.monthsAhead }, (_, idx) => ({

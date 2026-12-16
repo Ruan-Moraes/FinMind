@@ -7,6 +7,9 @@ import { type StatementFileInput, parseMultipleStatementFiles } from '@/features
 import { type StatementImportReviewPlan, type OptionalAiEnrichmentItem, type FinancialPurpose, type StatementMovementKind, runIntelligentReconciliationPipeline, buildMemoryPatternKey, sanitizeTextForExternalAi } from '@/features/reconciliation/engine';
 export async function processMultiStatementImportAction(data: {
   files: StatementFileInput[];
+  targetType: 'ACCOUNT' | 'CREDIT_CARD';
+  sourceAccountId?: string;
+  creditCardId?: string;
   provider?: AiProviderId;
 }): Promise<{
   ok: boolean;
@@ -23,6 +26,8 @@ export async function processMultiStatementImportAction(data: {
       error: 'Selecione ao menos um arquivo ou informe os dados do extrato para importar.',
     };
   }
+  const card = data.targetType === 'CREDIT_CARD';
+  const accountId = data.sourceAccountId || user.settings?.defaultAccountId || null;
   const [
     categories,
     rawRules,
@@ -36,12 +41,14 @@ export async function processMultiStatementImportAction(data: {
       orderBy: { name: 'asc' },
     }),
     prisma.recurrenceRule.findMany({
-      where: { userId: user.id, isActive: true },
+      where: { userId: user.id, isActive: true, creditCardId:null, OR:[{accountId:null},{accountId}] },
       include: { category: true },
       orderBy: { dayOfMonth: 'asc' },
     }),
     prisma.transaction.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, status:{in:['PENDING','COMPLETED']},
+        ...(card ? {creditCardId:data.creditCardId || ''} : {creditCardId:null,sourceAccountId:accountId}),
+      },
       include: { category: true },
       orderBy: { date: 'desc' },
       take: 600,
@@ -141,12 +148,12 @@ Retorne JSON: { "enrichments": [{ "rawId": "...", "financialActionLabel": "...",
       month: inv.month,
       year: inv.year,
       status: inv.status as 'OPEN' | 'CLOSED' | 'PAID',
-      totalAmountInCents: inv.transactions.reduce((acc, t) => acc + t.amountInCents, 0),
+      totalAmountInCents: inv.transactions.reduce((acc, t) => acc + t.amountInCents, 0) - inv.paidAmountInCents,
       dueDay: card.dueDay,
     }))
   );
   const plan = await runIntelligentReconciliationPipeline({
-    files: data.files,
+    target:card ? {creditCardId:data.creditCardId || ''} : {sourceAccountId:accountId}, fiscalDay:user.settings?.fiscalMonthStartDay,files: data.files,
     parsedFiles: preParsedFiles,
     categories: categories.map((c) => ({
       id: c.id,
@@ -163,7 +170,7 @@ Retorne JSON: { "enrichments": [{ "rawId": "...", "financialActionLabel": "...",
       skippedMonths: r.skippedMonths,
       monthlyOverrides: r.monthlyOverrides,
       dayOfMonth: r.dayOfMonth,
-      frequency: r.frequency,
+      frequency: r.frequency,anchorDate:r.anchorDate,
       categoryId: r.categoryId,
       categoryName: r.category?.name || null,
       accountId: r.accountId,
@@ -178,7 +185,7 @@ Retorne JSON: { "enrichments": [{ "rawId": "...", "financialActionLabel": "...",
       status: tx.status as 'COMPLETED' | 'PENDING',
       categoryId: tx.categoryId,
       categoryName: tx.category?.name || null,
-      sourceAccountId: tx.sourceAccountId,
+      sourceAccountId: tx.sourceAccountId,creditCardId:tx.creditCardId, locked:!!(tx.paymentInvoiceId || tx.forecastId || ['INVOICE_ADJUSTMENT','CREDIT_CARD_BILL_PAYMENT'].includes(tx.financialAction??'')),
       recurrenceRuleId: tx.recurrenceRuleId,
       externalTransactionHash: tx.externalTransactionHash,
       rawBankDescription: tx.rawBankDescription,

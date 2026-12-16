@@ -61,7 +61,7 @@ export interface ExistingRuleCandidate {
   skippedMonths?: string | string[] | null;
   monthlyOverrides?: string | Record<string, number> | null;
   dayOfMonth: number;
-  frequency: string;
+  frequency: string;anchorDate?:string|null;
   categoryId: string | null;
   categoryName: string | null;
   accountId: string | null;
@@ -69,6 +69,7 @@ export interface ExistingRuleCandidate {
 }
 
 export interface ExistingTransactionCandidate {
+  creditCardId?:string|null; locked?:boolean;
   id: string;
   description: string;
   type: 'INCOME' | 'EXPENSE' | 'TRANSFER';
@@ -162,6 +163,8 @@ export interface ReconciledStatementItem {
   matchedTransactionId: string | null;
   matchedTransactionDescription: string | null;
   matchedTransactionAmountInCents: number | null;
+  invoiceOptions?: Array<{id:string;label:string;due:number}>;
+  invoiceReviewed?:boolean;
   matchedInvoiceId: string | null;
   matchedInvoiceLabel: string | null;
   valueDifferenceInCents: number;

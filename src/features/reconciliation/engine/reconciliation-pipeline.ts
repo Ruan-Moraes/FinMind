@@ -1,13 +1,14 @@
 import { resolveMovementDecision } from "@/features/reconciliation/engine/movement-decision-resolver";
 import { formatCentsToBRL } from '@/shared/lib/currency';
-import { resolveEffectiveRulesForMonth } from '@/features/planning/domain/recurrence-month-skip';
+import { resolveEffectiveRulesForMonth,occurrenceDays } from '@/features/planning/domain/recurrence-month-skip';
 import { computeDeterministicHash, ParsedStatementFileResult, parseMultipleStatementFiles, StatementFileInput } from '@/features/reconciliation/parsers';
 import { scoreExistingTransactionCandidate, scoreRecurrenceRuleCandidate } from '@/features/reconciliation/engine/candidate-scorer';
 import { buildCreditCardPaymentReconciledItem, buildDuplicateReconciledItem, buildReviewPlanSummary, buildSelfTransferReconciledItem } from '@/features/reconciliation/engine/item-decision-builder';
 import { buildMemoryPatternKey, inferPurposeFromText, isGenericBankDescription } from '@/features/reconciliation/engine/purpose-classifier';
 import { AlternativeMatchOption, ExistingInvoiceCandidate, ExistingRuleCandidate, ExistingTransactionCandidate, FinancialPurpose, MatchPrecisionKind, OptionalAiEnrichmentItem, ReconciledStatementItem, StatementImportReviewPlan, StatementMovementKind, UserMemoryRuleCandidate } from '@/features/reconciliation/engine/reconciliation-types';
 export async function runIntelligentReconciliationPipeline(params: {
-  files: StatementFileInput[];
+  target?:{creditCardId:string}|{sourceAccountId:string|null};
+  fiscalDay?:number;files: StatementFileInput[];
   parsedFiles?: ParsedStatementFileResult[];
   categories: Array<{ id: string;
     name: string;
@@ -23,8 +24,9 @@ export async function runIntelligentReconciliationPipeline(params: {
   const parsedFiles: ParsedStatementFileResult[] =
     params.parsedFiles ?? (await parseMultipleStatementFiles(params.files));
   const categories = params.categories || [];
-  const recurrenceRules = params.recurrenceRules || [];
-  const existingTransactions = params.existingTransactions || [];
+  const target=params.target;
+  const recurrenceRules = (params.recurrenceRules || []).filter(r=>!target || ('sourceAccountId' in target && (!r.accountId || r.accountId===target.sourceAccountId)));
+  const existingTransactions = (params.existingTransactions || []).filter(t=>!target || ('creditCardId' in target ? !!target.creditCardId && t.creditCardId===target.creditCardId : !t.creditCardId && t.sourceAccountId===target.sourceAccountId));
   const existingInvoices = params.existingInvoices || [];
   const memoryRules = params.memoryRules || [];
   const defaultExpenseCat =
@@ -41,7 +43,9 @@ export async function runIntelligentReconciliationPipeline(params: {
   const claimedTransactionIds = new Set<string>();
   const reconciledItems: ReconciledStatementItem[] = [];
   for (const fileResult of parsedFiles) { if (fileResult.status !== 'PROCESSED') continue;
-    for (const mov of fileResult.movements) { const monthKey = mov.date.slice(0, 7);
+    for (const mov of fileResult.movements) { const stamp=new Date(mov.date+'T12:00:00Z');
+      if(stamp.getUTCDate()<(params.fiscalDay??1))stamp.setUTCMonth(stamp.getUTCMonth()-1);
+      const monthKey=stamp.toISOString().slice(0,7);
       const patternKey = buildMemoryPatternKey(mov.originalDescription);
       const memoryMatch =
         memoryRules.find( (m) =>
@@ -153,10 +157,13 @@ export async function runIntelligentReconciliationPipeline(params: {
       const [movYear, movMonth] = monthKey.split('-').map(Number);
       const effectiveRulesForMovMonth =
         movYear && movMonth
-          ? resolveEffectiveRulesForMonth(recurrenceRules, movYear, movMonth)
+          ? resolveEffectiveRulesForMonth(recurrenceRules, movYear, movMonth).map(r=>{
+            const days=occurrenceDays(r,movYear,movMonth);
+            return {...r,amountInCents:r.amountInCents/days.length,dayOfMonth:days.reduce((a,b)=>Math.abs(b-Number(mov.date.slice(-2)))<Math.abs(a-Number(mov.date.slice(-2)))?b:a)};
+          })
           : recurrenceRules;
       const ruleEvaluations = effectiveRulesForMovMonth
-        .filter((r) => !claimedRuleMonthKeys.has(`${monthKey}::${r.id}`))
+        .filter((r) => !claimedRuleMonthKeys.has(`${monthKey}::${r.id}::${r.dayOfMonth}`))
         .map((rule) => ({
           rule, evalResult: scoreRecurrenceRuleCandidate({
             movement: mov, movementSemantics: { ...baseSemantics, purpose: effectivePurpose },
@@ -164,7 +171,7 @@ export async function runIntelligentReconciliationPipeline(params: {
         .sort((a, b) => b.evalResult.score - a.evalResult.score);
       const txEvaluations = existingTransactions
         .filter( (tx) =>
-            !claimedTransactionIds.has(tx.id) &&
+            !tx.locked && !claimedTransactionIds.has(tx.id) &&
             (tx.status === 'PENDING' || !tx.externalTransactionHash) )
         .map((tx) => ({
           tx, evalResult: scoreExistingTransactionCandidate({

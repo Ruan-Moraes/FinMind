@@ -8,7 +8,9 @@ export interface BatchMutationItemParam {
   beforeState: unknown;
 }
 
-interface BatchItemResult {
+export interface BatchItemResult {
+  retryable?: boolean;
+  reverted?: boolean;
   toolName: string;
   title: string;
   ok: boolean;
@@ -18,7 +20,7 @@ interface BatchItemResult {
 }
 
 export function createBatchMutationsExecutor(
-  resolveExecutor: (toolName: string) => AgentToolExecutor | null
+  resolveExecutor: (toolName: string) => AgentToolExecutor | null,
 ): AgentToolExecutor {
   return {
     async preparePreview() {
@@ -26,9 +28,7 @@ export function createBatchMutationsExecutor(
     },
 
     async executeAndVerify(userId, rawParams) {
-      const items = Array.isArray(rawParams.items)
-        ? (rawParams.items as BatchMutationItemParam[])
-        : [];
+      const items = Array.isArray(rawParams.items) ? (rawParams.items as BatchMutationItemParam[]) : [];
       if (items.length === 0) {
         return {
           ok: false,
@@ -57,6 +57,7 @@ export function createBatchMutationsExecutor(
           results.push({
             toolName: item.toolName,
             title: item.title,
+            retryable: !res.ok && !res.afterState,
             ok: Boolean(res.ok && res.verified),
             summary: res.summary,
             beforeState: item.beforeState,
@@ -96,7 +97,7 @@ export function createBatchMutationsExecutor(
 
     async rollback(userId, _beforeState, afterState) {
       const results = (afterState as { results?: BatchItemResult[] } | null)?.results || [];
-      const succeeded = results.filter((r) => r.ok).reverse();
+      const succeeded = results.filter((r) => r.ok && !r.reverted).reverse();
       if (succeeded.length === 0) {
         return { ok: false, summary: 'Nenhuma etapa concluída encontrada para desfazer.' };
       }
@@ -107,14 +108,17 @@ export function createBatchMutationsExecutor(
         if (!sub?.rollback) continue;
         try {
           const res = await sub.rollback(userId, item.beforeState, item.afterState);
-          if (res.ok) reverted += 1;
+          if (res.ok) {
+            reverted += 1;
+            item.reverted = true;
+          }
         } catch {
           // Continua revertendo os demais itens do lote
         }
       }
 
       return {
-        ok: reverted > 0,
+        ok: reverted === succeeded.length,
         summary: `Lote desfeito: ${reverted}/${succeeded.length} alteração(ões) revertida(s) no banco.`,
       };
     },
