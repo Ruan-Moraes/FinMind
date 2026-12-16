@@ -5,7 +5,7 @@ import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { Wallet, Plus, Trash2, Pencil } from 'lucide-react';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { formatCentsToBRL } from '@/shared/lib/currency';
@@ -28,35 +28,25 @@ export function AccountsCardsTab() {
   );
   if (cards) return (
     <div className="space-y-6">
-      <PageHeading title="Cartões e faturas" />
+      <PageHeading title="Cartões">
+        <Button data-agent-id="accounts.btn.createCard" onClick={wb.handleOpenCreateCardModal}>
+          <Plus className="size-4" /> Novo cartão
+        </Button>
+      </PageHeading>
       {summary}
       <CreditCardsSection />
     </div>
   );
   return (
           <div className="space-y-6">
-            <PageHeading title="Contas" />
+            <PageHeading title="Contas">
+              <Button data-agent-id="accounts.btn.createAccount" onClick={handleOpenCreateAccountModal}>
+                <Plus className="size-4" /> Nova conta
+              </Button>
+            </PageHeading>
             {summary}
-            {/* Contas Bancárias e Dinheiro */}
-            <div className="fm-divider space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold flex items-center gap-2">
-                    <Wallet className="h-5 w-5 text-emerald-500 shrink-0" />
-                    <span>Contas Bancárias<span className="hidden sm:inline"> &amp; Carteira em Mãos</span></span>
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    {activeAccounts.length ? 'Consulte ou ajuste o saldo de cada conta.' : 'Adicione uma conta para acompanhar o saldo.'}
-                  </p>
-                </div>
-                <div className="flex items-center justify-end shrink-0 sm:ml-auto">
-                  <Button data-agent-id="accounts.btn.createAccount" variant="primary" size="md" onClick={handleOpenCreateAccountModal} className="w-full sm:w-auto">
-                    <Plus className="h-4 w-4" />
-                    Nova Conta
-                  </Button>
-                </div>
-              </div>
-
+            <div>
+              {!activeAccounts.length && <p className="fm-muted">Adicione uma conta para acompanhar o saldo.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {activeAccounts.map((acc) => (
                   <div
@@ -67,8 +57,8 @@ export function AccountsCardsTab() {
                       <div className="flex items-center gap-3 min-w-0">
                         <AccountIconBadge type={acc.type} color={acc.color} size="lg" />
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-sm truncate">{acc.name}</h3>
-                          <span className="text-xs text-slate-400 block">
+                          <h3 className="font-semibold text-sm [overflow-wrap:anywhere]">{acc.name}</h3>
+                          <span className="text-xs text-slate-600 dark:text-zinc-400 block">
                             {acc.type === 'CHECKING'
                               ? 'Conta Corrente'
                               : acc.type === 'SAVINGS'
@@ -78,15 +68,6 @@ export function AccountsCardsTab() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditAccountModal(acc)}
-                          className="h-9 w-9 sm:h-8 sm:w-8 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-800 flex items-center justify-center transition-colors touch-manipulation"
-                          title="Editar conta bancária e ajustar saldo"
-                          aria-label={`Editar conta ${acc.name}`}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -110,19 +91,20 @@ export function AccountsCardsTab() {
 
                     <div className="tabular-nums space-y-2 min-w-0">
                       <div>
-                        <span className="text-xs text-slate-400">Saldo Consolidado Atual</span>
+                        <span className="text-xs text-slate-600 dark:text-zinc-400">Saldo atual</span>
                         <div className="text-xl sm:text-2xl font-semibold mt-0.5 break-words">
                           {formatCentsToBRL(acc.currentBalanceInCents, hideValues)}
                         </div>
                       </div>
-                      <div className="pt-2 border-t border-slate-100 dark:border-zinc-900 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                      <div className="pt-2 border-t border-slate-100 dark:border-zinc-900 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-zinc-400">
                         <span>
                           Saldo inicial: {formatCentsToBRL(acc.initialBalanceInCents, hideValues)}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleOpenEditAccountModal(acc)}
-                          className="text-indigo-500 hover:underline font-medium inline-flex items-center gap-1 py-1 min-h-8 touch-manipulation"
+                          title="Editar conta bancária e ajustar saldo"
+                          className="text-indigo-700 dark:text-indigo-300 hover:underline font-medium inline-flex items-center gap-1 py-1 min-h-11 touch-manipulation"
                         >
                           <Pencil className="h-3 w-3" />
                           Editar Saldo

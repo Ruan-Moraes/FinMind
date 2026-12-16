@@ -36,7 +36,7 @@ test.describe('E2E: Filtros Combinados no Extrato (Tipo, Natureza e #Tag)', () =
 
     // 3. Navegar para Extrato & Comprovantes e aplicar filtros combinados
     await page.getByRole('button', { name: /Extrato & Comprovantes/i }).click();
-    const searchInput = page.getByPlaceholder('Buscar descrição ou #tag...');
+    const searchInput = page.getByLabel('Buscar descrição ou tag');
     const filterSelects = page.locator('main select');
 
     // Filtrar por prefixo comum -> ambos aparecem

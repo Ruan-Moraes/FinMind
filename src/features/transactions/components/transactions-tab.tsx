@@ -5,7 +5,7 @@ import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { Paperclip, FileUp, Trash2, Search, Pencil, Download } from 'lucide-react';
+import { Paperclip, FileUp, Trash2, Search, Pencil, Download, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Input, Select } from '@/shared/ui/input';
@@ -22,7 +22,9 @@ export function TransactionsTab() {
   const { props, wb } = useWorkbench();
   const { categories, selectedMonth, selectedYear } = props;
   const { hideValues, setPreviewAttachment, setPendingDelete, searchQuery, setSearchQuery, filterType, setFilterType, filterNature, setFilterNature, filterCategoryId, setFilterCategoryId, handleOpenEditTxModal, filteredTransactions, cellPadding, headerCellPadding } = wb;
-  const filtered = Boolean(searchQuery || filterType !== 'ALL' || filterNature !== 'ALL' || filterCategoryId !== 'ALL');
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const filterCount = [filterType, filterNature, filterCategoryId].filter(value => value !== 'ALL').length;
+  const filtered = Boolean(searchQuery || filterCount);
   function resetFilters() {
     setSearchQuery('');
     setFilterType('ALL');
@@ -32,62 +34,73 @@ export function TransactionsTab() {
   return (
           <div className="space-y-5">
             <PageHeading title="Extrato">
-              <div className="flex gap-3 items-center flex-wrap">
-                <Button size="sm" onClick={() => wb.setActiveTab('import')}><FileUp className="size-4" />Importar</Button>
-                <span className="fm-muted">{filteredTransactions.length} {filteredTransactions.length === 1 ? 'lançamento' : 'lançamentos'}</span>
-                {filtered && <Button variant="secondary" size="sm" onClick={resetFilters}>Limpar filtros</Button>}
+              <div className="flex items-center gap-2">
+                <a aria-label="Exportar CSV do mês" title="Exportar CSV do mês"
+                  href={`/api/export?format=csv&month=${selectedMonth}&year=${selectedYear}`}
+                  download
+                  className="inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-11 sm:h-10 px-3 sm:px-4 text-xs touch-manipulation"
+                >
+                  <Download className="size-4 shrink-0" />
+                  <span className="hidden sm:inline">Exportar CSV</span>
+                </a>
+                <Button onClick={() => wb.setActiveTab('import')}><FileUp className="size-4" />Importar</Button>
               </div>
             </PageHeading>
-            {/* Barra de Filtros Padronizada */}
-            <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2.5 sm:gap-3 items-center">
-              <div className="relative col-span-2 lg:col-span-1" data-agent-id="transactions.filter.search">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-2 sm:gap-3 items-center">
+              <div className="relative min-w-0" data-agent-id="transactions.filter.search">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
-                  aria-label="Buscar descrição ou tag" placeholder="Buscar descrição ou #tag..."
+                  aria-label="Buscar descrição ou tag" placeholder="Buscar"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="!pl-10"
                 />
               </div>
 
-              <div className="min-w-0 max-[359px]:col-span-2" data-agent-id="transactions.filter.type">
-                <Select aria-label="Tipo de lançamento" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-                  <option value="ALL">Todos os Tipos</option>
-                  <option value="EXPENSE">Apenas Despesas</option>
-                  <option value="INCOME">Apenas Receitas</option>
-                  <option value="TRANSFER">Transferências</option>
-                </Select>
-              </div>
+              <Button variant="secondary" className="lg:hidden" aria-controls="extrato-filtros"
+                aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>
+                <SlidersHorizontal className="size-4" />Filtros
+                {filterCount > 0 && <span className="rounded-full bg-indigo-600 text-white size-5 text-xs leading-5">{filterCount}</span>}
+              </Button>
+              <div id="extrato-filtros" className={`col-span-2 sm:grid-cols-3 gap-2 lg:contents ${filtersOpen ? 'grid' : 'hidden'}`}>
+                <div className="min-w-0" data-agent-id="transactions.filter.type">
+                  <Select aria-label="Tipo de lançamento" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
+                    <option value="ALL">Todos os Tipos</option>
+                    <option value="EXPENSE">Apenas Despesas</option>
+                    <option value="INCOME">Apenas Receitas</option>
+                    <option value="TRANSFER">Transferências</option>
+                  </Select>
+                </div>
 
-              <div className="min-w-0 max-[359px]:col-span-2" data-agent-id="transactions.filter.nature">
-                <Select aria-label="Natureza" value={filterNature} onChange={(e) => setFilterNature(e.target.value)}>
-                  <option value="ALL">Natureza</option>
-                  <option value="STATIC">Apenas Custos/Ganhos Estáticos</option>
-                  <option value="VARIABLE">Apenas Variáveis</option>
-                </Select>
-              </div>
+                <div className="min-w-0" data-agent-id="transactions.filter.nature">
+                  <Select aria-label="Natureza" value={filterNature} onChange={(e) => setFilterNature(e.target.value)}>
+                    <option value="ALL">Natureza</option>
+                    <option value="STATIC">Apenas fixos</option>
+                    <option value="VARIABLE">Apenas Variáveis</option>
+                  </Select>
+                </div>
 
-              <div className="min-w-0" data-agent-id="transactions.filter.category">
-                <Select
-                  aria-label="Categoria" value={filterCategoryId}
-                  onChange={(e) => setFilterCategoryId(e.target.value)}
-                >
-                  <option value="ALL">Categorias</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
+                <div className="min-w-0" data-agent-id="transactions.filter.category">
+                  <Select
+                    aria-label="Categoria" value={filterCategoryId}
+                    onChange={(e) => setFilterCategoryId(e.target.value)}
+                  >
+                    <option value="ALL">Categorias</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
               </div>
-              <a
-                href={`/api/export?format=csv&month=${selectedMonth}&year=${selectedYear}`}
-                download
-                className="inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap leading-none transition-all duration-150 border border-slate-200 bg-white text-slate-900 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 h-11 px-3 sm:px-4 text-xs touch-manipulation"
-              >
-                <Download className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                <span>Exportar CSV</span>
-              </a>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span role="status" className="fm-muted tabular-nums">
+                {filteredTransactions.length}{filtered && ' de ' + props.transactions.length}{' '}
+                {(filtered ? props.transactions.length : filteredTransactions.length) === 1 ? 'lançamento' : 'lançamentos'}
+              </span>
+              {filtered && <Button variant="ghost" size="sm" onClick={resetFilters}>Limpar filtros</Button>}
             </div>
             <div data-agent-id="transactions.table">
               <TransactionsMobileCards />

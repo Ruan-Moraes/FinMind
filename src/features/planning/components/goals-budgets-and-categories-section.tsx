@@ -3,7 +3,9 @@
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
 
-import { Plus, Trash2, Pencil, Tag } from 'lucide-react';
+import { PlanningActions } from './planning-actions';
+import { PageHeading } from '@/shared/ui/page-heading';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 import { Badge } from '@/shared/ui/badge';
@@ -22,35 +24,19 @@ export function GoalsBudgetsAndCategoriesSection() {
   return (
     wb.activeTab === 'budgets' ? (
             <div id="limits" data-agent-id="goals.section.budgets" className="space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h1 className="text-2xl sm:text-3xl tracking-tight font-semibold">Limites por categoria</h1>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Você recebe alertas ao atingir 70% e 90% do limite.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
-                  <Button
-                    data-agent-id="goals.btn.createCategory"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateCategoryModal('EXPENSE')}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    + Nova Categoria
+              <PageHeading title="Limites por categoria">
+                <div className="grid grid-cols-2 w-full sm:w-auto gap-2">
+                  <Button data-agent-id="goals.btn.createCategory" variant="secondary" size="sm"
+                    aria-label="+ Nova Categoria" onClick={() => handleOpenCreateCategoryModal('EXPENSE')}>
+                    Nova categoria
                   </Button>
-                  <Button
-                    data-agent-id="goals.btn.createBudget"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => setIsBudgetModalOpen(true)}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    + Definir Limite Mensal
+                  <Button data-agent-id="goals.btn.createBudget" size="sm"
+                    aria-label="+ Definir Limite Mensal" onClick={() => setIsBudgetModalOpen(true)}>
+                    <Plus className="size-4" /> Definir limite
                   </Button>
                 </div>
-              </div>
-
+              </PageHeading>
+              <p className="fm-muted">Você recebe alertas ao atingir 70% e 90% do limite.</p>
               {budgets.length === 0 && <p className="fm-muted fm-divider">Você ainda não definiu limites para este mês. Escolha uma categoria e informe quanto pretende gastar.</p>}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {budgets.map((b) => {
@@ -132,40 +118,12 @@ export function GoalsBudgetsAndCategoriesSection() {
 
     ) : (
             <div id="categories" data-agent-id="goals.section.categories" className="space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h1 className="text-2xl sm:text-3xl tracking-tight font-semibold flex items-center gap-2">
-                    <Tag className="h-5 w-5 text-indigo-500 shrink-0" />
-                    <span>Categorias</span>
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Personalize nomes, ícones, cores e regras de classificação.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
-                  <Button
-                    data-agent-id="goals.btn.createIncomeCategory"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateCategoryModal('INCOME')}
-                    className="w-full min-[420px]:w-auto min-[420px]:flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                    Nova Categoria de Ganho
-                  </Button>
-                  <Button
-                    data-agent-id="goals.btn.createExpenseCategory"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleOpenCreateCategoryModal('EXPENSE')}
-                    className="w-full min-[420px]:w-auto min-[420px]:flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 shrink-0" />
-                    Nova Categoria de Gasto
-                  </Button>
-                </div>
-              </div>
-
+              <PageHeading title="Categorias">
+                <PlanningActions
+                  income={{ id: 'goals.btn.createIncomeCategory', label: 'Receita', name: 'Receita · Nova Categoria de Ganho', onClick: () => handleOpenCreateCategoryModal('INCOME') }}
+                  expense={{ id: 'goals.btn.createExpenseCategory', label: 'Despesa', name: 'Despesa · Nova Categoria de Gasto', onClick: () => handleOpenCreateCategoryModal('EXPENSE') }}
+                />
+              </PageHeading>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
                 {categories.map((cat) => (
                   <CategoryCardItem

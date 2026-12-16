@@ -74,7 +74,7 @@ export function StatementUploadQueuePanel(props: {
             <h2 className="font-semibold">Adicione um ou mais extratos</h2>
             <p className="fm-muted mt-1">PDF, OFX, QFX, CSV, Excel ou TXT</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="grid w-full max-w-xs gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center">
             <input type="file" ref={inputRef} multiple aria-label="Arquivos de extrato"
               accept=".csv,.ofx,.qfx,.xlsx,.xls,.pdf,.txt" onChange={handleFilesSelected} className="hidden" />
             <Button disabled={isAnalyzing} onClick={() => inputRef.current?.click()}>Selecionar arquivos</Button>

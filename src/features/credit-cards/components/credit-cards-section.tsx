@@ -17,27 +17,10 @@ import { deleteCreditCardAction } from '@/features/credit-cards/actions/credit-c
 export function CreditCardsSection() {
   const { props, wb } = useWorkbench();
   const { selectedMonth, creditCards } = props;
-  const { hideValues, setIsPayInvoiceModalOpen, setPendingDelete, handleOpenCreateCardModal, handleOpenEditCardModal, handleOpenCreateTxModal } = wb;
+  const { hideValues, setIsPayInvoiceModalOpen, setPendingDelete, handleOpenEditCardModal, handleOpenCreateTxModal } = wb;
   return (
-            <div id="cards" className="fm-divider space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold flex items-center gap-2">
-                    <CreditCardIcon className="h-5 w-5 text-indigo-500 shrink-0" />
-                    <span>Cartões de crédito</span>
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-                    Consulte os limites e as datas de fechamento e vencimento.
-                  </p>
-                </div>
-                <div className="flex items-center justify-end shrink-0 sm:ml-auto">
-                  <Button data-agent-id="accounts.btn.createCard" variant="primary" size="md" onClick={handleOpenCreateCardModal} className="w-full sm:w-auto">
-                    <Plus className="h-4 w-4" />
-                    Novo Cartão
-                  </Button>
-                </div>
-              </div>
-
+            <div id="cards">
+              {!creditCards.length && <p className="fm-muted">Adicione um cartão para acompanhar limites e faturas.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {creditCards.map((card) => {
                   const usedPct =
@@ -61,10 +44,10 @@ export function CreditCardsSection() {
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-                              <h3 className="font-semibold text-base truncate">{card.name}</h3>
+                              <h3 className="font-semibold text-base [overflow-wrap:anywhere]">{card.name}</h3>
                               <Badge variant="neutral">{card.brand}</Badge>
                             </div>
-                            <p className="text-xs text-slate-400 mt-1">
+                            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">
                               Fecha dia {card.closingDay} • Vence dia {card.dueDay}
                             </p>
                           </div>

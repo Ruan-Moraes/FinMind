@@ -14,6 +14,7 @@ tags: ["extrato", "lancamento", "transacao", "despesa", "receita", "transferenci
 - Botão global **Novo Lançamento** (`header.btn.newTx`) no cabeçalho ou dentro da aba de Extrato para abrir o modal de lançamento (`modal:TX`).
 
 ## Filtros Disponíveis no Extrato
+- No celular, use **Filtros** ao lado da busca para escolher tipo, natureza e categoria. O número no botão indica quantos desses filtros estão ativos. **Limpar filtros** também limpa a busca.
 - **Busca textual** (`transactions.filter.search`): pesquisa por descrição, categoria, tags, conta ou cartão.
 - **Tipo** (`transactions.filter.type`): `ALL` (Todos), `INCOME` (Receitas), `EXPENSE` (Despesas), `TRANSFER` (Transferências).
 - **Natureza** (`transactions.filter.nature`): `ALL` (Todas), `STATIC` (Fixo / Estático), `VARIABLE` (Variável).

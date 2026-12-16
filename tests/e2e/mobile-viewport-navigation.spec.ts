@@ -23,7 +23,8 @@ test.describe('E2E: Responsividade Mobile — Bottom Nav, Período Mobile e aç�
     await more.click();
     const menu = page.getByRole('dialog', { name: 'Mais opções' });
     await menu.getByRole('button', { name: /Contas/ }).click();
-    await expect(page.locator('main')).toContainText(/Contas Bancárias/i);
+    await expect(page.getByRole('heading', { name: 'Contas', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nova conta' })).toBeVisible();
     await more.click();
     await menu.getByRole('button', { name: /Copiloto IA/ }).click();
     await expect(page.locator('main')).toContainText(/O que você quer entender/i);

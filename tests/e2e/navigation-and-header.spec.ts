@@ -36,7 +36,8 @@ test.describe('E2E: Navegação entre Abas, Seletor de Período, Tema e Modo Pri
 
     // 6. Navegar para Aba Contas & Cartões
     await page.getByRole('button', { name: /Contas & Cartões/i }).click();
-    await expect(page.locator('main')).toContainText(/Contas Bancárias & Carteira em Mãos/i);
+    await expect(page.getByRole('heading', { name: 'Contas', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nova conta' })).toBeVisible();
 
     // 7. Navegar para Aba Extrato & Comprovantes
     await page.getByRole('button', { name: /Extrato & Comprovantes/i }).click();

@@ -35,31 +35,7 @@ export function OverviewTab() {
                         {primaryGoal ? primaryGoal.title : 'Meta de carteira'}
                       </h2>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
-                      {primaryGoal ? 'Acompanhe o progresso do seu patrimônio.' : 'Defina quanto quer ter na carteira e até quando.'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                    {primaryGoal && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => handleOpenEditGoalModal(primaryGoal)}
-                        className="flex-1 sm:flex-initial"
-                      >
-                        <Pencil className="h-3.5 w-3.5 shrink-0" />
-                        Editar Meta
-                      </Button>
-                    )}
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleOpenCreateGoalModal}
-                      className="flex-1 sm:flex-initial"
-                    >
-                      <Plus className="h-3.5 w-3.5 shrink-0" />
-                      Nova Meta
-                    </Button>
+                    {!primaryGoal && <p className="fm-muted mt-1">Defina quanto quer ter na carteira e até quando.</p>}
                   </div>
                 </div>
                 {primaryGoal ? (
@@ -117,6 +93,28 @@ export function OverviewTab() {
                     <RecentActivity />
                   </div>
                 )}
+                  <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
+                    {primaryGoal && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleOpenEditGoalModal(primaryGoal)}
+                        className="flex-1 sm:flex-initial"
+                      >
+                        <Pencil className="h-3.5 w-3.5 shrink-0" />
+                        Editar Meta
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleOpenCreateGoalModal}
+                      className="flex-1 sm:flex-initial"
+                    >
+                      <Plus className="h-3.5 w-3.5 shrink-0" />
+                      Nova Meta
+                    </Button>
+                  </div>
               </div>
               <MonthHighlightsCard />
             </div>

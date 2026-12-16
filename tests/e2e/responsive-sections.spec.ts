@@ -65,3 +65,38 @@ test('valores longos mantêm os centavos na mesma linha no celular', async ({ pa
   }));
   expect(lines).toEqual([1, 1]);
 });
+
+test('filtros recolhidos indicam a seleção e permitem limpar no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto('/?tela=transactions');
+  const toggle = page.getByRole('button', { name: /^Filtros/ });
+  const filters = page.locator('#extrato-filtros');
+  await expect(filters).toBeHidden();
+  await toggle.click();
+  await expect(filters).toBeVisible();
+  await filters.getByRole('combobox').first().click();
+  await page.getByRole('option', { name: 'Apenas Receitas' }).click();
+  await toggle.click();
+  await expect(filters).toBeHidden();
+  await expect(toggle).toContainText('1');
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(toggle).toHaveText('Filtros');
+  await page.setViewportSize({ width: 1200, height: 820 });
+  await expect(filters.getByRole('combobox').first()).toBeVisible();
+  await expect(filters.locator('select').first()).toHaveValue('ALL');
+});
+
+test('cancelar uma previsão descarta o rascunho e mantém o resumo', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/?tela=forecast');
+  await page.getByRole('button', { name: 'Gasto previsto', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Gasto', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.locator('#forecast-title').fill('Rascunho');
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('Saldo projetado', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Ganho previsto', exact: true }).click();
+  await expect(dialog.locator('#forecast-title')).toHaveValue('');
+  await expect(dialog.getByRole('button', { name: 'Ganho', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});

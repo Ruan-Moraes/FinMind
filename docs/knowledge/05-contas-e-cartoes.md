@@ -15,6 +15,7 @@ tags: ["conta", "carteira", "banco", "saldo", "cartao", "cartao de credito", "fa
 ## Contas Bancárias (`modal:ACCOUNT`)
 - Botão **Nova Conta** (`accounts.btn.createAccount`) abre o modal `openModalType: "ACCOUNT"`.
 - Campos: **Nome da Conta** (`modal.account.input.name`), **Tipo de Conta** (`modal.account.section.type`: `CHECKING`, `SAVINGS`, `CASH`), cor e **Saldo Inicial** (`modal.account.input.initialBalance`), confirmando em `modal.account.btn.submit`.
+- Use **Editar Saldo** no rodapé da conta para ajustar o saldo ou editar os dados da conta.
 - O saldo atual é calculado dinamicamente: `saldo inicial + receitas concluídas + transferências recebidas - despesas concluídas - transferências enviadas`.
 - Contas podem ser **arquivadas** (preservando histórico sem compor o saldo consolidado ativo) ou excluídas.
 

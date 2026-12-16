@@ -36,15 +36,16 @@ export function buildRichGuidePlaybook(args: GuidePlaybookArgs): AgentVisualStep
         id: 'fc-in',
         action: 'HIGHLIGHT',
         targetId: 'forecast.btn.addIncome',
-        caption: 'Destacando botão Vou Ganhar',
+        caption: 'Destacando o botão Ganho',
         tooltipTitle: 'Registrar Entradas Previstas',
         tooltipBody:
-          'Adicione valores futuros (ex: 13º, freelance ou reembolso) para simular o impacto no seu saldo e na Meta Fictícia.',
+          'Escolha Ganho ou Gasto, informe o valor e a data e salve para ver o impacto no saldo projetado.',
         tooltipPlacement: 'bottom',
         tone: 'emerald',
         persistCoachmark: true,
         pauseMs: 1600,
       },
+      { id: 'fc-targets-tab', action: 'SWITCH_TAB', tab: 'targets', targetId: 'nav.tab.targets', caption: 'Abrindo Metas por data' },
       {
         id: 'fc-target',
         action: 'HIGHLIGHT',

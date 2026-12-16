@@ -58,8 +58,8 @@ export const AGENT_TARGET_REGISTRY = {
   'goals.btn.createIncomeCategory': { label: 'Botão Nova Categoria de Ganho', tab: 'categories' },
 
   // Previsão de Valor
-  'forecast.btn.addIncome': { label: 'Botão Vou Ganhar', tab: 'forecast' },
-  'forecast.btn.addExpense': { label: 'Botão Provável Gasto', tab: 'forecast' },
+  'forecast.btn.addIncome': { label: 'Botão Ganho', tab: 'forecast' },
+  'forecast.btn.addExpense': { label: 'Botão Gasto', tab: 'forecast' },
   'forecast.btn.addTarget': { label: 'Botão Nova Meta de Saldo', tab: 'targets' },
 
   // Contas & Cartões

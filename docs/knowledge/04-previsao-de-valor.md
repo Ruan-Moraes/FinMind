@@ -10,11 +10,12 @@ tags: ["previsao", "previsao de valor", "vou ganhar", "provavel gasto", "meta de
 # Previsão de Valor e Metas de Saldo por Data
 
 ## Onde encontrar
+- Para cadastrar uma previsão, toque em **Ganho** ou **Gasto**, preencha a descrição, o valor e a data na janela e toque em **Salvar ganho** ou **Salvar gasto**. Em **Metas por data**, use **Nova meta** e confirme em **Salvar meta**. Cancelar descarta o rascunho.
 - Acesse Previsão (`nav.tab.forecast`) para entradas e saídas futuras. Para verificar uma meta, selecione Metas por data (`nav.tab.targets`).
 
 ## Funcionalidades e Operações
-- **Vou Ganhar (`INCOME`):** Botão `forecast.btn.addIncome` — registra uma entrada futura prevista (ex.: bônus, 13º, reembolso) com título, valor em BRL, data prevista e observação opcional.
-- **Provável Gasto (`EXPENSE`):** Botão `forecast.btn.addExpense` — registra uma despesa futura prevista (ex.: IPVA, viagem, compra planejada).
+- **Ganho (`INCOME`):** Botão `forecast.btn.addIncome` — registra uma entrada futura prevista (ex.: bônus, 13º, reembolso) com título, valor em BRL, data prevista e observação opcional.
+- **Gasto (`EXPENSE`):** Botão `forecast.btn.addExpense` — registra uma despesa futura prevista (ex.: IPVA, viagem, compra planejada).
 - **Metas de Saldo por Data (`BalanceTargetCheck`):** Botão `forecast.btn.addTarget` — define quanto o usuário deseja ter acumulado em uma data específica e calcula automaticamente se o saldo projetado (patrimônio atual + eventos futuros até a data) alcança o alvo ou quanto falta.
 
 ## Regras de Negócio e Validações

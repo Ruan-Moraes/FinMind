@@ -28,7 +28,7 @@ test.describe('E2E: Extrato — Busca, Filtros, Edição e Exclusão de Lançame
     await page.getByRole('button', { name: /Extrato & Comprovantes/i }).click();
 
     // 3. Buscar pela descrição criada
-    const searchInput = page.getByPlaceholder('Buscar descrição ou #tag...');
+    const searchInput = page.getByLabel('Buscar descrição ou tag');
     await searchInput.fill(originalDesc);
     await expect(page.locator('table')).toContainText(originalDesc, { timeout: 15000 });
 

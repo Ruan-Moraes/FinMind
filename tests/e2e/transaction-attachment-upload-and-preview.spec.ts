@@ -34,7 +34,7 @@ test.describe('E2E: Anexo de Comprovante (RF-16) & Modal de Pré-visualização'
 
     // 2. Localizar lançamento no Extrato & Comprovantes
     await page.getByRole('button', { name: /Extrato & Comprovantes/i }).click();
-    await page.getByPlaceholder('Buscar descrição ou #tag...').fill(txDesc);
+    await page.getByLabel('Buscar descrição ou tag').fill(txDesc);
 
     const row = page.locator('tbody tr', { hasText: txDesc }).first();
     await expect(row).toBeVisible({ timeout: 15000 });

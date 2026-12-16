@@ -2,7 +2,8 @@
 import { PageHeading } from '@/shared/ui/page-heading';
 import * as React from 'react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
-import { Target, Plus, Lock, Trash2, Pencil } from 'lucide-react';
+import { PlanningActions } from './planning-actions';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { formatCentsToBRL, formatPercent, MONTH_NAMES_PT } from '@/shared/lib/currency';
@@ -21,41 +22,13 @@ export function GoalsStaticTab() {
   }
   if (wb.activeTab === 'fixed') return (
     <div className="space-y-5">
-      <PageHeading title="Compromissos mensais" />
-            <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="space-y-5">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold flex items-center gap-2">
-                    <Lock className="h-5 w-5 text-slate-600 dark:text-zinc-300 shrink-0" />
-                    <span>Receitas e gastos fixos</span>
-                  </h2>
-                  <p className="fm-muted">
-                    Veja quanto sobra após os gastos fixos.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 w-full sm:w-auto sm:ml-auto">
-                  <Button
-                    data-agent-id="goals.btn.createIncomeRule"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateStaticRuleModal('INCOME')}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                    <span className="sm:hidden">Receita fixa</span><span className="hidden sm:inline">Novo Ganho Estático</span>
-                  </Button>
-                  <Button
-                    data-agent-id="goals.btn.createExpenseRule"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleOpenCreateStaticRuleModal('EXPENSE')}
-                    className="flex-1 sm:flex-initial"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                    <span className="sm:hidden">Gasto fixo</span><span className="hidden sm:inline">Novo Custo Estático</span>
-                  </Button>
-                </div>
-              </div>
+      <PageHeading title="Receitas e gastos fixos">
+        <PlanningActions
+          income={{ id: 'goals.btn.createIncomeRule', label: 'Receita fixa', name: 'Receita fixa · Novo Ganho Estático', onClick: () => handleOpenCreateStaticRuleModal('INCOME') }}
+          expense={{ id: 'goals.btn.createExpenseRule', label: 'Gasto fixo', name: 'Gasto fixo · Novo Custo Estático', onClick: () => handleOpenCreateStaticRuleModal('EXPENSE') }}
+        />
+      </PageHeading>
+      <div id="fixed-rules" data-agent-id="goals.section.staticRules" className="space-y-5">
               <div className="fm-metrics">
                 <div><span>Receitas fixas</span><strong className="text-emerald-700 dark:text-emerald-400">{formatCentsToBRL(staticBaseline.staticIncomeInCents, hideValues)}</strong></div>
                 <div><span>Gastos fixos</span><strong className="text-rose-700 dark:text-rose-400">{formatCentsToBRL(staticBaseline.staticExpenseInCents, hideValues)}</strong></div>
@@ -67,25 +40,13 @@ export function GoalsStaticTab() {
   );
   return (
     <div className="space-y-5">
-      <PageHeading title="Minhas metas" />
-            <div data-agent-id="goals.section.goals" className="space-y-4">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold flex items-center gap-2">
-                    <Target className="h-5 w-5 text-emerald-500 shrink-0" />
-                    <span>Metas de carteira</span>
-                  </h2>
-                  <p className="fm-muted">
-                    Acompanhe quanto falta para cada objetivo.
-                  </p>
-                </div>
-                <div className="flex items-center justify-end shrink-0 sm:ml-auto">
-                  <Button data-agent-id="goals.btn.create" variant="primary" size="md" onClick={handleOpenCreateGoalModal} className="w-full sm:w-auto">
-                    <Plus className="h-4 w-4" />
-                    Definir Meta de Carteira
-                  </Button>
-                </div>
-              </div>
+      <PageHeading title="Minhas metas">
+        <Button data-agent-id="goals.btn.create" aria-label="Nova meta · Definir Meta de Carteira" onClick={handleOpenCreateGoalModal}>
+          <Plus className="size-4" /> Nova meta
+        </Button>
+      </PageHeading>
+      <div data-agent-id="goals.section.goals" className="space-y-4">
+        {!portfolioGoals.length && <p className="fm-muted">Crie sua primeira meta para acompanhar quanto falta e quanto guardar por mês.</p>}
               <div className={portfolioGoals.length > 1 ? "grid items-start gap-4 lg:grid-cols-2" : "space-y-4"}>
                 {portfolioGoals.map((goal) => (
                   <article

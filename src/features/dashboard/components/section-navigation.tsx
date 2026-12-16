@@ -24,12 +24,12 @@ export function SectionNavigation() {
   const items = sectionsFor(activeTab);
   if (!items) return null;
   return (
-    <div role="navigation" aria-label="Nesta seção" className="flex flex-wrap justify-between sm:justify-start gap-x-1.5 sm:gap-x-6 border-b border-slate-200 dark:border-zinc-800">
+    <div role="navigation" aria-label="Nesta seção" className="flex sm:w-fit max-w-full rounded-2xl bg-slate-200/70 dark:bg-zinc-900 p-1">
       {items.map(([key, name]) => (
         <button key={key} type="button" aria-current={key === activeTab ? 'page' : undefined}
           data-agent-id={key === items[0][0] ? undefined : 'nav.tab.' + key}
           onClick={() => setActiveTab(key)}
-          className="min-h-11 text-center border-b-2 border-transparent text-xs min-[380px]:text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-indigo-600 aria-[current]:border-indigo-500 aria-[current]:text-indigo-700 dark:aria-[current]:text-indigo-300 aria-[current]:font-semibold">
+          className="min-h-11 sm:min-h-10 flex-auto sm:flex-none px-0.5 min-[360px]:px-2 sm:px-5 rounded-xl text-xs min-[380px]:text-sm font-medium text-slate-600 dark:text-zinc-300 hover:text-indigo-700 dark:hover:text-indigo-300 aria-[current]:bg-white dark:aria-[current]:bg-zinc-700 aria-[current]:text-indigo-700 dark:aria-[current]:text-indigo-200 aria-[current]:shadow-sm aria-[current]:font-semibold transition-colors">
           {name}
         </button>
       ))}

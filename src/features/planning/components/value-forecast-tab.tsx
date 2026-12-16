@@ -24,7 +24,7 @@ export function ValueForecastTab() {
 
   return (
     <div className="space-y-6">
-      <PageHeading title={wb.activeTab === 'targets' ? 'Saldo por data' : 'Previsão de saldo'} />
+      <PageHeading title={wb.activeTab === 'targets' ? 'Metas de saldo por data' : 'Previsão de saldo'} />
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
         <div className="fm-total fm-balance-pair p-4 sm:p-6">
           <div>

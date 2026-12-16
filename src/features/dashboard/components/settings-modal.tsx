@@ -60,7 +60,7 @@ export function SettingsModal() {
         footer={
           <div className="w-full flex flex-wrap items-center justify-between gap-2">
             {logout === 'error' && <p role="alert" className="basis-full text-sm text-rose-600 dark:text-rose-400">Não foi possível confirmar a saída. Verifique a conexão e tente novamente.</p>}
-            <Button variant="destructive" size="md" type="button" aria-label="Encerrar Sessão" onClick={signOut} isLoading={logout === 'pending'} disabled={isSubmitting} className="max-sm:flex-1">
+            <Button variant="ghost" size="md" type="button" aria-label="Encerrar Sessão" onClick={signOut} isLoading={logout === 'pending'} disabled={isSubmitting} className="max-sm:flex-1 !text-rose-700 dark:!text-rose-300">
               <LogOut className="h-4 w-4 shrink-0" />
               {logout === 'pending' ? 'Saindo…' : <><span className="sm:hidden">Sair</span><span className="hidden sm:inline">Encerrar Sessão</span></>}
             </Button>

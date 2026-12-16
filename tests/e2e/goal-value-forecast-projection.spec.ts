@@ -22,7 +22,7 @@ test.describe('E2E: Meta Fictícia com Base na Aba Previsão de Valor', () => {
     await page.locator('[data-agent-id="forecast.btn.addIncome"]').click();
     await page.locator('#forecast-title').fill(forecastTitle);
     await page.locator('#forecast-amount').fill('5000,00');
-    await page.getByRole('button', { name: 'Adicionar Ganho Previsto' }).click();
+    await page.getByRole('button', { name: 'Salvar ganho' }).click();
     await expect(page.getByText(forecastTitle)).toBeVisible({ timeout: 10000 });
 
     // 3. Voltar para Meta de Carteira e validar Com os lançamentos previstos e Cenário Consolidado

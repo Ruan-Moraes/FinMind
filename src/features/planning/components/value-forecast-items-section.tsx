@@ -2,8 +2,10 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDownCircle, ArrowUpCircle, CalendarClock, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownCircle, ArrowUpCircle, Trash2 } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
+import { PlanningActions } from './planning-actions';
+import { Modal } from '@/shared/ui/modal';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { Input } from '@/shared/ui/input';
@@ -36,6 +38,16 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
   const [error, setError] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
 
+  const [open, setOpen] = React.useState(false);
+  function resetForm() {
+    setOpen(false);
+    setError(null);
+    setTitle('');
+    setNotes('');
+    setAmountRaw('');
+    setExpectedDate(new Date().toISOString().slice(0, 10));
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -52,9 +64,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
       setError(res.error || 'Não foi possível salvar a previsão.');
       return;
     }
-    setTitle('');
-    setAmountRaw('');
-    setNotes('');
+    resetForm();
     router.refresh();
   };
 
@@ -77,146 +87,140 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
   };
 
   return (
-    <div className="fm-panel p-4 sm:p-6 space-y-5 min-w-0">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <CalendarClock className="h-5 w-5 text-emerald-500 shrink-0" />
-          <span>Previsões de Ganhos & Gastos</span>
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
-          Inclua valores que ainda não entraram no extrato.
-        </p>
+    <div className="space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Movimentações previstas</h2>
+        <PlanningActions
+          income={{ id: 'forecast.btn.addIncome', label: 'Ganho', name: 'Ganho previsto', onClick: () => { setType('INCOME'); setOpen(true); } }}
+          expense={{ id: 'forecast.btn.addExpense', label: 'Gasto', name: 'Gasto previsto', onClick: () => { setType('EXPENSE'); setOpen(true); } }}
+        />
       </div>
+      <Modal isOpen={open} onClose={() => { if (!isSaving) resetForm(); }} title="Nova previsão"
+        footer={<>
+          <Button variant="ghost" disabled={isSaving} onClick={resetForm}>Cancelar</Button>
+          <Button type="submit" form="forecast-form" isLoading={isSaving}>{type === 'INCOME' ? 'Salvar ganho' : 'Salvar gasto'}</Button>
+        </>}>
+        <form id="forecast-form" onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
+              Tipo de previsão
+            </span>
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              <button
+                type="button"
+                aria-pressed={type === 'INCOME'}
+                onClick={() => setType('INCOME')}
+                className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
+                  type === 'INCOME'
+                    ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500 shadow-sm'
+                    : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-emerald-300 dark:hover:border-emerald-800'
+                }`}
+              >
+                <ArrowUpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0" />
+                <span>Ganho</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={type === 'EXPENSE'}
+                onClick={() => setType('EXPENSE')}
+                className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
+                  type === 'EXPENSE'
+                    ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500 shadow-sm'
+                    : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-rose-300 dark:hover:border-rose-800'
+                }`}
+              >
+                <ArrowDownCircle className="h-4 w-4 sm:h-5 sm:w-5 text-rose-500 shrink-0" />
+                <span>Gasto</span>
+              </button>
+            </div>
+          </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-        <div className="space-y-1.5">
-          <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
-            Tipo de previsão
-          </span>
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <button
-              type="button"
-              data-agent-id="forecast.btn.addIncome"
-              onClick={() => setType('INCOME')}
-              className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
-                type === 'INCOME'
-                  ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500 shadow-sm'
-                  : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-emerald-300 dark:hover:border-emerald-800'
-              }`}
-            >
-              <ArrowUpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0" />
-              <span>Vou Ganhar</span>
-            </button>
-            <button
-              type="button"
-              data-agent-id="forecast.btn.addExpense"
-              onClick={() => setType('EXPENSE')}
-              className={`flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all touch-manipulation ${
-                type === 'EXPENSE'
-                  ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500 shadow-sm'
-                  : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-rose-300 dark:hover:border-rose-800'
-              }`}
-            >
-              <ArrowDownCircle className="h-4 w-4 sm:h-5 sm:w-5 text-rose-500 shrink-0" />
-              <span>Provável Gasto</span>
-            </button>
-          </div>
-        </div>
+          {error && (
+            <div role="alert" className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+              {error}
+            </div>
+          )}
 
-        {error && (
-          <div className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
-            {error}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label htmlFor="forecast-title" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+                Descrição
+              </label>
+              <Input
+                id="forecast-title"
+                placeholder={type === 'INCOME' ? 'Ex: Freela, 13º, Bônus' : 'Ex: IPVA, Viagem, Troca de pneu'}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="forecast-amount" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+                Valor previsto (R$)
+              </label>
+              <Input
+                id="forecast-amount"
+                inputMode="decimal"
+                placeholder="Ex: 1.200,00"
+                value={amountRaw}
+                onChange={(e) => setAmountRaw(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="forecast-date" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+                Data prevista
+              </label>
+              <Input
+                id="forecast-date"
+                type="date"
+                value={expectedDate}
+                onChange={(e) => setExpectedDate(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="forecast-notes" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
+                Observação (opcional)
+              </label>
+              <Input
+                id="forecast-notes"
+                placeholder="Detalhes opcionais"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
           </div>
-        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="space-y-1">
-            <label htmlFor="forecast-title" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
-              Descrição
-            </label>
-            <Input
-              id="forecast-title"
-              placeholder={type === 'INCOME' ? 'Ex: Freela, 13º, Bônus' : 'Ex: IPVA, Viagem, Troca de pneu'}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="forecast-amount" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
-              Valor previsto (R$)
-            </label>
-            <Input
-              id="forecast-amount"
-              inputMode="decimal"
-              placeholder="Ex: 1.200,00"
-              value={amountRaw}
-              onChange={(e) => setAmountRaw(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="forecast-date" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
-              Data prevista
-            </label>
-            <Input
-              id="forecast-date"
-              type="date"
-              value={expectedDate}
-              onChange={(e) => setExpectedDate(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="forecast-notes" className="text-xs font-medium text-slate-600 dark:text-zinc-300">
-              Observação (opcional)
-            </label>
-            <Input
-              id="forecast-notes"
-              placeholder="Detalhes opcionais"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end">
-          <Button type="submit" variant="primary" size="sm" isLoading={isSaving}>
-            <Plus className="h-4 w-4" />
-            <span>{type === 'INCOME' ? 'Adicionar Ganho Previsto' : 'Adicionar Gasto Previsto'}</span>
-          </Button>
-        </div>
-      </form>
+        </form>
+      </Modal>
 
       {items.length === 0 ? (
         <div className="fm-divider text-center text-xs text-slate-500 dark:text-zinc-400">
           Nenhuma previsão de ganho ou gasto cadastrada ainda.
         </div>
       ) : (
-        <div className="fm-divider divide-y divide-slate-200 dark:divide-zinc-800">
+        <div className="divide-y divide-slate-200 dark:divide-zinc-800">
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm tabular-nums"
+              className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm tabular-nums"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Badge variant={item.type === 'INCOME' ? 'income' : 'expense'}>
                   {item.type === 'INCOME' ? 'Ganho' : 'Gasto'}
                 </Badge>
                 <div className="min-w-0">
-                  <div className="font-medium text-slate-900 dark:text-zinc-100 truncate">
+                  <div className="font-medium text-slate-900 dark:text-zinc-100 [overflow-wrap:anywhere]">
                     {item.title}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-zinc-400">
+                  <div className="text-xs text-slate-500 dark:text-zinc-400 [overflow-wrap:anywhere]">
                     Previsto para {formatIsoDatePtBR(item.expectedDate)}
                     {item.notes ? ` • ${item.notes}` : ''}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center justify-between gap-3 w-full sm:w-auto min-w-0">
                 <strong
                   className={
                     item.type === 'INCOME'
@@ -231,7 +235,7 @@ export function ValueForecastItemsSection({ items, hideValues }: Props) {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRequestDelete(item)}
-                  className="h-8 w-8 text-slate-400 hover:text-rose-500"
+                  className="text-slate-600 dark:text-zinc-400 hover:text-rose-500"
                   title="Excluir previsão"
                 >
                   <Trash2 className="h-4 w-4" />
