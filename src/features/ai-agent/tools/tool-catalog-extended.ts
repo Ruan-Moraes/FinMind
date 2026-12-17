@@ -3,12 +3,12 @@ import type { ProviderToolDeclaration } from '@/features/ai-agent/services/agent
 
 const month = z.coerce.number().int().min(1).max(12);
 const year = z.coerce.number().int().min(2000).max(2100);
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const isoDate = z.iso.date();
 
 /* ───────────── Leituras ───────────── */
 export const queryBudgetsToolSchema = z.object({ month: month.optional(), year: year.optional() });
 export const queryStaticRulesToolSchema = z.object({ month: month.optional(), year: year.optional() });
-export const queryInvoicesToolSchema = z.object({ cardName: z.string().optional(), onlyUnpaid: z.boolean().default(false) });
+export const queryInvoicesToolSchema = z.object({month:month.optional(),year:year.optional(), cardName: z.string().optional(), onlyUnpaid: z.boolean().default(false) });
 export const queryCategoriesToolSchema = z.object({ type: z.enum(['ALL', 'INCOME', 'EXPENSE']).default('ALL') });
 export const queryHealthReportsToolSchema = z.object({ limit: z.coerce.number().int().min(1).max(10).default(3) });
 
@@ -31,7 +31,7 @@ const transactionMatchShape = {
   matchDate: isoDate.optional(),
   matchAmountBRL: z.coerce.number().positive().optional(),
 };
-export const updateTransactionToolSchema = z.object({
+export const updateTransactionToolSchema = z.strictObject({
   ...transactionMatchShape,
   description: z.string().trim().min(1).optional(),
   amountBRL: z.coerce.number().positive().optional(),
@@ -85,7 +85,8 @@ export const upsertCreditCardToolSchema = z.object({
   dueDay: z.coerce.number().int().min(1).max(31).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
 });
-export const payInvoiceToolSchema = z.object({
+export const payInvoiceToolSchema = z.strictObject({
+  amountBRL:z.number().positive().multipleOf(0.01).optional(),
   cardName: z.string().trim().min(1),
   month,
   year,
@@ -120,10 +121,10 @@ export const EXTENDED_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
   },
   {
     name: 'query_credit_card_invoices',
-    description: 'Lista faturas de cartão (mês/ano, status OPEN/CLOSED/PAID, valor, vencimento) e limite usado por cartão.',
+    description: 'Lista faturas de cartão (mês/ano, status OPEN/CLOSED/PAID, valor, vencimento) com IDs de pagamentos e parcelas. Últimas 12 por cartão. Informe mês e ano para períodos antigos.',
     parameters: {
       type: 'object',
-      properties: { cardName: { type: 'string' }, onlyUnpaid: { type: 'boolean', description: 'true para somente faturas não pagas.' } },
+      properties: { month:{type:'integer'},year:{type:'integer'},cardName: { type: 'string' }, onlyUnpaid: { type: 'boolean', description: 'true para somente faturas não pagas.' } },
     },
   },
   {
@@ -245,10 +246,10 @@ export const EXTENDED_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
   },
   {
     name: 'pay_credit_card_invoice',
-    description: 'Paga a fatura de um cartão (mês/ano) debitando de uma conta. Gera um lançamento de pagamento e marca a fatura como PAID. Exige confirmação.',
+    description: 'Paga a fatura de um cartão (mês/ano) debitando de uma conta. Para parcial informe amountBRL. Omitir somente para quitar o saldo integral. Exige confirmação.',
     parameters: {
       type: 'object',
-      properties: { cardName: { type: 'string' }, month: { type: 'integer' }, year: { type: 'integer' }, accountName: { type: 'string' } },
+      properties: { amountBRL:{type:'number'},cardName: { type: 'string' }, month: { type: 'integer' }, year: { type: 'integer' }, accountName: { type: 'string' } },
       required: ['cardName', 'month', 'year', 'accountName'],
     },
   },

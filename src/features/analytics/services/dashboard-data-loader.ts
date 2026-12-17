@@ -16,6 +16,7 @@ import { parseMonthlyOverrides, parseSkippedMonths } from '@/features/planning/d
 import { type ensurePersonalUserInitialized } from '@/features/auth';
 import { buildAuthoritativeGlobalAiState } from '@/features/ai-copilot/services/ai-provider-state-service';
 export async function loadSerializedDashboardData(params: {
+  readOnly?: boolean;
   user: Awaited<ReturnType<typeof ensurePersonalUserInitialized>>;
   resolvedParams: {
     month?: string;
@@ -155,7 +156,7 @@ export async function loadSerializedDashboardData(params: {
         },
       }),
     ]);
-  await closeTargets(user.id, rawBalanceTargets, accounts);
+  if (!params.readOnly) await closeTargets(user.id, rawBalanceTargets, accounts);
   const holidays = rawHolidays.map((h) => ({
     id: h.id,
     date: h.date,

@@ -120,7 +120,7 @@ export async function runAgentPlanningTurn(params: {
   }
 
   const [systemKb, historyMessages, analyticsCtx, activeAi] = await Promise.all([
-    retrieveSystemKnowledge({ query: cleanMsg, activeTab: uiState.activeTab, topK: 5 }),
+    retrieveSystemKnowledge({ query: cleanMsg, activeTab: uiState.activeTab, topK: 5 }).catch(() => ({ chunks: [] })),
     loadRecentSessionHistory(sessionId, userId),
     loadAnalyticsExecutionContext(userId, uiState.selectedMonth, uiState.selectedYear),
     resolveActiveUserAiSelection(userId),
@@ -145,7 +145,7 @@ export async function runAgentPlanningTurn(params: {
         systemInstruction, historyMessages, cleanMsg, analyticsCtx,
       });
 
-      return composeAgentTurnFromTools({
+      return composeAgentTurnFromTools({ userMessage: cleanMsg,
         userId, sessionId, runId,
         actionTools: loopResult.actionTools,
         contentBlocks: loopResult.contentBlocks,
@@ -180,7 +180,7 @@ export async function runAgentPlanningTurn(params: {
 
   const deterministicTools = detectDeterministicToolCalls(cleanMsg, uiState);
   if (deterministicTools.length > 0) {
-    return composeAgentTurnFromTools({
+    return composeAgentTurnFromTools({ userMessage: cleanMsg,
       userId, sessionId, runId, actionTools: deterministicTools, contentBlocks: [],
       interactionMode, llmNarrative: '', executionMode: 'DETERMINISTIC_AGENT_LOCAL',
       providerLabel: 'FINMIND_AGENT_LOCAL', modelLabel: 'Motor Determinístico Local',

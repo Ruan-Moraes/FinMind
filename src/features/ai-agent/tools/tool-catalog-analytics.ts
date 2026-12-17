@@ -16,6 +16,9 @@ export const queryExpensesToolSchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
   type: z.enum(['ALL', 'INCOME', 'EXPENSE', 'TRANSFER']).default('EXPENSE'),
   nature: z.enum(['ALL', 'STATIC', 'VARIABLE']).default('ALL'),
+  status:z.enum(['COMPLETED','PENDING']).default('COMPLETED'),
+  groupBy:z.enum(['DAY','CATEGORY','ACCOUNT','TYPE','NATURE']).default('CATEGORY'),
+  offset:z.coerce.number().int().nonnegative().default(0),
   categoryName: z.string().optional(),
   searchQuery: z.string().optional(),
   limit: z.coerce
@@ -90,6 +93,9 @@ export const ANALYTICS_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
     },
   },
   {
+    name:'query_cash_calendar',description:'Projeção diária em centavos para 90 dias a partir de hoje, primeiro saldo negativo e menor saldo.',parameters:{type:'object',properties:{}}
+  },
+  {
     name: 'query_expenses_and_transactions',
     description:
       'Consulta lançamentos reais e distribuição por categoria do período solicitado, com filtros opcionais de tipo, natureza (STATIC/VARIABLE), categoria e texto.',
@@ -100,6 +106,9 @@ export const ANALYTICS_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
         year: { type: 'integer' },
         type: { type: 'string', enum: ['ALL', 'INCOME', 'EXPENSE', 'TRANSFER'] },
         nature: { type: 'string', enum: ['ALL', 'STATIC', 'VARIABLE'] },
+        status:{type:'string',enum:['COMPLETED','PENDING'],description:'Padrão COMPLETED. Consulte pendentes separadamente.'},
+        groupBy:{type:'string',enum:['DAY','CATEGORY','ACCOUNT','TYPE','NATURE'],description:'Totais do conjunto filtrado inteiro, antes da paginação. Use TYPE para separar entradas, saídas e transferências.'},
+        offset:{type:'integer'},
         categoryName: { type: 'string' },
         searchQuery: { type: 'string' },
         limit: { type: 'integer' },
@@ -207,6 +216,7 @@ export const READ_ANALYTICS_TOOL_NAMES = new Set([
   'query_health_reports',
   'query_financial_overview',
   'query_portfolio_goals',
+  'query_cash_calendar',
   'query_expenses_and_transactions',
   'compare_financial_periods',
   'query_forecasts_and_simulations',

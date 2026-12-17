@@ -17,6 +17,7 @@ export interface IntentValidationInput {
 
 export interface IntentValidationResult {
   aligned: boolean;
+  missingEvidence?: boolean;
   reason?: string;
   correctionPrompt?: string;
 }
@@ -40,18 +41,41 @@ export function validateAgentTurnOutcome(input: IntentValidationInput): IntentVa
     !input.mutationPrepared;
 
   const asksForChartOrTable =
-    /\b(grafic[oa][s]?|pizza|rosca|donut|em barras?|em linhas?|linha do tempo|tabela[s]?|chart|diagrama)\b/.test(q);
+    /\b(grafic[oa][s]?|em pizza|em rosca|em donut|em barras?|em linhas?|linha do tempo|tabela[s]?|chart|diagrama)\b/.test(
+      q,
+    );
   const asksForReportOrAnalysis =
     /\b(analis[a-z]*|compar[a-z]*|relatori[oa][s]?|diagnostic[oa][s]?|evoluc[a-z]*|proje[ct][a-z]*|simula[a-z]*|balanco|resumo financeiro)\b/.test(
-      q
+      q,
     );
-  const asksForPieSpecifically = /\b(pizza|setor[es]*|pie)\b/.test(q);
+  const asksForPieSpecifically = asksForChartOrTable && /\b(pizza|setor[es]*|pie)\b/.test(q);
   const asksToTeach =
     /\b(ensine|ensina|como\s+(faco|faz|fazer|configur[a-z]*|cadastr[a-z]*|cri[a-z]*)|passo\s+a\s+passo|tutorial)\b/.test(
-      q
+      q,
     );
   const asksToConfigureAlso =
     /\b(configure[- ]?[ao]?|crie|cadastre|altere|atualize|faca\s+para\s+mim|aplique)\b/.test(q);
+
+  const asksForNumbers =
+    /\b(quanto (gastei|ganhei|tenho|devo|sobrou)|qual (e )?(o )?(meu )?saldo|primeiro dia (de saldo )?negativo)\b/.test(
+      q,
+    );
+  if (
+    (asksForReportOrAnalysis || asksForNumbers || asksForChartOrTable) &&
+    !asksToTeach &&
+    !onlyNavigated &&
+    !input.readToolsExecuted.length &&
+    !input.mutationPrepared &&
+    (!input.narrative.includes('?') || /R\$\s*\d/i.test(input.narrative))
+  ) {
+    return {
+      aligned: false,
+      missingEvidence: true,
+      reason: 'Análise sem evidência financeira.',
+      correctionPrompt:
+        'Consulte os dados financeiros reais antes de concluir a análise. Se faltarem dados peça esclarecimento.',
+    };
+  }
 
   // 1. Erro clássico: usuário pediu gráfico/tabela/relatório/análise mas o agente só navegou
   if ((asksForChartOrTable || asksForReportOrAnalysis) && onlyNavigated) {
@@ -66,7 +90,7 @@ export function validateAgentTurnOutcome(input: IntentValidationInput): IntentVa
   // 2. Pediu gráfico/tabela explicitamente e não gerou nenhum bloco visual (nem explicou falta de dados)
   if (asksForChartOrTable && input.contentBlocks.length === 0) {
     const explainsEmptyData = /(nao ha|nenhum[a]?|sem dados|vazi[oa]|nao encontrei|nao possui)/.test(
-      norm(input.narrative)
+      norm(input.narrative),
     );
     if (!explainsEmptyData) {
       return {

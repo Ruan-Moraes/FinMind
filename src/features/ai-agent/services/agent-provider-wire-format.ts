@@ -122,7 +122,7 @@ export function buildOpenAiResponsesToolBody(params: {
     model: upstreamModel,
     instructions: systemInstruction,
     input,
-    tools: tools.map((t) => ({ type: 'function', name: t.name, description: t.description, parameters: t.parameters })),
+    tools: tools.map((t) => ({ type: 'function', name: t.name, description: t.description, strict: false, parameters: t.parameters })),
     tool_choice: 'auto',
   };
 }
@@ -163,7 +163,7 @@ export function buildToolRequestBody(params: {
       messages: buildOpenAiMessages(isModern, systemInstruction, messages),
       tools: tools.map((t) => ({
         type: 'function',
-        function: { name: t.name, description: t.description, parameters: t.parameters },
+        function: { name: t.name, description: t.description, strict: false, parameters: t.parameters },
       })),
       tool_choice: 'auto',
     };

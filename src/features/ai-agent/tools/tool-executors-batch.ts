@@ -1,3 +1,4 @@
+import {toolError} from '../services/agent-input-guard';
 import type { AgentToolExecutor } from '@/features/ai-agent/tools/tool-executor-types';
 
 export interface BatchMutationItemParam {
@@ -68,7 +69,7 @@ export function createBatchMutationsExecutor(
             toolName: item.toolName,
             title: item.title,
             ok: false,
-            summary: err instanceof Error ? err.message : 'Falha na etapa do lote.',
+            summary: toolError(err),
             beforeState: item.beforeState,
             afterState: null,
           });

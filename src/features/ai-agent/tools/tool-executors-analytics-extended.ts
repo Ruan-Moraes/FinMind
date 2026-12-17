@@ -39,7 +39,8 @@ export async function executeForecastsTool(
     isProjectionDisclaimer: 'Projeções condicionadas ao ritmo atual e eventos cadastrados, sem garantia.',
     currentNetWorthInCents: netWorthInCents,
     monthlyStaticFreeIncomeInCents: staticBaseline.freeDiscretionaryIncomeInCents,
-    forecastItems: items.filter(i=>i.amountInCents>0).map((i) => ({
+    forecastItems: items.map((i) => ({
+      id:i.id,cancelled:i.cancelled,realizedInCents:i.realized,
       title: i.title,
       type: i.type,
       amountInCents: i.amountInCents,

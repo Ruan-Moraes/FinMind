@@ -34,14 +34,14 @@ export const updateUserPreferencesExecutor: AgentToolExecutor = {
       summary: `Aplicar ${afterPreview.map((p) => `${p.label}: ${p.value}`).join(' • ')}.`,
       beforePreview,
       afterPreview,
-      beforeState: {
+      beforeState: Object.fromEntries(Object.keys(parsed).map(key=>[key,({
         theme: current?.theme ?? 'DARK',
         density: current?.density ?? 'COMFORTABLE',
         hideValuesByDefault: current?.hideValuesByDefault ?? false,
         fiscalMonthStartDay: current?.fiscalMonthStartDay ?? 1,
         holidayState: current?.holidayState ?? null,
         holidayCity: current?.holidayCity ?? null,
-      },
+      })[key as keyof typeof parsed]])),
       normalizedParams: parsed,
       postConfirmVisualSteps: [
         { id: 's1', action: 'OPEN_MODAL', modalType: 'SETTINGS', targetId: 'header.btn.settings', caption: 'Abrindo Configurações & Preferências' },
@@ -126,14 +126,7 @@ export const updateUserPreferencesExecutor: AgentToolExecutor = {
     if (!prev) return { ok: false, summary: 'Estado anterior indisponível.' };
     await prisma.userSettings.updateMany({
       where: { userId },
-      data: {
-        theme: prev.theme || 'DARK',
-        density: prev.density || 'COMFORTABLE',
-        hideValuesByDefault: Boolean(prev.hideValuesByDefault),
-        fiscalMonthStartDay: prev.fiscalMonthStartDay ?? 1,
-        holidayState: prev.holidayState ?? null,
-        holidayCity: prev.holidayCity ?? null,
-      },
+      data: {theme:prev.theme,density:prev.density,hideValuesByDefault:prev.hideValuesByDefault,fiscalMonthStartDay:prev.fiscalMonthStartDay,holidayState:prev.holidayState,holidayCity:prev.holidayCity},
     });
     return { ok: true, summary: 'Configurações anteriores restauradas com sucesso.' };
   },

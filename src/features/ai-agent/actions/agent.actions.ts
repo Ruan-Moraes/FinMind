@@ -1,5 +1,6 @@
 'use server';
 
+import {toolError} from '../services/agent-input-guard';
 import type { BatchItemResult, BatchMutationItemParam } from '../tools/tool-executors-batch';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/shared/lib/prisma';
@@ -174,7 +175,7 @@ export async function confirmAndExecuteAgentAction(
         reversible: Boolean(executor.rollback),
       };
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao executar operação confirmada.';
+      const message = toolError(err);
       await updateAuditLogStatus(user.id, log.id, {
         status: 'FAILED',
         errorMessage: message,
@@ -185,7 +186,7 @@ export async function confirmAndExecuteAgentAction(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Erro ao confirmar operação do agente.',
+      error: toolError(err),
     };
   }
 }
@@ -237,7 +238,7 @@ export async function rollbackAgentExecutionAction(
     try {
       res = await executor.rollback(user.id, beforeState, afterState);
     } catch (err) {
-      res = { ok: false, summary: err instanceof Error ? err.message : 'Falha ao desfazer a operação.' };
+      res = { ok: false, summary: toolError(err) };
     }
 
     await prisma.agentActionAuditLog.updateMany({
@@ -257,7 +258,7 @@ export async function rollbackAgentExecutionAction(
   } catch (err) {
     return {
       ok: false,
-      summary: err instanceof Error ? err.message : 'Falha ao desfazer a operação.',
+      summary: toolError(err),
     };
   }
 }

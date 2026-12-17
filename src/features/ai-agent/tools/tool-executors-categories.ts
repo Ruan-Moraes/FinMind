@@ -45,12 +45,18 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
   async preparePreview(userId, rawArgs) {
     const parsed = upsertCategoryToolSchema.parse(rawArgs);
     const categories = await prisma.category.findMany({ where: { userId } });
-    const existing = categories.find((c) => sameName(c.name, parsed.name) && c.type === parsed.type) || null;
+    const matches = categories.filter(c => sameName(c.name, parsed.name) && c.type === parsed.type);
+    if (matches.length > 1) throw Error('Há categorias com o mesmo nome e tipo. Diferencie os nomes antes de editar.');
+    const existing = matches[0] ?? null;
+    const parents=categories.filter(c=>parsed.parentName&&sameName(c.name,parsed.parentName)&&c.type===parsed.type&&!c.parentId);
+    if(parsed.parentName&&(parents.length!==1||parents[0].id===existing?.id||categories.some(c=>existing&&c.parentId===existing.id))) throw Error('Selecione uma categoria principal única do mesmo tipo, sem criar ciclos ou um terceiro nível.');
+    const parentId=parents[0]?.id??existing?.parentId??null;
+    const nature=parsed.defaultNature??existing?.defaultNature??'VARIABLE';
     const resolvedIcon = pickCategoryIcon(parsed.icon || existing?.icon, parsed.name);
     const resolvedColor =
       parsed.color || existing?.color || (parsed.type === 'INCOME' ? DEFAULT_INCOME_COLOR : DEFAULT_EXPENSE_COLOR);
     const typeLabel = parsed.type === 'INCOME' ? 'Receita (Ganho)' : 'Despesa (Gasto)';
-    const natureLabel = parsed.defaultNature === 'STATIC' ? 'Fixo / Estático' : 'Variável';
+    const natureLabel = nature === 'STATIC' ? 'Fixo / Estático' : 'Variável';
 
     return {
       title: existing ? `Atualizar Categoria: ${existing.name}` : `Nova Categoria: ${parsed.name}`,
@@ -66,6 +72,7 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
       afterPreview: [
         { label: 'Nome', value: parsed.name },
         { label: 'Tipo', value: typeLabel },
+        ...(parents[0]?[{label:'Categoria principal',value:parents[0].name}]:[]),
         { label: 'Natureza padrão', value: natureLabel },
       ],
       beforeState: existing
@@ -73,16 +80,17 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
             id: existing.id,
             name: existing.name,
             type: existing.type,
-            defaultNature: existing.defaultNature,
+            parentId:existing.parentId,defaultNature: existing.defaultNature,
             color: existing.color,
             icon: existing.icon,
           }
         : null,
       normalizedParams: {
         existingId: existing?.id || null,
+        expected: existing ? JSON.stringify(existing) : null,
         name: parsed.name,
         type: parsed.type,
-        defaultNature: parsed.defaultNature,
+        parentId,defaultNature: nature,
         color: resolvedColor,
         icon: resolvedIcon,
       },
@@ -107,17 +115,20 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
       categories.find((c) => sameName(c.name, name) && c.type === type) ||
       null;
 
+    if (p.expected && JSON.stringify(existing)!==p.expected) return {ok:false,verified:false,summary:'A categoria mudou. Solicite nova prévia.'};
+    const parentId=typeof p.parentId==='string'?p.parentId:'parentId' in p?null:existing?.parentId??null;
+    if((existing?.id??null)!==(p.existingId??null)||(parentId&&(!categories.some(c=>c.id===parentId&&!c.parentId&&c.type===type&&c.id!==existing?.id)||categories.some(c=>existing&&c.parentId===existing.id)))) return {ok:false,verified:false,summary:'Categorias alteradas. Solicite nova prévia.'};
     const saved = existing
       ? await prisma.category.update({
           where: { id: existing.id },
-          data: { name, type, defaultNature, color, icon },
+          data: { name, type, defaultNature, color, icon,parentId },
         })
       : await prisma.category.create({
-          data: { userId, name, type, defaultNature, color, icon },
+          data: { userId, name, type, defaultNature, color, icon,parentId },
         });
 
     const verified = await prisma.category.findFirst({ where: { id: saved.id, userId } });
-    if (!verified) {
+    if (!verified || verified.parentId!==parentId) {
       return { ok: false, verified: false, summary: 'Categoria não localizada após gravação.', error: 'Falha de verificação.' };
     }
     return {
@@ -133,6 +144,7 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
     const after = afterState as { id?: string; wasCreated?: boolean } | null;
     if (!after?.id) return { ok: false, summary: 'ID da categoria não encontrado para rollback.' };
     if (after.wasCreated) {
+      if(await prisma.category.count({where:{userId,parentId:after.id}}))return {ok:false,summary:'Desvincule as subcategorias antes de desfazer.'};
       await prisma.category.deleteMany({ where: { id: after.id, userId } });
       return { ok: true, summary: 'Categoria recém-criada removida com sucesso.' };
     }
@@ -140,14 +152,14 @@ export const upsertCategoryExecutor: AgentToolExecutor = {
       id: string;
       name: string;
       type: string;
-      defaultNature: string;
+      parentId?:string|null;defaultNature: string;
       color: string;
       icon: string;
     } | null;
     if (!prev?.id) return { ok: false, summary: 'Estado anterior da categoria indisponível.' };
     await prisma.category.updateMany({
       where: { id: prev.id, userId },
-      data: { name: prev.name, type: prev.type, defaultNature: prev.defaultNature, color: prev.color, icon: prev.icon },
+      data: { parentId:prev.parentId,name: prev.name, type: prev.type, defaultNature: prev.defaultNature, color: prev.color, icon: prev.icon },
     });
     return { ok: true, summary: `Categoria "${prev.name}" restaurada ao estado anterior.` };
   },
@@ -159,10 +171,13 @@ export const categorizeTransactionsExecutor: AgentToolExecutor = {
     if (!parsed.descriptionContains && !parsed.transactionIds?.length && !(parsed.month && parsed.year)) {
       throw new Error('Diga quais lançamentos classificar: um trecho da descrição, os IDs ou o mês/ano.');
     }
+    if(Boolean(parsed.month)!==Boolean(parsed.year)) throw Error('Informe mês e ano juntos ou omita ambos.');
     const dateRange = await buildFiscalMonthRange(userId, parsed.month, parsed.year);
     const categories = await prisma.category.findMany({ where: { userId } });
     const sameNameCats = categories.filter((c) => sameName(c.name, parsed.categoryName));
-    const existingCat = sameNameCats.find((c) => c.type === parsed.categoryType) || sameNameCats[0] || null;
+    const possible=sameNameCats.filter(c=>c.type===parsed.categoryType);
+    if(possible.length>1||(!possible.length&&sameNameCats.length))throw Error('Confira o nome e o tipo da categoria. Não encontrei uma opção única compatível.');
+    const existingCat = possible[0] ?? null;
     const categoryType = (existingCat?.type ?? parsed.categoryType) as 'INCOME' | 'EXPENSE';
 
     // Filtro no banco (e não em amostra): o tipo do lançamento precisa casar com o da categoria.
@@ -184,6 +199,11 @@ export const categorizeTransactionsExecutor: AgentToolExecutor = {
       : candidates
     ).filter((t) => !existingCat || t.categoryId !== existingCat.id);
 
+    if(parsed.transactionIds?.length && matched.length!==new Set(parsed.transactionIds).size){
+      const unchanged=existingCat?await prisma.transaction.count({where:{userId,id:{in:parsed.transactionIds},categoryId:existingCat.id}}):0;
+      if(unchanged===new Set(parsed.transactionIds).size)throw Error('Todos os lançamentos selecionados já estão nessa categoria.');
+      throw Error('Alguns IDs não correspondem aos filtros ou já estão classificados. Confira cada lançamento antes de continuar.');
+    }
     if (matched.length === 0) {
       const typeLabel = categoryType === 'INCOME' ? 'receitas' : 'despesas';
       throw new Error(`Nenhum lançamento (${typeLabel}${parsed.onlyUncategorized ? ' sem categoria' : ''}) encontrado para classificar como "${parsed.categoryName}".`);
@@ -208,6 +228,7 @@ export const categorizeTransactionsExecutor: AgentToolExecutor = {
         categoryType,
         categoryId: existingCat?.id ?? null,
         transactionIds: matched.map((m) => m.id),
+        expectedCategories: Object.fromEntries(matched.map(m=>[m.id,m.categoryId])),
         rememberForFuture: parsed.rememberForFuture,
       },
       postConfirmVisualSteps: [
@@ -226,6 +247,13 @@ export const categorizeTransactionsExecutor: AgentToolExecutor = {
     }
 
     const categories = await prisma.category.findMany({ where: { userId } });
+    if(p.expectedCategories){
+      const expected=p.expectedCategories as Record<string,string|null>;
+      const current=await prisma.transaction.findMany({where:{userId,id:{in:txIds},type:categoryType},select:{id:true,categoryId:true}});
+      if(current.length!==txIds.length||current.some(t=>t.categoryId!==expected[t.id])||
+        (p.categoryId&&!categories.some(c=>c.id===p.categoryId&&c.type===categoryType&&sameName(c.name,categoryName))))
+        return {ok:false,verified:false,summary:'A classificação mudou. Solicite uma nova prévia.'};
+    }
     let cat =
       (typeof p.categoryId === 'string' ? categories.find((c) => c.id === p.categoryId) : undefined) ||
       categories.find((c) => sameName(c.name, categoryName) && c.type === categoryType) ||

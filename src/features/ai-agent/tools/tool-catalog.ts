@@ -35,7 +35,8 @@ export const upsertGoalToolSchema = z.object({
 });
 export const deleteGoalToolSchema = z.object({ goalId: z.string().optional(), matchTitle: z.string().min(1) });
 /** Na edição (matchDescription), campos omitidos mantêm o valor atual da regra; na criação, valem os padrões. */
-export const upsertStaticRuleToolSchema = z.object({
+export const upsertStaticRuleToolSchema = z.strictObject({
+  frequency:z.enum(['MONTHLY','WEEKLY','BIWEEKLY','YEARLY']).optional(),anchorDate:z.iso.date().optional(),
   description: z.string().trim().min(1).optional(), type: z.enum(['INCOME', 'EXPENSE']).optional(),
   amountBRL: z.coerce.number().positive().optional(),
   dayOfMonth: z.coerce.number().int().min(1).max(31).optional(),
@@ -179,10 +180,12 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
   {
     name: 'upsert_static_rule',
     description:
-      'Cria um Custo/Ganho Estático mensal (Dia Fixo 1-31 ou Dia Útil 1-23; description, type e amountBRL obrigatórios) OU edita uma regra existente informando matchDescription (parte da descrição atual). Na edição, envie SÓ os campos que mudam: os omitidos (dia, tipo de dia, conta, cartão, categoria) são mantidos. Custo fixo pago no cartão: informe cardName; para desvincular o cartão, removeCard=true. Sem matchDescription, sempre cria uma regra nova.',
+      'Cria um Custo/Ganho Estático mensal, semanal, quinzenal ou anual (Dia Fixo 1-31 ou Dia Útil 1-23; description, type e amountBRL obrigatórios) OU edita uma regra existente informando matchDescription (parte da descrição atual). Na edição, envie SÓ os campos que mudam: os omitidos (dia, tipo de dia, conta, cartão, categoria) são mantidos. Custo fixo pago no cartão: informe cardName; para desvincular o cartão, removeCard=true. Sem matchDescription, sempre cria uma regra nova.',
     parameters: {
       type: 'object',
       properties: {
+        frequency:{type:'string',enum:['MONTHLY','WEEKLY','BIWEEKLY','YEARLY']},
+        anchorDate:{type:'string',description:'Data inicial YYYY-MM-DD obrigatória para novas regras não mensais. Omita dia e tipo de dia neste caso.'},
         matchDescription: { type: 'string', description: 'Parte da descrição da regra existente a editar. Omita para criar nova.' },
         categoryName: { type: 'string' },
         accountName: { type: 'string' },
@@ -253,6 +256,10 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
 ];
 
 export const AGENT_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
+ {name:'change_forecast',description:'Vincule ou desvincule um lançamento por vez, inclusive realização parcial. Cancele ou reabra uma previsão. Consulte os IDs antes.',parameters:{type:'object',properties:{forecastId:{type:'string'},mode:{type:'string',enum:['link','unlink','cancel','reopen']},transactionId:{type:'string'}},required:['forecastId','mode']}},
+ {name:'set_account_archive',description:'Arquive ou reative uma conta por ID da visão geral. Não exclui. Para conta padrão, primeiro troque o padrão.',parameters:{type:'object',properties:{accountId:{type:'string'},archived:{type:'boolean'}},required:['accountId','archived']}},
+ {name:'adjust_invoice',description:'Ajustar fatura existente. credit ou charge requer amountBRL. reverse estorna pagamento e advance antecipa parcela futura, exigem transactionId obtido na consulta de faturas.',parameters:{type:'object',properties:{invoiceId:{type:'string'},mode:{type:'string',enum:['credit','charge','reverse','advance']},amountBRL:{type:'number'},transactionId:{type:'string'}},required:['invoiceId','mode']}},
+
   ...ANALYTICS_TOOL_DECLARATIONS,
   ...UI_AND_MUTATION_TOOL_DECLARATIONS,
   ...CATEGORY_AND_CLASSIFICATION_TOOL_DECLARATIONS,

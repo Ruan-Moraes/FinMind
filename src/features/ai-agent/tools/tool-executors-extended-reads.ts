@@ -68,7 +68,7 @@ export async function executeExtendedReadTool(
       period: `${MONTH_NAMES_PT[month - 1]}/${year}`,
       monthKey: formatMonthKey(year, month),
       rules: rules.map((r) => ({
-        description: r.description,
+        id:r.id,frequency:r.frequency,anchorDate:r.anchorDate,description: r.description,
         type: r.type,
         baseAmountInCents: r.amountInCents,
         effectiveAmountInCents: getRuleEffectiveAmountForMonth(r, year, month),
@@ -86,8 +86,9 @@ export async function executeExtendedReadTool(
     const args = queryInvoicesToolSchema.parse(rawArgs);
     const cards = await prisma.creditCard.findMany({
       where: { userId, ...(args.cardName ? { name: { contains: args.cardName } } : {}) },
-      include: { invoices: { include: { transactions: { select: { amountInCents: true } } }, orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 12 } },
+      include: { invoices: { where:{month:args.month,year:args.year,status:args.onlyUnpaid?{not:'PAID'}:undefined},include: { transactions: { select: { amountInCents: true,id:true,installmentGroupId:true,description:true } } }, orderBy: [{ year: 'desc' }, { month: 'desc' }], take: 12 } },
     });
+    const payments=await prisma.transaction.findMany({where:{userId,paymentInvoiceId:{in:cards.flatMap(c=>c.invoices.map(i=>i.id))},status:'COMPLETED',importBatchId:null},select:{id:true,paymentInvoiceId:true,amountInCents:true,date:true}});
     return {
       cards: cards.map((c) => ({
         name: c.name,
@@ -96,6 +97,7 @@ export async function executeExtendedReadTool(
         dueDay: c.dueDay,
         invoices: c.invoices
           .map((i) => ({
+            id:i.id,payments:payments.filter(p=>p.paymentInvoiceId===i.id),installments:i.transactions.filter(t=>t.installmentGroupId),
             month: i.month,
             year: i.year,
             status:i.status==='PAID'?'PAID':invoicePeriod(i.year,i.month,c.closingDay,c.dueDay).status,
@@ -115,7 +117,7 @@ export async function executeExtendedReadTool(
       where: { userId, ...(args.type !== 'ALL' ? { type: args.type } : {}) },
       orderBy: { name: 'asc' },
     });
-    return { count: categories.length, categories: categories.map((c) => ({ name: c.name, type: c.type, defaultNature: c.defaultNature })) };
+    return { count: categories.length, categories: categories.map((c) => ({ id:c.id,parentId:c.parentId,name: c.name, type: c.type, defaultNature: c.defaultNature })) };
   }
 
   if (toolName === 'query_health_reports') {

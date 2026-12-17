@@ -39,7 +39,7 @@ export interface AnalyticsExecutionContext {
 export async function loadAnalyticsExecutionContext(
   userId: string,
   selectedMonth: number,
-  selectedYear: number
+  selectedYear: number,
 ): Promise<AnalyticsExecutionContext> {
   const settings = await prisma.userSettings.findUnique({ where: { userId } });
   return {
@@ -57,7 +57,7 @@ export async function loadAnalyticsExecutionContext(
 export async function executeReadAnalyticsTool(
   toolName: string,
   rawArgs: Record<string, unknown>,
-  ctx: AnalyticsExecutionContext
+  ctx: AnalyticsExecutionContext,
 ): Promise<Record<string, unknown>> {
   const { userId, selectedMonth, selectedYear, fiscalDay } = ctx;
 
@@ -79,8 +79,18 @@ export async function executeReadAnalyticsTool(
       consolidatedBalanceInCents,
       totalCardDebtInCents,
       netWorthInCents: consolidatedBalanceInCents - totalCardDebtInCents,
-      accounts: activeAccounts.map((a) => ({ name: a.name, type: a.type, balanceInCents: a.currentBalanceInCents })),
-      creditCards: creditCards.map((c) => ({ name: c.name, limitInCents: c.limitInCents, usedLimitInCents: c.usedLimitInCents })),
+      archivedAccounts: accounts.filter((a) => a.isArchived).map((a) => ({ id: a.id, name: a.name })),
+      accounts: activeAccounts.map((a) => ({
+        id: a.id,
+        name: a.name,
+        type: a.type,
+        balanceInCents: a.currentBalanceInCents,
+      })),
+      creditCards: creditCards.map((c) => ({
+        name: c.name,
+        limitInCents: c.limitInCents,
+        usedLimitInCents: c.usedLimitInCents,
+      })),
       monthSummary: {
         totalIncomeInCents: monthSummary.totalIncomeInCents,
         totalExpenseInCents: monthSummary.totalExpenseInCents,
@@ -127,6 +137,28 @@ export async function executeReadAnalyticsTool(
     };
   }
 
+  if (toolName === 'query_cash_calendar') {
+    const { loadSerializedDashboardData } = await import(
+      '@/features/analytics/services/dashboard-data-loader'
+    );
+    const { cashCalendar } = await import('@/features/planning/domain/cash-calendar');
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { settings: true } });
+    const props = await loadSerializedDashboardData({ user, readOnly: true, resolvedParams: {} });
+    const initialInCents = props.accounts
+      .filter((a) => !a.isArchived)
+      .reduce((n, a) => n + a.currentBalanceInCents, 0);
+    const days = cashCalendar(
+      props,
+      initialInCents,
+      new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
+    );
+    return {
+      initialInCents,
+      firstNegative: days.find((d) => d.balance < 0) ?? null,
+      minimum: days.reduce((a, b) => (a.balance <= b.balance ? a : b)),
+      days,
+    };
+  }
   if (toolName === 'query_expenses_and_transactions') {
     const args = queryExpensesToolSchema.parse(rawArgs);
     const month = args.month || selectedMonth;
@@ -136,30 +168,71 @@ export async function executeReadAnalyticsTool(
       getMonthSummary(userId, month, year, fiscalDay),
       prisma.transaction.findMany({
         where: {
-          userId,status:'COMPLETED',
-          AND:[{OR:[{financialAction:null},{financialAction:{not:'CREDIT_CARD_BILL_PAYMENT'}}]},
-            {OR:[{purpose:null},{purpose:{not:'CREDIT_CARD_BILL'}}]}],
+          userId,
+          status: args.status,
+          AND: [
+            { OR: [{ financialAction: null }, { financialAction: { not: 'CREDIT_CARD_BILL_PAYMENT' } }] },
+            { OR: [{ purpose: null }, { purpose: { not: 'CREDIT_CARD_BILL' } }] },
+          ],
           date: { gte: start, lte: end },
           ...(args.type !== 'ALL' ? { type: args.type } : {}),
           ...(args.nature !== 'ALL' ? { nature: args.nature } : {}),
         },
-        include: { category: true, sourceAccount: true, creditCard: true },
-        orderBy: [{ amountInCents: 'desc' }, { date: 'desc' }],
-        take: 120,
+        select: {
+          id: true,
+          type: true,
+          nature: true,
+          status: true,
+          forecastId: true,
+          date: true,
+          description: true,
+          amountInCents: true,
+          category: { select: { name: true } },
+          sourceAccount: { select: { name: true } },
+          creditCard: { select: { name: true } },
+        },
+        orderBy: [{ amountInCents: 'desc' }, { date: 'desc' }, { id: 'asc' }],
       }),
     ]);
     const filtered = txs.filter((t) => {
-      if (args.categoryName && !(t.category?.name || '').toLowerCase().includes(args.categoryName.toLowerCase())) return false;
-      if (args.searchQuery && !t.description.toLowerCase().includes(args.searchQuery.toLowerCase())) return false;
+      if (
+        args.categoryName &&
+        !(t.category?.name || '').toLowerCase().includes(args.categoryName.toLowerCase())
+      )
+        return false;
+      if (args.searchQuery && !t.description.toLowerCase().includes(args.searchQuery.toLowerCase()))
+        return false;
       return true;
     });
+    const groups = new Map<string, { label: string; count: number; amountInCents: number }>();
+    for (const t of filtered) {
+      const label = {
+        DAY: t.date.toISOString().slice(0, 10),
+        CATEGORY: t.category?.name ?? 'Sem categoria',
+        ACCOUNT: t.creditCard?.name ?? t.sourceAccount?.name ?? 'Sem conta',
+        TYPE: t.type,
+        NATURE: t.nature,
+      }[args.groupBy];
+      const group = groups.get(label) ?? { label, count: 0, amountInCents: 0 };
+      group.count++;
+      group.amountInCents += t.amountInCents;
+      groups.set(label, group);
+    }
     return {
       period: `${MONTH_NAMES_PT[month - 1]}/${year}`,
       filters: args,
+      groups: [...groups.values()].sort((a, b) =>
+        args.groupBy === 'DAY' ? a.label.localeCompare(b.label) : b.amountInCents - a.amountInCents,
+      ),
+      totalsNote: 'Soma dos valores registrados. Não equivale a saldo líquido quando combina tipos.',
       matchedCount: filtered.length,
       filteredTotalInCents: filtered.reduce((s, t) => s + t.amountInCents, 0),
-      categoryBreakdown: monthSummary.categoryBreakdown.slice(0, 10),
-      transactions: filtered.slice(0, args.limit).map((t) => ({
+      monthCompletedBreakdown: monthSummary.categoryBreakdown.slice(0, 10),
+      nextOffset: filtered.length > args.offset + args.limit ? args.offset + args.limit : null,
+      transactions: filtered.slice(args.offset, args.offset + args.limit).map((t) => ({
+        id: t.id,
+        status: t.status,
+        forecastId: t.forecastId,
         date: t.date.toISOString().slice(0, 10),
         description: t.description,
         type: t.type,
@@ -185,8 +258,18 @@ export async function executeReadAnalyticsTool(
     ]);
     return {
       momComparison: {
-        monthA: { label: mom.monthA.label, incomeInCents: mom.monthA.totalIncomeInCents, expenseInCents: mom.monthA.totalExpenseInCents, netBalanceInCents: mom.monthA.netBalanceInCents },
-        monthB: { label: mom.monthB.label, incomeInCents: mom.monthB.totalIncomeInCents, expenseInCents: mom.monthB.totalExpenseInCents, netBalanceInCents: mom.monthB.netBalanceInCents },
+        monthA: {
+          label: mom.monthA.label,
+          incomeInCents: mom.monthA.totalIncomeInCents,
+          expenseInCents: mom.monthA.totalExpenseInCents,
+          netBalanceInCents: mom.monthA.netBalanceInCents,
+        },
+        monthB: {
+          label: mom.monthB.label,
+          incomeInCents: mom.monthB.totalIncomeInCents,
+          expenseInCents: mom.monthB.totalExpenseInCents,
+          netBalanceInCents: mom.monthB.netBalanceInCents,
+        },
         incomeDiffInCents: mom.incomeDiffInCents,
         expenseDiffInCents: mom.expenseDiffInCents,
         expenseVariationPercent: Number(mom.expenseVariationPercent.toFixed(1)),

@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import type { ProviderToolDeclaration } from '@/features/ai-agent/services/agent-tool-provider-client';
 
-export const upsertCategoryToolSchema = z.object({
+export const upsertCategoryToolSchema = z.strictObject({
+  parentName:z.string().trim().min(1).optional(),
   name: z.string().trim().min(1).max(60),
   type: z.enum(['INCOME', 'EXPENSE']).default('EXPENSE'),
-  defaultNature: z.enum(['STATIC', 'VARIABLE']).default('VARIABLE'),
+  defaultNature: z.enum(['STATIC', 'VARIABLE']).optional(),
   color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   icon: z.string().trim().min(1).max(40).optional(),
 });
@@ -30,6 +31,7 @@ export const CATEGORY_AND_CLASSIFICATION_TOOL_DECLARATIONS: ProviderToolDeclarat
       properties: {
         name: { type: 'string', description: 'Nome da categoria (ex.: Alimentação & Delivery, Educação, Salário)' },
         type: { type: 'string', enum: ['EXPENSE', 'INCOME'], description: 'EXPENSE para gastos/despesas, INCOME para ganhos/receitas' },
+        parentName:{type:'string',description:'Nome da categoria principal existente do mesmo tipo, para subcategoria.'},
         defaultNature: { type: 'string', enum: ['VARIABLE', 'STATIC'], description: 'VARIABLE para gastos variáveis ou STATIC para fixos/estáticos' },
         color: { type: 'string', description: 'Cor hexadecimal opcional (ex.: #f43f5e)' },
         icon: { type: 'string', description: 'Nome opcional do ícone (ex.: Utensils, GraduationCap, Wallet)' },

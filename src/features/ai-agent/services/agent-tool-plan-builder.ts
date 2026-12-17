@@ -1,3 +1,4 @@
+import { guardInput, toolError } from './agent-input-guard';
 import type { ActiveTab } from '@/features/dashboard/types/workbench-types';
 import {
   getToolRiskLevel,
@@ -37,6 +38,7 @@ import { isKnownAgentTargetId } from '@/features/ai-agent/domain/agent-target-re
 import { resolveCategory } from '@/features/ai-agent/tools/entity-resolvers';
 
 export interface ComposeAgentTurnParams {
+  userMessage?: string;
   userId: string;
   sessionId?: string | null;
   runId: string;
@@ -178,10 +180,10 @@ export async function composeAgentTurnFromTools(
     const executor = getMutationToolExecutor(selectedTool.name);
     if (executor && requiresExplicitConfirmation(risk)) {
       try {
-        const preview = await executor.preparePreview(userId, selectedTool.args);
+        const preview = await executor.preparePreview(userId, params.userMessage ? guardInput(selectedTool, params.userMessage) : selectedTool.args);
         preparedMutations.push({ toolName: selectedTool.name, risk, preview });
       } catch (err) {
-        const reason = err instanceof Error ? err.message : null;
+        const reason = toolError(err);
         preparationErrors.push(
           reason ||
             `Faltaram parâmetros válidos para preparar "${selectedTool.name}". Informe os dados completos para eu preparar a operação.`

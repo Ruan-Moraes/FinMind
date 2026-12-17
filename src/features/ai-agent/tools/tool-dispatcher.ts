@@ -1,3 +1,4 @@
+import {changeForecastExecutor, archiveExecutor, adjustInvoiceExecutor} from './tool-executors-lifecycle';
 import type { AgentToolExecutor } from '@/features/ai-agent/tools/tool-executor-types';
 import {
   deletePortfolioGoalExecutor,
@@ -51,6 +52,9 @@ const SINGLE_MUTATION_EXECUTORS: Record<string, AgentToolExecutor> = {
   upsert_balance_target: upsertBalanceTargetExecutor,
   upsert_account: upsertAccountExecutor,
   upsert_credit_card: upsertCreditCardExecutor,
+  change_forecast:changeForecastExecutor,
+  set_account_archive:archiveExecutor,
+  adjust_invoice:adjustInvoiceExecutor,
   pay_credit_card_invoice: payCreditCardInvoiceExecutor,
   delete_balance_target: deleteBalanceTargetExecutor,
   delete_category: deleteCategoryExecutor,

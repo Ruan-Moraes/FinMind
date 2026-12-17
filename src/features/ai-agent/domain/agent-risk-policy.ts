@@ -2,6 +2,7 @@ import type { AgentRiskLevel } from '@/features/ai-agent/domain/agent-types';
 
 export const TOOL_RISK_POLICY: Record<string, AgentRiskLevel> = {
   // L0: Leitura de dados reais, análise, visualização dinâmica, orientação e captura
+  query_cash_calendar:'L0',
   query_financial_overview: 'L0',
   query_portfolio_goals: 'L0',
   query_expenses_and_transactions: 'L0',
@@ -36,6 +37,9 @@ export const TOOL_RISK_POLICY: Record<string, AgentRiskLevel> = {
   upsert_balance_target: 'L2',
   upsert_account: 'L2',
   upsert_credit_card: 'L2',
+  change_forecast:'L2',
+  set_account_archive:'L2',
+  adjust_invoice:'L2',
   pay_credit_card_invoice: 'L2',
   create_transaction: 'L2',
   update_transaction: 'L2',

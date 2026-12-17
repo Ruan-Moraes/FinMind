@@ -44,6 +44,7 @@ async function findRuleOrThrow(userId: string, matchDescription: string) {
 
 /* ───────────── upsert_static_rule (cria ou edita) ───────────── */
 const resolvedStaticRuleSchema = z.object({
+  frequency:z.enum(['MONTHLY','WEEKLY','BIWEEKLY','YEARLY']).optional(),anchorDate:z.iso.date().optional(),
   description: z.string().trim().min(1),
   type: z.enum(['INCOME', 'EXPENSE']),
   amountBRL: z.coerce.number().positive(),
@@ -71,12 +72,17 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
     }
 
     // Mescla: campo omitido na edição mantém o valor atual (nunca volta ao padrão).
+    const frequency=parsed.frequency??existing?.frequency??'MONTHLY';
+    const anchorDate=frequency==='MONTHLY'?undefined:parsed.anchorDate??existing?.anchorDate??undefined;
+    if(frequency!=='MONTHLY'&&(!anchorDate||parsed.dayOfMonth||parsed.dayType||parsed.includeSaturday)) throw Error('Para esta frequência informe uma data inicial válida, sem dia mensal ou dia útil.');
+    if(frequency==='MONTHLY'&&parsed.anchorDate) throw Error('Para regra mensal use dia do mês.');
     const merged = resolvedStaticRuleSchema.parse({
+      frequency,anchorDate,
       description: parsed.description ?? existing?.description,
       type: parsed.type ?? existing?.type,
       amountBRL: parsed.amountBRL ?? (existing ? existing.amountInCents / 100 : undefined),
-      dayOfMonth: parsed.dayOfMonth ?? existing?.dayOfMonth ?? 5,
-      dayType: parsed.dayType ?? existing?.dayType ?? 'CALENDAR_DAY',
+      dayOfMonth: anchorDate?Number(anchorDate.slice(-2)):parsed.dayOfMonth ?? existing?.dayOfMonth ?? 5,
+      dayType: anchorDate?'CALENDAR_DAY':parsed.dayType ?? existing?.dayType ?? 'CALENDAR_DAY',
       includeSaturday: parsed.includeSaturday ?? existing?.includeSaturday ?? false,
     });
     if (merged.dayType === 'BUSINESS_DAY' && merged.dayOfMonth > 23) {
@@ -111,7 +117,7 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
     const finalCardName = card?.name ?? (resolvedCardId ? currentCard?.name : null);
 
     const isIncome = merged.type === 'INCOME';
-    const dayLabel = ruleDayLabel(merged.dayType, merged.dayOfMonth);
+    const dayLabel = anchorDate?({WEEKLY:"Semanal",BIWEEKLY:"Quinzenal",YEARLY:"Anual"}[frequency]??frequency)+" desde "+anchorDate:ruleDayLabel(merged.dayType, merged.dayOfMonth);
     const label = isIncome ? 'Ganho Estático' : 'Custo Estático';
 
     return {
@@ -136,7 +142,7 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
         ...(finalCardName ? [{ label: 'Cartão', value: finalCardName }] : existing?.creditCardId ? [{ label: 'Cartão', value: 'Desvinculado' }] : []),
       ],
       beforeState: existing
-        ? { action: 'UPDATE', id: existing.id, description: existing.description, type: existing.type, nature: existing.nature, amountInCents: existing.amountInCents, dayOfMonth: existing.dayOfMonth, dayType: existing.dayType, includeSaturday: existing.includeSaturday, categoryId: existing.categoryId, accountId: existing.accountId, creditCardId: existing.creditCardId }
+        ? { action: 'UPDATE', frequency:existing.frequency,anchorDate:existing.anchorDate,id: existing.id, description: existing.description, type: existing.type, nature: existing.nature, amountInCents: existing.amountInCents, dayOfMonth: existing.dayOfMonth, dayType: existing.dayType, includeSaturday: existing.includeSaturday, categoryId: existing.categoryId, accountId: existing.accountId, creditCardId: existing.creditCardId }
         : { action: 'CREATE' },
       normalizedParams: { ...merged, existingId: existing?.id ?? null, resolvedCategoryId, resolvedAccountId, resolvedCardId },
       postConfirmVisualSteps: [
@@ -164,7 +170,7 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
       type: parsed.type,
       nature: 'STATIC',
       amountRaw: centsInput(brlToCents(parsed.amountBRL)),
-      dayOfMonth: parsed.dayOfMonth,
+      frequency:parsed.frequency,anchorDate:parsed.anchorDate,dayOfMonth: parsed.dayOfMonth,
       dayType: parsed.dayType,
       includeSaturday: parsed.includeSaturday,
       categoryId: (params.resolvedCategoryId as string) || before?.categoryId || undefined,
@@ -180,7 +186,7 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
     const verified = Boolean(
       row &&
         row.amountInCents === brlToCents(parsed.amountBRL) &&
-        row.dayOfMonth === parsed.dayOfMonth &&
+        row.dayOfMonth === parsed.dayOfMonth && (!parsed.frequency||(row.frequency===parsed.frequency&&row.anchorDate===(parsed.anchorDate??null))) &&
         (row.creditCardId ?? null) === (parsed.type === 'EXPENSE' ? cardId || null : null)
     );
     return {
@@ -194,14 +200,14 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
   },
 
   async rollback(userId, beforeState, afterState) {
-    const before = beforeState as { action?: string; id?: string; description?: string; type?: string; nature?: string; amountInCents?: number; dayOfMonth?: number; dayType?: string; includeSaturday?: boolean; categoryId?: string | null; accountId?: string | null; creditCardId?: string | null } | null;
+    const before = beforeState as { action?: string; id?: string; description?: string; type?: string; nature?: string; amountInCents?: number; frequency?:string;anchorDate?:string|null;dayOfMonth?: number; dayType?: string; includeSaturday?: boolean; categoryId?: string | null; accountId?: string | null; creditCardId?: string | null } | null;
     const after = afterState as { id?: string } | null;
     if (before?.action === 'UPDATE' && before.id) {
       await prisma.recurrenceRule.updateMany({
         where: { id: before.id, userId },
         data: {
           description: before.description, type: before.type, nature: before.nature, amountInCents: before.amountInCents,
-          dayOfMonth: before.dayOfMonth, dayType: before.dayType, includeSaturday: before.includeSaturday,
+          frequency:before.frequency,anchorDate:before.anchorDate,dayOfMonth: before.dayOfMonth, dayType: before.dayType, includeSaturday: before.includeSaturday,
           categoryId: before.categoryId ?? null, accountId: before.accountId ?? null,
           ...('creditCardId' in before ? { creditCardId: before.creditCardId ?? null } : {}),
         },
@@ -250,7 +256,7 @@ export const deleteStaticRuleExecutor: AgentToolExecutor = {
         skippedMonths: String(r.skippedMonths ?? '[]'), monthlyOverrides: String(r.monthlyOverrides ?? '{}'),
         categoryId: (r.categoryId as string) || null, accountId: (r.accountId as string) || null,
         creditCardId: (r.creditCardId as string) || null, isActive: r.isActive === undefined ? true : Boolean(r.isActive),
-        frequency: String(r.frequency ?? 'MONTHLY'),
+        frequency: String(r.frequency ?? 'MONTHLY'),anchorDate:r.anchorDate?String(r.anchorDate):null,
       },
     });
     await syncRag(userId);

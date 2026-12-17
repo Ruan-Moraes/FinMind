@@ -14,6 +14,14 @@ function norm(raw: string): string {
 
 export function buildRichGuidePlaybook(args: GuidePlaybookArgs): AgentVisualStep[] {
   const topicNorm = norm(args.topic);
+  const manual = (tab:'import'|'transactions'|'cards'|'reports'|'renewals',caption:string):AgentVisualStep[] => [
+    {id:'manual-tab',action:'SWITCH_TAB',tab,targetId:'nav.tab.'+tab,caption,tooltipTitle:'Revisão manual',tooltipBody:caption,persistCoachmark:true},
+  ];
+  if(/revert.*lote|desfaz.*import/.test(topicNorm))return manual('import','No histórico de importações, confira a conta e o lote. Escolha Reverter e revise os lançamentos antes de confirmar.');
+  if(/comprovante|anexar recibo/.test(topicNorm))return manual('transactions','Localize o lançamento no extrato e confira a data e o valor antes de selecionar o arquivo.');
+  if(/exclu.*cartao|remov.*cartao/.test(topicNorm))return manual('cards','Revise as faturas e os vínculos antes de usar Excluir cartão.');
+  if(args.tab==='reports'||/diagnostico/.test(topicNorm))return manual('reports','No painel de diagnóstico, revise o período e escolha a operação desejada.');
+  if(args.tab==='renewals'&&!args.highlightTargetId) return manual('renewals','Revise o bem, o valor e a data da troca na simulação antes de salvar o plano.');
 
   if (args.openModalType === 'SETTINGS' || /(feriado|configurac|backup|snapshot|ciclo mensal|tema|privacidad)/.test(topicNorm)) {
     return buildSettingsPlaybook(topicNorm);

@@ -38,6 +38,18 @@ export async function runLocalGroundedAnalyticsFallback(
   const wantsComparison = /\b(compar[a-z]*|ultimos meses|evoluc[a-z]*|meses|historico)\b/.test(q);
   const wantsForecast = /\b(previs|simula|proje[ct]|futuro|vou ganhar)\b/.test(q);
 
+  if (/saldo.*negativ|primeiro dia negativ|ficar no vermelho|calendario de caixa|menor saldo/.test(q)) {
+    const calendar=await executeReadAnalyticsTool('query_cash_calendar',{},ctx);
+    type Day={date:string;balance:number};
+    const first=calendar.firstNegative as Day|null;
+    const minimum=calendar.minimum as Day;
+    const describe=(day:Day)=>day.date.split('-').reverse().join('/')+' ('+formatCentsToBRL(day.balance)+')';
+    return {
+      narrative:'Projeção para os próximos 90 dias com os compromissos cadastrados. '+(first?'Primeiro saldo negativo em '+describe(first)+'. ':'Nenhum dia com saldo negativo. ')+'Menor saldo em '+describe(minimum)+'.',
+      readToolsExecuted:['query_cash_calendar'],contentBlocks:[],
+    };
+  }
+
   if (wantsReport) {
     readToolsExecuted.push('generate_financial_report');
     const data = await executeReadAnalyticsTool('generate_financial_report', { scope: 'full' }, ctx);

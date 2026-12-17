@@ -258,7 +258,7 @@ export const updateTransactionExecutor: AgentToolExecutor = {
       beforePreview: before,
       afterPreview: after,
       beforeState: toUpdatePayload(tx),
-      normalizedParams: { transactionId: tx.id, changes },
+      normalizedParams: { transactionId: tx.id, expected:JSON.stringify(toUpdatePayload(tx)),changes },
       postConfirmVisualSteps: [
         { id: 'u1', action: 'SWITCH_TAB', tab: 'transactions', targetId: 'nav.tab.transactions', caption: 'Abrindo Extrato & Comprovantes' },
         { id: 'u2', action: 'HIGHLIGHT', targetId: 'transactions.table', caption: `Atualizando "${tx.description}"`, pauseMs: 320 },
@@ -272,6 +272,7 @@ export const updateTransactionExecutor: AgentToolExecutor = {
     const changes = (params.changes || {}) as Record<string, unknown>;
     const tx = await prisma.transaction.findFirst({ where: { id, userId } });
     if (!tx) return { ok: false, verified: false, summary: 'Lançamento não encontrado.', error: 'Não encontrado.' };
+    if(params.expected && params.expected!==JSON.stringify(toUpdatePayload(tx))) return {ok:false,verified:false,summary:'Lançamento alterado após a prévia. Consulte novamente.'};
     const res = await updateTransactionForUser(userId, { ...toUpdatePayload(tx), ...changes });
     if (!res.ok) return { ok: false, verified: false, summary: res.error, error: res.error };
     const row = await prisma.transaction.findFirst({ where: { id, userId } });
@@ -279,6 +280,10 @@ export const updateTransactionExecutor: AgentToolExecutor = {
       row &&
         (changes.amountRaw === undefined || row.amountInCents === brlToCents(Number(changes.amountRaw))) &&
         (changes.description === undefined || row.description === changes.description) &&
+        (changes.status === undefined || row.status === changes.status) &&
+        (changes.sourceAccountId === undefined || row.sourceAccountId === changes.sourceAccountId) &&
+        (changes.date === undefined || toIso(row.date)===changes.date) &&
+        (changes.nature === undefined || row.nature===changes.nature) &&
         (changes.categoryId === undefined || row.categoryId === changes.categoryId)
     );
     return {
