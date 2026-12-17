@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { transferBlockReason } from '../tools/entity-resolvers';
 import { guardInput, toolError, missingSteps } from './agent-input-guard';
 import type { AiProviderId } from '@/features/ai-copilot/models';
 import type {
@@ -389,10 +390,17 @@ export async function runLiveAgentToolLoop(params: {
       'Não consegui verificar os dados dessa análise. Pode especificar o período e os registros que deseja comparar?';
   }
   const missing = missingSteps(cleanMsg, actionTools);
-  if (missing.length && actionTools.some((t) => getMutationToolExecutor(t.name)))
-    unrelayedErrors.push(
-      'Sem prévia validada para ' + missing.join(', ') + '. Estas etapas ficam fora da confirmação.',
-    );
+  if (missing.length && actionTools.some((t) => getMutationToolExecutor(t.name))) {
+    // O modelo pode omitir a chamada de transferência após consultar as contas.
+    const reason = missing.includes('transferência') ? await transferBlockReason(userId) : null;
+    if (reason && !unrelayedErrors.includes(reason) && !finalNarrative.includes(reason)) {
+      unrelayedErrors.push(reason);
+    }
+    const remaining = reason ? missing.filter((step) => step !== 'transferência') : missing;
+    if (remaining.length) {
+      unrelayedErrors.push('Sem prévia validada para ' + remaining.join(', ') + '. A confirmação não inclui essas etapas.');
+    }
+  }
   return {
     actionTools,
     contentBlocks,

@@ -28,6 +28,7 @@ import {
 } from '@/features/planning/services/planning-mutations';
 import {
   formatMonthKey,
+  frequencyLabel,
   parseMonthlyOverrides,
   parseSkippedMonths,
 } from '@/features/planning/domain/recurrence-month-skip';
@@ -53,7 +54,17 @@ const resolvedStaticRuleSchema = z.object({
   includeSaturday: z.boolean(),
 });
 
-const ruleDayLabel = (dayType: string, day: number) => (dayType === 'BUSINESS_DAY' ? `${day}º dia útil` : `Dia ${day}`);
+function ruleScheduleLabel(rule: {
+  frequency?: string;
+  anchorDate?: string | null;
+  dayType: string;
+  dayOfMonth: number;
+}) {
+  if (rule.frequency && rule.frequency !== 'MONTHLY') {
+    return frequencyLabel(rule.frequency) + (rule.anchorDate ? ' desde ' + rule.anchorDate : '');
+  }
+  return rule.dayType === 'BUSINESS_DAY' ? `${rule.dayOfMonth}º dia útil` : `Dia ${rule.dayOfMonth}`;
+}
 
 export const upsertStaticRuleExecutor: AgentToolExecutor = {
   async preparePreview(userId, rawArgs) {
@@ -117,7 +128,7 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
     const finalCardName = card?.name ?? (resolvedCardId ? currentCard?.name : null);
 
     const isIncome = merged.type === 'INCOME';
-    const dayLabel = anchorDate?({WEEKLY:"Semanal",BIWEEKLY:"Quinzenal",YEARLY:"Anual"}[frequency]??frequency)+" desde "+anchorDate:ruleDayLabel(merged.dayType, merged.dayOfMonth);
+    const dayLabel = ruleScheduleLabel(merged);
     const label = isIncome ? 'Ganho Estático' : 'Custo Estático';
 
     return {
@@ -129,10 +140,10 @@ export const upsertStaticRuleExecutor: AgentToolExecutor = {
         ? [
             { label: 'Descrição', value: existing.description },
             { label: 'Valor', value: formatCentsToBRL(existing.amountInCents) },
-            { label: 'Vencimento', value: ruleDayLabel(existing.dayType, existing.dayOfMonth) },
+            { label: 'Vencimento', value: ruleScheduleLabel(existing) },
             ...(currentCard ? [{ label: 'Cartão', value: currentCard.name }] : []),
           ]
-        : [{ label: 'Linha de base fixa', value: 'Nova regra mensal' }],
+        : [{ label: 'Linha de base fixa', value: 'Nova regra ' + frequencyLabel(merged.frequency).toLowerCase() }],
       afterPreview: [
         { label: 'Descrição', value: merged.description },
         { label: 'Valor', value: formatCentsToBRL(cents) },

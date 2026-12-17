@@ -155,6 +155,7 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
   });
 
   it('revisa etapas omitidas sem duplicar a compra e limita a densidade', async () => {
+    await prisma.account.create({ data: { userId, name: 'Antiga', type: 'CHECKING', isArchived: true } });
     const buy = {
       name: 'create_transaction',
       args: { description: 'Teste', type: 'EXPENSE', amountBRL: 1, date: '2026-11-12' },
@@ -162,7 +163,7 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
     scriptedResponses = [
       { text: '', toolCalls: [buy] },
       {
-        text: 'Falta a conta de destino.',
+        text: '',
         toolCalls: [
           buy,
           {
@@ -177,7 +178,22 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
       buy,
       { name: 'update_user_preferences', args: { density: 'COMPACT' } },
     ]);
-    expect(result.unrelayedErrors.join(' ')).toContain('transferência');
+    expect(result.unrelayedErrors.join(' ')).toMatch(/transferência.*apenas uma conta ativa/i);
+  });
+
+  it('não atribui uma transferência omitida à falta de contas quando existem duas ativas', async () => {
+    const other = await prisma.account.create({ data: { userId, name: 'Outra', type: 'CHECKING' } });
+    try {
+      scriptedResponses = [
+        { text: '', toolCalls: [{ name: 'update_user_preferences', args: { density: 'COMPACT' } }] },
+        { text: '', toolCalls: [] },
+      ];
+      const result = await runLoop('Prepare uma transferência e densidade compacta');
+      expect(result.unrelayedErrors.join(' ')).toContain('transferência');
+      expect(result.unrelayedErrors.join(' ')).not.toMatch(/apenas uma conta ativa|nenhuma conta ativa/i);
+    } finally {
+      await prisma.account.delete({ where: { id: other.id } });
+    }
   });
   it('recusa valores sem evidência mesmo após a tentativa de correção', async () => {
     scriptedResponses = Array(2).fill({ text: 'Você tem R$ 9999', toolCalls: [] });

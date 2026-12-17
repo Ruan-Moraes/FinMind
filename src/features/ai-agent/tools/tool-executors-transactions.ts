@@ -10,6 +10,7 @@ import {
   resolveActiveAccount,
   resolveCategory,
   resolveCreditCard,
+  transferBlockReason,
 } from '@/features/ai-agent/tools/entity-resolvers';
 import type { AgentToolExecutor } from '@/features/ai-agent/tools/tool-executor-types';
 import { createTransactionForUser } from '@/features/transactions/services/transaction-mutations';
@@ -30,6 +31,10 @@ export const createTransactionExecutor: AgentToolExecutor = {
 
     if (parsed.cardName && parsed.type !== 'EXPENSE') {
       throw new Error('Cartão de crédito só pode ser usado em despesas.');
+    }
+    if (parsed.type === 'TRANSFER') {
+      const reason = await transferBlockReason(userId);
+      if (reason) throw new Error(reason);
     }
     const card = parsed.cardName ? await resolveCreditCard(userId, parsed.cardName) : null;
     const account = card ? null : await resolveActiveAccount(userId, parsed.accountName);
@@ -210,6 +215,29 @@ function toUpdatePayload(tx: {
   };
 }
 
+async function transactionOrigin(userId: string, tx: {
+  sourceAccountId: string | null;
+  destinationAccountId: string | null;
+  creditCardId: string | null;
+}) {
+  if (tx.creditCardId) {
+    const card = await prisma.creditCard.findFirst({
+      where: { id: tx.creditCardId, userId }, select: { name: true },
+    });
+    return [{ label: 'Cartão', value: card?.name ?? 'Cartão indisponível' }];
+  }
+  const ids = [tx.sourceAccountId, tx.destinationAccountId].filter((id): id is string => !!id);
+  const accounts = ids.length ? await prisma.account.findMany({
+    where: { userId, id: { in: ids } }, select: { id: true, name: true },
+  }) : [];
+  const name = (id: string | null) =>
+    id ? accounts.find((a) => a.id === id)?.name ?? 'Conta indisponível' : 'Sem conta';
+  return [
+    { label: 'Conta', value: name(tx.sourceAccountId) },
+    ...(tx.destinationAccountId ? [{ label: 'Conta destino', value: name(tx.destinationAccountId) }] : []),
+  ];
+}
+
 /* ───────────── update_transaction ───────────── */
 export const updateTransactionExecutor: AgentToolExecutor = {
   async preparePreview(userId, rawArgs) {
@@ -241,13 +269,13 @@ export const updateTransactionExecutor: AgentToolExecutor = {
         diff('Categoria', prevCat?.name || 'Sem categoria', cat.name);
       }
     }
+    const origin = await transactionOrigin(userId, tx);
     if (parsed.accountName) {
       if (tx.creditCardId) throw new Error('Este lançamento está em um cartão; a conta não se aplica.');
       const acc = await resolveActiveAccount(userId, parsed.accountName);
       if (acc.id !== tx.sourceAccountId) {
-        const prevAcc = tx.sourceAccountId ? await prisma.account.findFirst({ where: { id: tx.sourceAccountId, userId } }) : null;
         changes.sourceAccountId = acc.id;
-        diff('Conta', prevAcc?.name || 'Sem conta', acc.name);
+        diff('Conta', origin[0].value, acc.name);
       }
     }
     if (after.length === 0) throw new Error('Nenhuma alteração a aplicar: os valores informados já são os atuais.');
@@ -255,7 +283,11 @@ export const updateTransactionExecutor: AgentToolExecutor = {
     return {
       title: `Editar Lançamento: ${tx.description}`,
       summary: `Alterar ${after.map((a) => a.label.toLowerCase()).join(', ')} de "${tx.description}" (${toIso(tx.date)}).`,
-      beforePreview: before,
+      beforePreview: [
+        ...before,
+        ...(!changes.amountRaw ? [{ label: 'Valor', value: formatCentsToBRL(tx.amountInCents) }] : []),
+        ...origin.filter((row) => row.label !== 'Conta' || !changes.sourceAccountId),
+      ],
       afterPreview: after,
       beforeState: toUpdatePayload(tx),
       normalizedParams: { transactionId: tx.id, expected:JSON.stringify(toUpdatePayload(tx)),changes },

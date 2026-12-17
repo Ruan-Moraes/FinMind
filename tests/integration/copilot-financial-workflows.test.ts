@@ -260,3 +260,82 @@ it('classificação pontual por ID respeita os registros já categorizados e rej
     }),
   ).rejects.toThrow(/já estão/);
 });
+
+it.each([
+  ['MONTHLY', 'mensal'],
+  ['WEEKLY', 'semanal'],
+  ['BIWEEKLY', 'quinzenal'],
+  ['YEARLY', 'anual'],
+])('identifica a frequência %s sem misturar rótulos na prévia', async (frequency, label) => {
+  const preview = await getMutationToolExecutor('upsert_static_rule')!.preparePreview(userId, {
+    description: 'Feira',
+    type: 'EXPENSE',
+    amountBRL: 12.5,
+    frequency,
+    ...(frequency === 'MONTHLY' ? { dayOfMonth: 18 } : { anchorDate: '2026-12-18' }),
+  });
+  expect(preview.beforePreview[0].value).toBe('Nova regra ' + label);
+  const due = preview.afterPreview.find((row) => row.label === 'Vencimento')!.value;
+  expect(due.toLowerCase()).toBe(frequency === 'MONTHLY' ? 'dia 18' : label + ' desde 2026-12-18');
+});
+
+it('distingue a frequência original da proposta ao editar uma regra semanal', async () => {
+  await db.recurrenceRule.create({
+    data: { userId, type: 'EXPENSE', nature: 'STATIC', description: 'Feira', dayOfMonth: 18,
+      amountInCents: 1250, frequency: 'WEEKLY', anchorDate: '2026-12-18' },
+  });
+  const plan = await getMutationToolExecutor('upsert_static_rule')!.preparePreview(userId, {
+    matchDescription: 'Feira', frequency: 'BIWEEKLY',
+  });
+  expect(plan.beforePreview).toContainEqual({ label: 'Vencimento', value: 'Semanal desde 2026-12-18' });
+  expect(plan.afterPreview).toContainEqual({ label: 'Vencimento', value: 'Quinzenal desde 2026-12-18' });
+});
+
+it('identifica valor e conta do ID selecionado entre lançamentos de mesma data e descrição', async () => {
+  const other = await db.account.create({ data: { userId, name: 'Reserva', type: 'SAVINGS' } });
+  await db.transaction.create({ data: { ...base, sourceAccountId: other.id } });
+  const chosen = await db.transaction.create({ data: { ...base, sourceAccountId: accountId, amountInCents: 3289 } });
+  const plan = await getMutationToolExecutor('update_transaction')!.preparePreview(userId, {
+    transactionId: chosen.id, description: 'Revisado',
+  });
+  expect(plan.beforePreview).toContainEqual({ label: 'Valor', value: expect.stringMatching(/32,89/) });
+  expect(plan.beforePreview).toContainEqual({ label: 'Conta', value: 'Conta' });
+  expect(plan.afterPreview).toEqual([{ label: 'Descrição', value: 'Revisado' }]);
+  expect(plan.normalizedParams.changes).toEqual({ description: 'Revisado' });
+});
+
+it('mostra o cartão e não duplica o valor original quando o valor é editado', async () => {
+  const card = await db.creditCard.create({ data: { userId, name: 'Azul' } });
+  const t = await db.transaction.create({ data: { ...base, creditCardId: card.id } });
+  const plan = await getMutationToolExecutor('update_transaction')!.preparePreview(userId, {
+    transactionId: t.id, amountBRL: 20,
+  });
+  expect(plan.beforePreview).toContainEqual({ label: 'Cartão', value: 'Azul' });
+  expect(plan.beforePreview.filter((r) => r.label === 'Valor')).toEqual([
+    { label: 'Valor', value: expect.stringMatching(/100,00/) },
+  ]);
+});
+
+it('explica a falta de contas ativas também quando o modelo tenta a transferência diretamente', async () => {
+  const tool = getMutationToolExecutor('create_transaction')!;
+  const args = { type: 'TRANSFER', date: '2026-12-15', description: 'Reserva', amountBRL: 10 };
+  await expect(tool.preparePreview(userId, args)).rejects.toThrow(/apenas uma conta ativa/);
+  await db.account.update({ where: { id: accountId }, data: { isArchived: true } });
+  await expect(tool.preparePreview(userId, args)).rejects.toThrow(/nenhuma conta ativa/);
+});
+
+it('identifica as duas pontas da transferência sem confundir a conta anterior e a nova', async () => {
+  const destination = await db.account.create({ data: { userId, name: 'Reserva', type: 'SAVINGS' } });
+  await db.account.create({ data: { userId, name: 'Carteira', type: 'CHECKING' } });
+  const tx = await db.transaction.create({
+    data: { ...base, type: 'TRANSFER', sourceAccountId: accountId, destinationAccountId: destination.id },
+  });
+  const plan = await getMutationToolExecutor('update_transaction')!.preparePreview(userId, {
+    transactionId: tx.id, accountName: 'Carteira',
+  });
+  expect(plan.beforePreview.filter((row) => row.label.startsWith('Conta'))).toEqual([
+    { label: 'Conta', value: 'Conta' },
+    { label: 'Conta destino', value: 'Reserva' },
+  ]);
+  expect(plan.afterPreview).toEqual([{ label: 'Conta', value: 'Carteira' }]);
+});
