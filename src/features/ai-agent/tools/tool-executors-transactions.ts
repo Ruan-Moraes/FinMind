@@ -10,7 +10,7 @@ import {
   resolveActiveAccount,
   resolveCategory,
   resolveCreditCard,
-  transferBlockReason,
+  getTransferBlock,
 } from '@/features/ai-agent/tools/entity-resolvers';
 import type { AgentToolExecutor } from '@/features/ai-agent/tools/tool-executor-types';
 import { createTransactionForUser } from '@/features/transactions/services/transaction-mutations';
@@ -33,8 +33,8 @@ export const createTransactionExecutor: AgentToolExecutor = {
       throw new Error('Cartão de crédito só pode ser usado em despesas.');
     }
     if (parsed.type === 'TRANSFER') {
-      const reason = await transferBlockReason(userId);
-      if (reason) throw new Error(reason);
+      const block = await getTransferBlock(userId);
+      if (block) throw new Error(block.message);
     }
     const card = parsed.cardName ? await resolveCreditCard(userId, parsed.cardName) : null;
     const account = card ? null : await resolveActiveAccount(userId, parsed.accountName);

@@ -30,6 +30,31 @@ function norm(raw: string): string {
     .trim();
 }
 
+// O modelo pode explicar o mesmo bloqueio sem repetir o texto da ferramenta.
+export function explainsTransferBlock(narrative: string, activeCount: number): boolean {
+  const text = norm(narrative)
+    .replace(/[*_\x60]/g, '')
+    .replace(/\s+/g, ' ');
+  if (!/\b(?:transferencias?|transferir|transfiro|transferi)\b/.test(text)) return false;
+
+  const none =
+    /\b(?:nenhuma|zero|0) contas? ativas?\b|\bnao (?:ha|existe|encontrei) (?:uma )?contas? ativas?\b/.test(
+      text,
+    );
+  const one =
+    /\b(?:apenas|somente|so|ha|existe|encontrei|tem|possui|tenho) (?:uma|1) conta ativa\b/.test(text) ||
+    /\b(?:uma|1) (?:unica conta ativa|conta ativa (?:apenas|somente))\b/.test(text);
+  if (none) return activeCount === 0;
+  if (one) return activeCount === 1;
+
+  return (
+    /\b(?:exigem?|requer|precisa(?:mos)? de|precisam ser|necessari[ao]s?|necessita de) (?:pelo menos )?(?:duas|2) contas (?:ativas|distintas|diferentes)\b/.test(
+      text,
+    ) ||
+    (activeCount === 1 && /\bfalta (?:uma )?segunda conta\b/.test(text))
+  );
+}
+
 export function validateAgentTurnOutcome(input: IntentValidationInput): IntentValidationResult {
   const q = norm(input.userMessage);
   const onlyNavigated =

@@ -32,11 +32,14 @@ export function resolveByName<T extends { name: string }>(
   throw new Error(`Não encontrei ${label} "${requested}". Disponíveis: ${options}.`);
 }
 
-export async function transferBlockReason(userId: string): Promise<string | null> {
+export async function getTransferBlock(userId: string) {
   const count = await prisma.account.count({ where: { userId, isArchived: false } });
   if (count >= 2) return null;
   const reason = count === 1 ? 'há apenas uma conta ativa' : 'não há nenhuma conta ativa';
-  return `Não foi possível preparar a transferência porque ${reason}. A origem e o destino precisam ser duas contas ativas diferentes.`;
+  return {
+    activeCount: count,
+    message: `Não foi possível preparar a transferência porque ${reason}. A origem e o destino precisam ser duas contas ativas diferentes.`,
+  };
 }
 
 export async function resolveActiveAccount(userId: string, name?: string | null) {

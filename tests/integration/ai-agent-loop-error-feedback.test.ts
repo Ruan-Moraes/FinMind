@@ -27,6 +27,7 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
       data: { email: `agent-loop-${Date.now()}@finmind.test`, name: 'Agent Loop', passwordHash: 'hash' },
     });
     userId = user.id;
+    await prisma.creditCard.create({ data: { userId, name: 'Visa QA' } });
     await prisma.account.create({ data: { userId, name: 'Nubank', type: 'CHECKING' } });
   });
 
@@ -179,6 +180,72 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
       { name: 'update_user_preferences', args: { density: 'COMPACT' } },
     ]);
     expect(result.unrelayedErrors.join(' ')).toMatch(/transferência.*apenas uma conta ativa/i);
+  });
+
+  async function transferBatch(narrative: string) {
+    const toolCalls = [
+      {
+        name: 'create_transaction',
+        args: {
+          description: 'QA',
+          type: 'EXPENSE',
+          amountBRL: 90,
+          date: '2026-12-17',
+          cardName: 'Visa QA',
+          installments: 3,
+        },
+      },
+      { name: 'update_user_preferences', args: { density: 'COMPACT' } },
+    ];
+    scriptedResponses = [
+      { text: '', toolCalls },
+      { text: narrative, toolCalls: [] },
+    ];
+    const result = await runLoop('Prepare uma transferência, uma compra e altere a densidade para compacta.');
+    expect(result.actionTools).toEqual(toolCalls);
+    return [result.finalNarrative, ...result.unrelayedErrors].filter(Boolean).join('\n\n');
+  }
+
+  it.each([
+    'A compra e a densidade aguardam confirmação. Não preparei a transferência: encontrei apenas uma conta ativa (Nubank), então falta uma segunda conta para definir origem e destino.',
+    '**Transferência** bloqueada. Só há **1 conta ativa**.',
+    'A transferência exige duas contas ativas diferentes. Cadastre ou reative outra conta.',
+  ])('mantém uma única explicação do bloqueio no lote: %s', async (message) => {
+    expect(await transferBatch(message)).toBe(message);
+  });
+
+  it('não repete a mesma recusa de transferência após nova tentativa do provedor', async () => {
+    const transfer = {
+      name: 'create_transaction',
+      args: { type: 'TRANSFER', description: 'QA', amountBRL: 10, date: '2026-12-17' },
+    };
+    scriptedResponses = [
+      { text: '', toolCalls: [transfer, { name: 'update_user_preferences', args: { density: 'COMPACT' } }] },
+      { text: '', toolCalls: [transfer] },
+    ];
+    const result = await runLoop('Prepare uma transferência e densidade compacta.');
+    expect(result.unrelayedErrors).toEqual([expect.stringMatching(/apenas uma conta ativa/)]);
+  });
+
+  it('complementa uma recusa genérica sem perder as demais informações', async () => {
+    const message = 'A compra aguarda confirmação. A transferência ficou fora do lote.';
+    const reply = await transferBatch(message);
+    expect(reply).toContain(message);
+    expect(reply.match(/apenas uma conta ativa/g)).toHaveLength(1);
+  });
+
+  it('diferencia a ausência de contas de uma única conta ativa', async () => {
+    const active = await prisma.account.findFirstOrThrow({ where: { userId, isArchived: false } });
+    await prisma.account.update({ where: { id: active.id }, data: { isArchived: true } });
+    try {
+      const message = 'Transferência não preparada porque não há nenhuma conta ativa.';
+      expect(await transferBatch(message)).toBe(message);
+      expect(await transferBatch('Não preparei a transferência porque só há uma conta ativa.')).toContain(
+        'não há nenhuma conta ativa',
+      );
+    } finally {
+      await prisma.account.update({ where: { id: active.id }, data: { isArchived: false } });
+    }
   });
 
   it('não atribui uma transferência omitida à falta de contas quando existem duas ativas', async () => {

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { transferBlockReason } from '../tools/entity-resolvers';
+import { getTransferBlock } from '../tools/entity-resolvers';
 import { explicitDensityPreview, guardInput, toolError, missingSteps } from './agent-input-guard';
 import type { AiProviderId } from '@/features/ai-copilot/models';
 import type {
@@ -17,7 +17,7 @@ import {
   type AgentConversationMessage,
   type ProviderToolCallResult,
 } from '@/features/ai-agent/services/agent-tool-provider-client';
-import { validateAgentTurnOutcome } from '@/features/ai-agent/services/agent-result-validator';
+import { explainsTransferBlock, validateAgentTurnOutcome } from '@/features/ai-agent/services/agent-result-validator';
 import { AGENT_TOOL_DECLARATIONS } from '@/features/ai-agent/tools/tool-catalog';
 import { READ_ANALYTICS_TOOL_NAMES } from '@/features/ai-agent/tools/tool-catalog-analytics';
 import {
@@ -435,11 +435,13 @@ export async function runLiveAgentToolLoop(params: {
   const missing = missingSteps(cleanMsg, actionTools);
   if (missing.length && actionTools.some((t) => getMutationToolExecutor(t.name))) {
     // O modelo pode omitir a chamada de transferência após consultar as contas.
-    const reason = missing.includes('transferência') ? await transferBlockReason(userId) : null;
-    if (reason && !unrelayedErrors.includes(reason) && !finalNarrative.includes(reason)) {
-      unrelayedErrors.push(reason);
+    const block = missing.includes('transferência') ? await getTransferBlock(userId) : null;
+    if (block) {
+      // Uma tentativa recusada pode ter deixado a mesma mensagem na fila mais de uma vez.
+      unrelayedErrors = unrelayedErrors.filter((error) => error !== block.message);
+      if (!explainsTransferBlock(finalNarrative, block.activeCount)) unrelayedErrors.push(block.message);
     }
-    const remaining = reason ? missing.filter((step) => step !== 'transferência') : missing;
+    const remaining = block ? missing.filter((step) => step !== 'transferência') : missing;
     if (remaining.length) {
       unrelayedErrors.push(
         'Sem prévia validada para ' + remaining.join(', ') + '. A confirmação não inclui essas etapas.',
