@@ -229,4 +229,115 @@ describe('Loop do agente: recusas de preparo chegam ao modelo e ao usuário', ()
     expect(result.unrelayedErrors.join(' ')).toContain('categoria principal');
     expect(result.unrelayedErrors.join(' ')).not.toMatch(/"code"|ZodError/);
   });
+
+  const mixed =
+    'Prepare em lote apenas prévias para confirmação posterior: uma nova regra semanal QA Feira de R$ 12,50 toda sexta a partir de 18/12/2026 como despesa, uma regra de despesa quinzenal QA Transporte de R$ 25 a partir de 19/12/2026 e uma regra anual QA Anuidade de R$ 50 a partir de 20/12/2026. Não salve.';
+  const rules = [
+    { description: 'QA Feira', frequency: 'WEEKLY', anchorDate: '2026-12-18', amountBRL: 12.5 },
+    { description: 'QA Transporte', frequency: 'BIWEEKLY', anchorDate: '2026-12-19', amountBRL: 25 },
+    { description: 'QA Anuidade', frequency: 'YEARLY', anchorDate: '2026-12-20', amountBRL: 50 },
+  ].map((args) => ({ name: 'upsert_static_rule', args: { ...args, type: 'EXPENSE' } }));
+
+  it('valida a frequência por regra nas duas fases mesmo quando o provedor muda a ordem', async () => {
+    const toolCalls = [rules[2], rules[0], rules[1]];
+    scriptedResponses = [{ text: '', toolCalls }];
+    const result = await runLoop(mixed);
+    expect(result.actionTools).toEqual(toolCalls);
+    const payload = await composeAgentTurnFromTools({
+      userId,
+      userMessage: mixed,
+      runId: crypto.randomUUID(),
+      interactionMode: 'FAST',
+      contentBlocks: [],
+      actionTools: result.actionTools,
+      llmNarrative: '',
+      executionMode: 'LIVE_AGENT_TOOLS',
+      providerLabel: 'OpenAI',
+      modelLabel: 'Teste',
+      systemSources: [],
+      apiWarning: null,
+    });
+    expect(payload.pendingMutation?.batchItems?.map((item) => item.beforePreview[0].value)).toEqual([
+      'Nova regra anual',
+      'Nova regra semanal',
+      'Nova regra quinzenal',
+    ]);
+    expect(await prisma.recurrenceRule.count({ where: { userId } })).toBe(0);
+  });
+
+  it('recusa frequência trocada mesmo quando ela pertence a outra regra do lote', async () => {
+    scriptedResponses = [
+      { text: '', toolCalls: [{ ...rules[1], args: { ...rules[1].args, frequency: 'WEEKLY' } }] },
+    ];
+    expect((await runLoop(mixed)).actionTools).toEqual([]);
+  });
+
+  it('recupera a densidade omitida e corrige a afirmação de gravação imediata sem alterar preferências', async () => {
+    const buy = {
+      name: 'create_transaction',
+      args: { type: 'EXPENSE', description: 'QA', amountBRL: 90, date: '2026-12-17' },
+    };
+    scriptedResponses = [
+      { text: '', toolCalls: [buy] },
+      {
+        text: 'Densidade compacta: não foi alterada. Essa ação aplica a preferência imediatamente.',
+        toolCalls: [],
+      },
+    ];
+    const before = await prisma.userSettings.findUnique({ where: { userId } });
+    const result = await runLoop(
+      'Prepare em lote uma transferência de R$ 10, uma compra de R$ 90 e altere a densidade para compacta. Sem salvar.',
+    );
+    expect(result.actionTools).toEqual([
+      buy,
+      { name: 'update_user_preferences', args: { density: 'COMPACT' } },
+    ]);
+    expect(result.finalNarrative).not.toContain('imediatamente');
+    expect(result.finalNarrative).toMatch(/confirma/i);
+    expect(result.unrelayedErrors.join(' ')).toMatch(/apenas uma conta ativa/);
+    expect(result.unrelayedErrors.join(' ')).not.toMatch(/densidade/);
+    expect(await prisma.userSettings.findUnique({ where: { userId } })).toEqual(before);
+  });
+
+  it.each([
+    'Como alterar a densidade para compacta?',
+    'Não altere a densidade para compacta.',
+    'Altere a densidade para compacta ou confortável.',
+    'Prepare uma compra sem mudar a densidade para compacta.',
+  ])('não cria uma prévia de densidade para %s', async (message) => {
+    scriptedResponses = [{ text: '', toolCalls: [] }];
+    expect((await runLoop(message)).actionTools).toEqual([]);
+  });
+
+  it('mantém uma única prévia quando o modelo chama a ferramenta e descreve o efeito incorretamente', async () => {
+    const tool = { name: 'update_user_preferences', args: { density: 'COMFORTABLE' } };
+    scriptedResponses = [{ text: 'A densidade é aplicada imediatamente.', toolCalls: [tool] }];
+    const result = await runLoop('Sem salvar, altere a densidade para confortável.');
+    expect(result.actionTools).toEqual([tool]);
+    expect(result.finalNarrative).toMatch(/confirma/);
+    expect(result.finalNarrative).not.toMatch(/imediatamente/);
+  });
+  it('mantém o bloqueio de uma regra sem data inicial e não assume frequência de outra regra', async () => {
+    scriptedResponses = [
+      {
+        text: '',
+        toolCalls: [
+          { ...rules[0], args: { ...rules[0].args, anchorDate: undefined } },
+          { ...rules[1], args: { ...rules[1].args, description: 'Não solicitada' } },
+        ],
+      },
+    ];
+    const result = await runLoop(mixed);
+    expect(result.actionTools).toEqual([]);
+    expect(result.unrelayedErrors.join(' ')).toMatch(/data inicial/);
+  });
+
+  it('preserva nomes compostos e aceita a frequência depois do nome', async () => {
+    const bills = { ...rules[0], args: { ...rules[0].args, description: 'Água e luz' } };
+    scriptedResponses = [{ text: '', toolCalls: [bills, rules[2]] }];
+    const result = await runLoop(
+      'Crie Água e luz semanal de R$ 12,50 a partir de 18/12/2026 e QA Anuidade anual de R$ 50 a partir de 20/12/2026.',
+    );
+    expect(result.actionTools).toEqual([bills, rules[2]]);
+  });
 });

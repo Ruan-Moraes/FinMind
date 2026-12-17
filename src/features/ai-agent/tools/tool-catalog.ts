@@ -240,7 +240,7 @@ const UI_AND_MUTATION_TOOL_DECLARATIONS: ProviderToolDeclaration[] = [
   },
   {
     name: 'update_user_preferences',
-    description: 'Altera configurações do usuário: tema, densidade, modo privacidade, início do ciclo mensal, Estado (UF) ou Cidade.',
+    description: 'Prepara somente uma prévia de preferências, inclusive em lote ou quando o pedido diz sem salvar. Exige confirmação antes de aplicar. Campos opcionais: tema, densidade, modo privacidade, início do ciclo mensal, Estado (UF) ou Cidade.',
     parameters: {
       type: 'object',
       properties: {

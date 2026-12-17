@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { transferBlockReason } from '../tools/entity-resolvers';
-import { guardInput, toolError, missingSteps } from './agent-input-guard';
+import { explicitDensityPreview, guardInput, toolError, missingSteps } from './agent-input-guard';
 import type { AiProviderId } from '@/features/ai-copilot/models';
 import type {
   AgentExecutionTrace,
@@ -58,6 +58,7 @@ export function buildAgentSystemPrompt(params: {
     '- Para foto/print/captura da tela, use `capture_annotated_screen`.',
     '- Operações de escrita/exclusão (L2/L3) nunca são salvas automaticamente: prepare o plano via ferramenta e aguarde confirmação explícita. Nunca afirme que já foi salvo.',
     '- CADASTRO DE CATEGORIAS E CLASSIFICAÇÃO: Você TEM as ferramentas `upsert_category` (para criar/editar categorias de gasto `EXPENSE` ou ganho `INCOME`) e `categorize_transactions` (para aplicar categorias em lançamentos do extrato). Use-as sempre que o usuário pedir para cadastrar categorias ou classificar lançamentos.',
+    '- update_user_preferences é uma prévia L2. Mesmo se o usuário disser “sem salvar”, prepare a densidade pedida no lote. Nada é aplicado antes da confirmação. Para várias regras use a frequência e a data específicas de cada uma.',
     '- EXECUÇÃO EM LOTE (OBRIGATÓRIO PARA MÚLTIPLOS ITENS): Quando o usuário pedir para criar, alterar ou classificar VÁRIOS itens de uma vez (ex.: múltiplas categorias, várias regras fixas, metas ou classificações), emita TODAS as chamadas de ferramenta correspondentes no MESMO turno de uma só vez. O sistema agrupa automaticamente tudo em um único cartão de confirmação em lote. NUNCA execute um item por vez obrigando o usuário a digitar "Continue".',
     '- CONSULTAS ADICIONAIS: `query_budgets` (orçamentos e consumo), `query_static_rules` (regras fixas, cartão vinculado e situação no mês), `query_credit_card_invoices` (faturas), `query_categories` (categorias) e `query_health_reports` (diagnósticos salvos). Use-as antes de responder sobre esses temas ou antes de alterá-los.',
     '- EDITAR/EXCLUIR: para alterar ou excluir lançamentos, regras, metas, previsões, metas de saldo, categorias, contas ou cartões, use o nome/descrição REAIS (consulte antes se não tiver certeza) e NUNCA invente IDs. Na EDIÇÃO, envie apenas os campos que o usuário pediu para mudar: os omitidos são mantidos automaticamente.',
@@ -336,7 +337,7 @@ export async function runLiveAgentToolLoop(params: {
         content:
           'Revise o pedido original. Etapas possíveis sem prévia: ' +
           missing.join(', ') +
-          '. Prepare somente as que foram solicitadas e faltam, ou explique o impedimento. Não repita as prontas.',
+          '. A ferramenta update_user_preferences só prepara a prévia e exige confirmação. Prepare somente as que foram solicitadas e faltam, ou explique o impedimento. Não repita as prontas.',
       });
       continue;
     }
@@ -389,6 +390,48 @@ export async function runLiveAgentToolLoop(params: {
     finalNarrative =
       'Não consegui verificar os dados dessa análise. Pode especificar o período e os registros que deseja comparar?';
   }
+  const density = explicitDensityPreview(cleanMsg);
+  const hasDensity = actionTools.some((t) => t.name === 'update_user_preferences' && t.args.density);
+  const conflicts =
+    /(?:preferencia|densidade)[^.!?]{0,130}(?:imediat|automatic|sem confirmacao|diretamente)/i.test(
+      finalNarrative
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase(),
+    );
+  if (density && !hasDensity && !actionTools.some((t) => TOOL_RISK_POLICY[t.name] === 'BLOCKED')) {
+    const started = Date.now();
+    const executor = getMutationToolExecutor(density.name);
+    if (executor) {
+      try {
+        const args = guardInput(density, cleanMsg);
+        await executor.preparePreview(userId, args);
+        actionTools.push({ ...density, args });
+        traceSteps.push({
+          toolName: density.name,
+          phase: 'UI_ACTION',
+          status: 'OK',
+          durationMs: Date.now() - started,
+          note: 'Prévia de densidade recuperada do pedido explícito',
+        });
+        finalNarrative = 'A densidade está na prévia. Nada foi salvo. Revise o cartão antes de confirmar.';
+      } catch (err) {
+        const reason = toolError(err);
+        unrelayedErrors.push(reason);
+        traceSteps.push({
+          toolName: density.name,
+          phase: 'UI_ACTION',
+          status: 'ERROR',
+          durationMs: Date.now() - started,
+          note: reason,
+        });
+        finalNarrative = 'Não consegui validar a prévia de densidade. Nenhuma preferência foi salva.';
+      }
+    }
+  } else if (hasDensity && conflicts) {
+    finalNarrative = 'As preferências só serão aplicadas após sua confirmação no cartão.';
+  }
+
   const missing = missingSteps(cleanMsg, actionTools);
   if (missing.length && actionTools.some((t) => getMutationToolExecutor(t.name))) {
     // O modelo pode omitir a chamada de transferência após consultar as contas.
@@ -398,7 +441,9 @@ export async function runLiveAgentToolLoop(params: {
     }
     const remaining = reason ? missing.filter((step) => step !== 'transferência') : missing;
     if (remaining.length) {
-      unrelayedErrors.push('Sem prévia validada para ' + remaining.join(', ') + '. A confirmação não inclui essas etapas.');
+      unrelayedErrors.push(
+        'Sem prévia validada para ' + remaining.join(', ') + '. A confirmação não inclui essas etapas.',
+      );
     }
   }
   return {

@@ -14,14 +14,76 @@ const preferences: Record<string, RegExp> = {
   holidayState: /\b(uf|estado)\b/,
   holidayCity: /cidade|municipio/,
 };
+
+const frequencies = [
+  ['WEEKLY', /\b(?:semanal|semanais|toda semana)\b/],
+  ['BIWEEKLY', /\b(?:quinzenal|quinzenais|cada 15 dias)\b/],
+  ['YEARLY', /\b(?:anual|anuais|todo ano)\b/],
+  ['MONTHLY', /\b(?:mensal|mensais|todo mes)\b/],
+] as const;
+
+function validateRuleFrequency(text: string, args: Record<string, unknown>) {
+  const matches = (scope: string) => frequencies.filter(([, pattern]) => pattern.test(scope));
+  let requested = matches(text);
+  if (!requested.length) return;
+
+  // Uma frequência por item, independente da ordem das chamadas do provedor.
+  if (requested.length > 1) {
+    const name = normalize(String(args.matchDescription || args.description || '')).trim();
+    // Localize o nome antes de separar itens para aceitar nomes como “Água e luz”.
+    const index = text.indexOf(name);
+    if (!name || index < 0 || index !== text.lastIndexOf(name))
+      throw Error('Identifique cada regra por um nome único para validar a frequência.');
+    const separator = /,(?!\d)|[;\n]|\.\s+|\s+e\s+/;
+    const before = text.slice(0, index).split(separator).at(-1) ?? '';
+    const after = text.slice(index + name.length).split(separator)[0];
+    requested = matches(before + ' ' + after);
+  }
+  if (requested.length !== 1 || requested[0][0] !== (args.frequency ?? 'MONTHLY'))
+    throw Error('Confirme a frequência solicitada e a data inicial de cada regra.');
+}
+
+function preferenceRequest(text: string) {
+  // “Sem salvar” limita a execução. “Sem alterar a densidade” exclui a preferência.
+  return text
+    .replace(/\b(?:nao|sem) (?:salvar|salve|executar|execute|gravar|grave)\b/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+// Recuperação restrita a uma instrução inequívoca. Nunca infere valores a partir de uma pergunta.
+export function explicitDensityPreview(message: string): ProviderToolCallResult | null {
+  const text = preferenceRequest(normalize(message));
+  if (
+    /\?|\b(?:como|explique|ensine|nao|mantenha|preserve|exceto|sem (?:mudar|alterar|modificar|trocar))\b/.test(
+      text,
+    )
+  )
+    return null;
+  const values = text.match(/\b(?:compact[ao]|confortavel)\b/g);
+  if (values?.length !== 1) return null;
+  const command =
+    /\b(?:altere|mude|troque|defina|ajuste|configure|coloque|prepare (?:a )?previa (?:da|de)) (?:apenas |somente )?(?:a )?densidade (?:para )?(compact[ao]|confortavel)\b/.exec(
+      text,
+    );
+  if (!command) return null;
+  return {
+    name: 'update_user_preferences',
+    args: { density: command[1] === 'confortavel' ? 'COMFORTABLE' : 'COMPACT' },
+  };
+}
+
 export function guardInput(call: ProviderToolCallResult, message: string) {
   const text = normalize(message);
   const args = Object.fromEntries(
     Object.entries(call.args).filter(([key, value]) => {
       if (call.name === 'update_user_preferences') {
         if (!Object.hasOwn(preferences, key)) return false;
-        const match = preferences[key]?.exec(text);
-        if (!match || /(?:sem|nao|exceto|mantenha|preserve)\b[^,.;]{0,30}$/.test(text.slice(0, match.index)))
+        const preferenceText = preferenceRequest(text);
+        const match = preferences[key]?.exec(preferenceText);
+        if (
+          !match ||
+          /(?:sem|nao|exceto|mantenha|preserve)\b[^,.;]{0,30}$/.test(preferenceText.slice(0, match.index))
+        )
           return false;
       }
       if (
@@ -71,17 +133,7 @@ export function guardInput(call: ProviderToolCallResult, message: string) {
   }
   if (call.name === 'upsert_category' && /subcategoria/.test(text) && !args.parentName)
     throw Error('Informe a categoria principal da subcategoria.');
-  if (call.name === 'upsert_static_rule') {
-    const requested = /semanal|toda semana/.test(text)
-      ? 'WEEKLY'
-      : /quinzenal|cada 15 dias/.test(text)
-        ? 'BIWEEKLY'
-        : /anual|todo ano/.test(text)
-          ? 'YEARLY'
-          : null;
-    if (requested && requested !== args.frequency)
-      throw Error('Confirme a frequência solicitada e a data inicial.');
-  }
+  if (call.name === 'upsert_static_rule') validateRuleFrequency(text, args);
   if (
     call.name === 'pay_credit_card_invoice' &&
     args.amountBRL === undefined &&
