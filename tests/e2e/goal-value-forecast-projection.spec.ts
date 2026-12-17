@@ -28,7 +28,15 @@ test.describe('E2E: Meta Fictícia com Base na Aba Previsão de Valor', () => {
     // 3. Voltar para Meta de Carteira e validar Com os lançamentos previstos e Cenário Consolidado
     await page.locator('[data-agent-id="nav.tab.goals"]').click();
     await page.locator('[data-agent-id="goals.section.combined"] summary').click();
-    await expect(page.getByText('Simulação com lançamentos previstos')).toBeVisible();
+    const panel = page.locator('[data-agent-id="goals.section.combined"]');
+    await expect(panel.getByText('Sem previsões', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Com previsões', { exact: true })).toBeVisible();
+    await expect(panel.getByRole('progressbar')).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(panel.getByRole('group', { name: 'Todo mês' })).toBeVisible();
+    await expect(panel.getByRole('group', { name: 'Uma única vez' })).toBeVisible();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.getByText('Com os lançamentos previstos').first()).toBeVisible();
 
     // 4. Limpar o item de previsão e a meta criados no teste

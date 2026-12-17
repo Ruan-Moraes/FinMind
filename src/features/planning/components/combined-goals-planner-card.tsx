@@ -1,18 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, Target } from 'lucide-react';
 import { useWorkbench } from '@/features/dashboard/context/workbench-context';
-import {
-  formatCentsToBRL,
-  formatPercent,
-  MONTH_NAMES_PT,
-  parseInputToCents,
-} from '@/shared/lib/currency';
-import {
-  computeCombinedGoalsProjection,
-  formatMonthsDurationPt,
-} from '@/features/planning/domain/combined-goals-calculator';
+import { formatCentsToBRL, formatPercent, parseInputToCents } from '@/shared/lib/currency';
+import { computeCombinedGoalsProjection } from '@/features/planning/domain/combined-goals-calculator';
 import { CombinedGoalsSimulator } from '@/features/planning/components/combined-goals-simulator';
 import { CombinedGoalsForecastBanner } from '@/features/planning/components/combined-goals-forecast-banner';
 
@@ -40,11 +32,10 @@ export function CombinedGoalsPlannerCard() {
     oneTimeExtraExpenseInCents: parseInputToCents(oneTimeExpense),
   });
 
-  const hasSimulation =
-    projection.extraMonthlyIncomeInCents > 0 ||
-    projection.extraMonthlyExpenseInCents > 0 ||
-    projection.oneTimeExtraIncomeInCents > 0 ||
-    projection.oneTimeExtraExpenseInCents > 0;
+  const hasSimulation = Boolean(extraMonthlyIncome || extraMonthlyExpense || oneTimeIncome || oneTimeExpense);
+  const money = (cents: number) => formatCentsToBRL(cents, hideValues);
+  const progress = formatPercent(projection.progressPercent);
+  const multiple = projection.goalsCount > 1;
 
   const clearSimulation = () => {
     setExtraMonthlyIncome('');
@@ -54,65 +45,119 @@ export function CombinedGoalsPlannerCard() {
   };
 
   return (
-    <details data-agent-id="goals.section.combined" className="group fm-divider space-y-4">
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300 [&::-webkit-details-marker]:hidden">
-        <SlidersHorizontal className="size-4 shrink-0" />
-        <span className="flex-1">
-          {projection.goalsCount === 1 ? 'Simular receitas e gastos' : 'Simular todas as metas juntas'}
-          {hasSimulation && <span className="block fm-muted">Simulação ativa</span>}
+    <details data-agent-id="goals.section.combined" className="group fm-panel">
+      <summary className="flex cursor-pointer items-center gap-3 rounded-2xl p-4 transition-colors hover:bg-indigo-50/50 sm:px-6 dark:hover:bg-indigo-400/5 [&::-webkit-details-marker]:hidden">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+          <SlidersHorizontal className="size-5" aria-hidden="true" />
         </span>
-        <ChevronDown className="size-5 group-open:rotate-180" />
-      </summary>
-      <p className="fm-muted">
-        {projection.goalsCount > 1 && 'A projeção soma os valores das metas e conta o patrimônio uma única vez. '}
-        Ajuste as receitas e os gastos para ver como o prazo muda. Os lançamentos permanecem iguais.
-      </p>
-      <div aria-live="polite" className="space-y-3">
-        <div className="fm-metrics">
-          <div><span>Objetivo</span><strong>{formatCentsToBRL(projection.totalTargetInCents, hideValues)}</strong></div>
-          <div><span>Saldo inicial</span><strong>{formatCentsToBRL(projection.effectiveStartingInCents, hideValues)}</strong></div>
-          <div><span>Falta guardar</span><strong>{formatCentsToBRL(projection.remainingInCents, hideValues)}</strong></div>
-        </div>
-        <div className="h-2 rounded-full overflow-hidden bg-slate-200 dark:bg-zinc-800">
-          <div className="h-full bg-indigo-500" style={{width: `${Math.max(0, Math.min(100, projection.progressPercent))}%`}} />
-        </div>
-        <div className="flex flex-wrap justify-between gap-2 text-sm font-medium">
-          <span>{formatPercent(projection.progressPercent)} do objetivo</span>
-          <span>{projection.isAchieved ? 'Objetivo alcançado' : projection.estimatedMonthsToComplete === null
-            ? 'A sobra mensal é insuficiente'
-            : 'Conclusão em ' + formatMonthsDurationPt(projection.estimatedMonthsToComplete)}
-            {!projection.isAchieved && projection.completionMonth !== null && projection.completionYear !== null &&
-              ` (${MONTH_NAMES_PT[projection.completionMonth - 1]}/${projection.completionYear})`}
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold tracking-tight sm:text-lg">
+            {multiple ? 'Simular todas as metas juntas' : 'Simular receitas e gastos'}
+            {hasSimulation && (
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-200">
+                Simulação ativa
+              </span>
+            )}
           </span>
+          <span className="fm-muted mt-0.5 hidden sm:block">
+            Ajuste receitas e gastos e veja o efeito no prazo sem alterar seus lançamentos.
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180 dark:text-zinc-400"
+        />
+      </summary>
+      <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+        <p className="fm-muted pb-4 sm:hidden">Simule mudanças no prazo sem alterar seus lançamentos.</p>
+        <div
+          aria-live="polite"
+          className="grid items-center gap-5 pb-5 pt-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div
+                role="progressbar"
+                aria-label="Progresso do objetivo"
+                aria-valuenow={projection.progressPercent}
+                aria-valuetext={progress}
+                className="relative grid size-24 shrink-0 place-items-center sm:size-32"
+              >
+                <svg
+                  viewBox="0 0 112 112"
+                  aria-hidden="true"
+                  className="absolute inset-0 size-full -rotate-90"
+                  fill="none"
+                  strokeWidth="9"
+                >
+                  <circle cx="56" cy="56" r="50" className="stroke-slate-100 dark:stroke-zinc-800" />
+                  {projection.progressPercent > 0 && (
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="50"
+                      pathLength="100"
+                      strokeDasharray="100"
+                      strokeDashoffset={100 - projection.progressPercent}
+                      strokeLinecap="round"
+                      className="stroke-indigo-600 transition-[stroke-dashoffset] duration-300 dark:stroke-indigo-400"
+                    />
+                  )}
+                </svg>
+                <div className="text-center">
+                  <div className="fm-number text-lg sm:text-2xl">{progress}</div>
+                  <div className="text-xs text-slate-600 dark:text-zinc-400">do objetivo</div>
+                </div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-sm font-medium text-indigo-700 dark:text-indigo-300">
+                  <Target aria-hidden="true" className="size-4 shrink-0" /> Falta guardar
+                </div>
+                <div className="fm-number my-1 text-xl sm:text-3xl">{money(projection.remainingInCents)}</div>
+                <div className="fm-muted">
+                  {multiple
+                    ? 'Patrimônio contado uma só vez nas ' + projection.goalsCount + ' metas.'
+                    : 'Para alcançar sua meta.'}
+                </div>
+              </div>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 dark:border-zinc-800">
+              <div>
+                <dt className="fm-muted">{multiple ? 'Objetivo total' : 'Objetivo'}</dt>
+                <dd className="fm-number mt-1 text-sm sm:text-lg">{money(projection.totalTargetInCents)}</dd>
+              </div>
+              <div>
+                <dt className="fm-muted">Saldo inicial</dt>
+                <dd className="fm-number mt-1 text-sm sm:text-lg">
+                  {money(projection.effectiveStartingInCents)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <CombinedGoalsForecastBanner
+            projection={projection}
+            forecastItems={valueForecastItems}
+            hideValues={hideValues}
+            onOpenForecastTab={() => setActiveTab('forecast')}
+          />
         </div>
+        <CombinedGoalsSimulator
+          projection={projection}
+          variableIncomeInCents={staticBaseline.variableIncomeInCents}
+          variableExpenseInCents={staticBaseline.variableExpenseInCents}
+          hideValues={hideValues}
+          extraMonthlyIncome={extraMonthlyIncome}
+          setExtraMonthlyIncome={setExtraMonthlyIncome}
+          extraMonthlyExpense={extraMonthlyExpense}
+          setExtraMonthlyExpense={setExtraMonthlyExpense}
+          oneTimeIncome={oneTimeIncome}
+          setOneTimeIncome={setOneTimeIncome}
+          oneTimeExpense={oneTimeExpense}
+          setOneTimeExpense={setOneTimeExpense}
+          hasSimulation={hasSimulation}
+          onClear={clearSimulation}
+        />
       </div>
-
-      <CombinedGoalsForecastBanner
-        totalTargetInCents={projection.totalTargetInCents}
-        currentNetWorthInCents={projection.effectiveStartingInCents}
-        effectiveMonthlyPaceInCents={projection.effectiveMonthlyPaceInCents}
-        normalEstimatedMonths={projection.estimatedMonthsToComplete}
-        forecastItems={valueForecastItems}
-        hideValues={hideValues}
-        onOpenForecastTab={() => setActiveTab('forecast')}
-      />
-
-      <CombinedGoalsSimulator
-        projection={projection}
-        variableIncomeInCents={staticBaseline.variableIncomeInCents}
-        variableExpenseInCents={staticBaseline.variableExpenseInCents}
-        hideValues={hideValues}
-        extraMonthlyIncome={extraMonthlyIncome}
-        setExtraMonthlyIncome={setExtraMonthlyIncome}
-        extraMonthlyExpense={extraMonthlyExpense}
-        setExtraMonthlyExpense={setExtraMonthlyExpense}
-        oneTimeIncome={oneTimeIncome}
-        setOneTimeIncome={setOneTimeIncome}
-        oneTimeExpense={oneTimeExpense}
-        setOneTimeExpense={setOneTimeExpense}
-        hasSimulation={hasSimulation}
-        onClear={clearSimulation}
-      />
     </details>
   );
 }
